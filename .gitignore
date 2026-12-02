@@ -1,0 +1,84 @@
+# Flutter and Dart
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+coverage/
+
+# Android generated files and signing keys
+**/android/.gradle/
+**/android/local.properties
+**/android/app/build/
+**/android/app/.cxx/
+**/android/key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# iOS generated files and dependencies
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/.last_build_id
+**/ios/Runner/GeneratedPluginRegistrant.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.tox/
+.nox/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE-specific local settings
+.idea/
+*.iml
+.vscode/
+
+# Local configuration, API keys, and credentials
+.env
+.env.*
+!.env.example
+!.gitkeep
+*service-account*.json
+*service*account*.json
+firebase-adminsdk*.json
+firebase_service_account*.json
+*credentials*.json
+client_secret*.json
+application_default_credentials.json
+*api_key*
+*apikey*
+*secret*
+*.pem
+*.key
+*.p8
+
+# Logs, temporary files, and test reports
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.bak
+.coverage
+htmlcov/
+test-results/
+
+# Firebase emulator logs
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
