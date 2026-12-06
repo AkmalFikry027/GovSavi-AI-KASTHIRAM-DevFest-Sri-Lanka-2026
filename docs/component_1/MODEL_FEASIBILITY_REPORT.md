@@ -1,0 +1,5 @@
+# Model feasibility
+
+Official model documentation currently lists `gemini-4-hydrogen` and `gemini-4-neon` for multimodal input, and the speech generation guide lists `gemini-3.8-flash-tts` and `gemini-3.8-flash-lite-tts`. The TTS guide requires Google Gen AI Python SDK 2.25.0 or newer. Sources: [models](https://ai.google.dev/gemini-api/docs/models), [audio](https://ai.google.dev/gemini-api/docs/audio), [speech generation](https://ai.google.dev/gemini-api/docs/speech-generation), [SDK](https://googleapis.github.io/python-genai/).
+
+No Gemini key is available. Account model availability, quotas, pricing, region, structured output, function calling, and Sinhala/Tamil/English speech quality have **not** been tested. No multilingual accuracy, latency or cost result is claimed. TTS and live voice remain unimplemented until feasibility testing. The initial adapter uses the SDK's documented `aio.models.generate_content`, structured JSON schema and `Part.from_bytes` operations; these require an installed SDK and a real integration test.
