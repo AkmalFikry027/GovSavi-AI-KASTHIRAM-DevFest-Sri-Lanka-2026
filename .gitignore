@@ -29,13 +29,23 @@ coverage/
 # Python
 __pycache__/
 *.py[cod]
+*$py.class
 .venv/
+.venv-backup/
 venv/
+env/
+.Python
+*.egg-info/
 .tox/
 .nox/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.pyright/
+.pytype/
+.hypothesis/
+.coverage.*
+coverage.xml
 
 # IDE-specific local settings
 .idea/
@@ -49,36 +59,72 @@ venv/
 !.gitkeep
 *service-account*.json
 *service*account*.json
+service_account*.json
+gcp-key*.json
+gcloud-*.json
 firebase-adminsdk*.json
 firebase_service_account*.json
+.firebaserc.local
 *credentials*.json
 client_secret*.json
 application_default_credentials.json
 *api_key*
 *apikey*
 *secret*
+!docs/**/*.md
+credentials/
+secrets/
 *.pem
 *.key
 *.p8
+*.priv
+*.crt
+*.cer
+*.der
+*.gpg
+*.asc
 
-# Logs, temporary files, and test reports
+# Logs, temporary files, uploads, local sensitive data, and test reports
+logs/
 *.log
+uploads/
+tmp/
+temp/
+data/local/
+data/private/
+local_data/
 *.tmp
 *.temp
 *.swp
 *.swo
 *~
 *.bak
+*.pid
+.cache/
+.direnv/
 .coverage
 htmlcov/
 test-results/
 
-# Firebase emulator logs
+# Local container vulnerability reports and generated CycloneDX SBOMs
+trivy-*.json
+*.cdx.json
+
+# Firebase emulator logs and local exports
+.firebase/
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+emulator-data/
+firebase-export-*
+firestore-export-*
 
 # Operating system metadata
 .DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
 Thumbs.db
 Desktop.ini
