@@ -140,6 +140,6 @@ while IFS= read -r -d '' directory; do
     echo "Remove unnecessary .gitkeep from non-empty directory: $directory" >&2
     exit 1
   fi
-done < <(find . -path './.git' -prune -o -type d -print0)
+done < <(find . \( -path './.git' -o -name '.venv' -o -name '.venv-backup' -o -name 'venv' -o -name '__pycache__' -o -name '.pytest_cache' -o -name '.mypy_cache' -o -name '.ruff_cache' -o -name '.dart_tool' -o -name '.firebase' -o -name '.idea' -o -name '.vscode' \) -prune -o -type d -print0)
 
 echo "Validated ${#required_dirs[@]} required directories and empty-directory placeholders."

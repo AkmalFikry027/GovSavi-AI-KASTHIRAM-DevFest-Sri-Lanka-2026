@@ -1,0 +1,20 @@
+# ==============================================================================
+# GovSavi Backend — Development & Security Tooling Dependencies (Pinned Baseline)
+# ==============================================================================
+# STATUS: DIRECT BASELINE PINNED (Owner-verified on macOS ARM64 / Python 3.12.5
+# with pip 26.3 on 2026-12-06).
+#
+# Development-only dependencies are kept separate from production runtime
+# dependencies (`requirements.txt`). This file pins direct dev tools only and
+# is NOT a complete transitive lockfile; Docker builds use the architecture-
+# specific hashed development lockfiles.
+# ==============================================================================
+
+-r requirements.txt
+
+pytest==9.2.0
+pytest-asyncio==1.5.0
+pytest-cov==7.1.0
+ruff==0.17.6
+mypy==2.4.1
+pip-audit==2.10.1
