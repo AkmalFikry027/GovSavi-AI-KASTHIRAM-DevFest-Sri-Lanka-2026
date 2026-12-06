@@ -4,7 +4,7 @@
 
 GovSavi is a multilingual, voice-first, AI-powered platform helping Sri Lankan citizens discover, understand, and access government services. Because the platform is designed to handle sensitive citizen workflows, security and privacy are foundational requirements.
 
-> **Current State:** A minimal FastAPI application foundation and public liveness endpoint are implemented. Authentication flows, identity verification, Firebase initialization, Firestore schemas/integrations, and Flutter application initialization remain **proposed** and are not yet implemented.
+> **Current State:** The FastAPI foundation, public liveness endpoint, typed runtime settings, centralized prototype safety policy, secure API error handling, privacy-safe request logging, and lazy Firebase/Firestore/Gemini client providers are implemented. Providers do not perform authentication, authorization, database operations, or AI generation. Firebase Authentication flows, identity verification, Firestore schemas and repositories, Gemini requests, and Flutter application initialization remain **proposed** and are not yet implemented.
 
 ## Core Security Principles
 
@@ -40,6 +40,9 @@ GovSavi is a multilingual, voice-first, AI-powered platform helping Sri Lankan c
 ## Detailed Architecture References
 
 - [Security Principles](docs/security/security-principles.md)
+- [Demo Mode and Runtime Safety](docs/security/demo-mode-safety.md)
+- [API Error Contract](docs/development/api-error-contract.md)
+- [Cloud Integrations](docs/development/cloud-integrations.md)
 - [Privacy by Design](docs/privacy/privacy-by-design.md)
 - [Firestore Design Principles](docs/database/firestore-design-principles.md)
 - [Backend Foundation](docs/architecture/backend-foundation.md)

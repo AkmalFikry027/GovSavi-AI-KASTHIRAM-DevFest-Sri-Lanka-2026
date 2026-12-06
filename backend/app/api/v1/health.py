@@ -1,11 +1,11 @@
 """Health check endpoint for application liveness verification."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from app.metadata import APP_VERSION, SERVICE_NAME
+from app.core.config import Settings, get_settings
 
 router = APIRouter(tags=["health"])
 
@@ -24,10 +24,12 @@ class HealthResponse(BaseModel):
     summary="API liveness check",
     description="Verify that the GovSavi FastAPI application process is running.",
 )
-def get_health() -> HealthResponse:
+def get_health(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> HealthResponse:
     """Return basic application liveness metadata without checking external services."""
     return HealthResponse(
         status="ok",
-        service=SERVICE_NAME,
-        version=APP_VERSION,
+        service=settings.app_name,
+        version=settings.app_version,
     )

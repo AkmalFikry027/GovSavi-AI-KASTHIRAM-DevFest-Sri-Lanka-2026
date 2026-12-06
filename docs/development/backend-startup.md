@@ -1,13 +1,13 @@
 # Backend Local Startup Guide
 
-> **Implementation Status:** **Minimal Local Foundation Only.** This stage provides the FastAPI entry point, versioned `/api/v1` router, and basic `/api/v1/health` liveness endpoint. It is **not production-ready** and does not yet implement runtime configuration loading, authentication, Firestore access, Firebase integration, Gemini AI integration, or citizen business workflows.
+> **Implementation Status:** **Local Foundation with Typed Settings, Safe API Errors, Structured Request Logging, and Lazy Cloud Client Providers.** The FastAPI entry point, versioned API router, liveness endpoint, validated Pydantic Settings, centralized error handlers, request correlation, and Firebase/Firestore/Gemini client providers are implemented. Settings load environment variables and an optional local `.env`, and reject unsafe production configuration. Application startup does not initialize cloud clients. The backend is **not production-ready** and does not implement authentication, Firestore operations, Gemini generation, or citizen business workflows.
 
 ## 1. Foundation Overview
 
 - **Purpose:** Establish a clean, testable FastAPI modular-monolith entry point without requiring cloud credentials, network access, or external services at import or startup time.
 - **Application Entry Point:** [`backend/app/main.py`](../../backend/app/main.py) exports the ASGI application `app = create_app()`.
-- **Application Factory:** `create_app() -> FastAPI` constructs an independent `FastAPI` instance with title `GovSavi API`, description `Backend API for the GovSavi government service navigation platform.`, and version `0.1.0` (defined in [`backend/app/metadata.py`](../../backend/app/metadata.py)).
-- **Versioned API Routing:** [`backend/app/api/v1/router.py`](../../backend/app/api/v1/router.py) aggregates v1 endpoint routers and is mounted by `create_app()` under `/api/v1`.
+- **Application Factory:** `create_app() -> FastAPI` constructs an independent `FastAPI` instance using cached settings from [`backend/app/core/config/`](../../backend/app/core/config/). Default title, description, and version remain `GovSavi API`, `Backend API for the GovSavi government service navigation platform.`, and `0.1.0`.
+- **Versioned API Routing:** [`backend/app/api/v1/router.py`](../../backend/app/api/v1/router.py) aggregates v1 endpoint routers and is mounted under the configured API prefix (default `/api/v1`).
 - **Health Endpoint:** [`backend/app/api/v1/health.py`](../../backend/app/api/v1/health.py) exposes `GET /api/v1/health`, returning HTTP `200 OK` with the typed `HealthResponse` payload:
 
 ```json
@@ -57,9 +57,9 @@ python -m ruff format --check .
 python -m mypy app
 ```
 
-## 5. Current Limitations and Planned Step 10 Work
+## 5. Current Limitations
 
 - **No authentication or business logic yet:** Citizen accounts, identity verification, document handling, AI assistance, and submissions are not implemented.
-- **Static local metadata:** `API_V1_PREFIX`, service name, and application metadata are currently defined as static constants in `backend/app/metadata.py`.
+- **Validation is not runtime security enforcement:** Settings reject unsafe configuration, but CORS/trusted-host middleware, upload enforcement, and real integration workflows are not implemented. Structured logging and request correlation are documented in [`structured-logging.md`](./structured-logging.md); they are not a persistent audit trail.
 - **Local OpenAPI docs:** FastAPI `/docs` and `/openapi.json` remain enabled for local development convenience.
-- **Planned in Step 10 (Runtime Configuration):** `backend/app/core/config/` will introduce typed `pydantic-settings` configuration loading, environment isolation checks (fail-closed in production, emulator rejection in production), CORS/trusted-host configuration, and production documentation exposure policy.
+- **Cloud client providers only:** Firebase Admin, Firestore, and Gemini clients are initialized lazily when a dependency is explicitly used and are closed at application shutdown where the SDK supports it. Local application startup and the health endpoint do not require credentials or contact those services. Authentication, Firestore operations, Gemini requests, and citizen workflows are not implemented.

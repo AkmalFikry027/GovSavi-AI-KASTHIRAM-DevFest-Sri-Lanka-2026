@@ -1,6 +1,6 @@
 # Backend Foundation Architecture
 
-> **Implementation Status:** **Minimal FastAPI Foundation Implemented; Domain Architecture Proposed.** The application factory, versioned router, and `GET /api/v1/health` liveness endpoint exist. Domain logic, database schemas, authentication, and external integrations are **not yet implemented**; this document describes their intended boundaries.
+> **Implementation Status:** **FastAPI Foundation, Typed Settings, Safety Policy, API Error Handling, Structured Logging, and Lazy Cloud Client Providers Implemented; Domain Architecture Proposed.** The application factory, versioned router, `GET /api/v1/health` liveness endpoint, centralized runtime settings, prototype safety policy, API error contract, and lazy Firebase/Firestore/Gemini provider foundations exist. Domain logic, database operations, authentication, and external service operations are **not yet implemented**; this document describes their intended boundaries.
 
 ## 1. Architectural Style and Technology Stack
 
@@ -23,8 +23,14 @@ backend/
 ├── app/
 │   ├── api/v1/                     # Versioned REST endpoints (thin HTTP/transport layer)
 │   ├── core/
-│   │   ├── config/                 # Environment & runtime configuration loading
-│   │   ├── exceptions/             # Domain & HTTP exception contracts
+│   │   ├── config/                 # Typed environment & runtime configuration
+│   │   │   ├── __init__.py         # Public Settings imports
+│   │   │   └── settings.py         # Validation and cached settings loader
+│   │   ├── exceptions/             # Typed API errors and centralized handlers
+│   │   │   ├── codes.py            # Stable error and validation detail codes
+│   │   │   ├── exceptions.py       # Typed application exceptions
+│   │   │   ├── handlers.py         # Privacy-preserving FastAPI handlers
+│   │   │   └── schemas.py          # Standard JSON error response schemas
 │   │   ├── logging/                # Structured, PII-redacted logging setup
 │   │   └── security/               # Token verification, RBAC/ownership helpers, crypto utilities
 │   ├── db/                         # Firestore client lifecycle, transaction helpers, schema registries
@@ -86,9 +92,9 @@ All business capabilities live in `backend/app/modules/`. Modules own their doma
 
 ## 4. Integration Layer Boundaries
 
-- `integrations/firebase/`: Account authentication and Firestore Admin client setup.
+- `integrations/firebase/`: Lazy Firebase Admin app setup for future account authentication flows.
 - `integrations/identity_providers/`: Authoritative (or prototype-simulated) citizen identity verification providers. Separate from `integrations/government/demo/`, which simulates downstream government service submission/status endpoints.
-- `integrations/gemini/`: Controlled AI client enforcing data minimization, structured outputs, and safety filtering.
+- `integrations/gemini/`: Lazy Google GenAI client provider; future AI operations must enforce data minimization, structured outputs, and safety filtering.
 - `integrations/storage/`: Controlled object storage for uploaded documents outside Firestore.
 - `integrations/speech/`: Speech-to-text and text-to-speech providers supporting Sinhala, Tamil, and English.
 

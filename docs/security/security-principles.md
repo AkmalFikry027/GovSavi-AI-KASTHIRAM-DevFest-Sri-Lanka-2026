@@ -1,6 +1,6 @@
 # Security Principles
 
-> **Implementation Status:** **Proposed Security Requirements (Not Yet Implemented).** This document establishes mandatory security design requirements for future GovSavi implementation phases.
+> **Implementation Status:** **Security Requirements and Partial Policy Foundation.** A centralized prototype safety policy exists to gate operation categories and label simulated results. Authentication, authorization, identity verification, data protection integrations, and the other controls described here remain unimplemented.
 
 ## 1. Access Control and Backend Enforcement
 
