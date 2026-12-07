@@ -1,5 +1,7 @@
 import asyncio
 import base64
+import io
+import wave
 
 from google import genai
 from google.genai import errors, types
@@ -105,19 +107,36 @@ class GeminiProvider:
         if not text or len(text) > 1000 or locale not in {"si", "ta", "en"}:
             raise ValueError("Invalid speech request")
         try:
-            result = await asyncio.wait_for(
-                asyncio.to_thread(
-                    self.client.interactions.create,
-                    model=self.settings.gemini_tts_model,
-                    input=[{"type": "user_input", "content": [{"type": "text", "text": text,
-                        "annotations": [{"type": "speech_metadata", "style": "clear and unhurried"}]}]}],
-                    response_format={"type": "audio"},
-                    generation_config={"speech_config": [{"voice": "Kore"}]},
-                ), timeout=self.settings.ai_request_timeout_seconds,
-            )
-            audio = base64.b64decode(result.output_audio.data, validate=True)
-            if not audio.startswith(b"RIFF") or audio[8:12] != b"WAVE":
-                raise ValueError("Invalid WAV data")
-            return audio
+            models = [self.settings.gemini_tts_model]
+            fallback = self.settings.gemini_tts_fallback_model
+            if fallback and fallback != models[0]:
+                models.append(fallback)
+            for model in models:
+                try:
+                    result = await asyncio.wait_for(
+                        asyncio.to_thread(
+                            self.client.interactions.create,
+                            model=model,
+                            input=[{"type": "user_input", "content": [{"type": "text", "text": text,
+                                "annotations": [{"type": "speech_metadata", "style": "clear and unhurried"}]}]}],
+                            response_format={"type": "audio"},
+                            generation_config={"speech_config": [{"voice": "Kore"}]},
+                        ), timeout=self.settings.ai_request_timeout_seconds,
+                    )
+                    audio = base64.b64decode(result.output_audio.data, validate=True)
+                    with wave.open(io.BytesIO(audio), "rb") as wav:
+                        if wav.getnchannels() not in (1, 2) or wav.getframerate() <= 0 or wav.getnframes() == 0:
+                            raise ValueError("Invalid WAV metadata")
+                    return audio
+                except errors.ServerError as exc:
+                    if exc.code != 503 or model == models[-1]:
+                        raise
+            raise ProviderUnavailable("Speech generation is temporarily unavailable")
+        except errors.ClientError as exc:
+            if exc.code == 402:
+                raise ProviderUnavailable("Gemini billing credits are depleted") from exc
+            if exc.code == 429:
+                raise ProviderUnavailable("Gemini rate limit or quota reached; retry later") from exc
+            raise ProviderUnavailable("Gemini rejected the speech request") from exc
         except Exception as exc:
             raise ProviderUnavailable("Speech generation is temporarily unavailable") from exc

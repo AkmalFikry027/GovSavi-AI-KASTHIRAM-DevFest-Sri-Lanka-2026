@@ -85,3 +85,4 @@ Desktop.ini
 
 .env
 /backend/.env
+/backend/speech-*.wav

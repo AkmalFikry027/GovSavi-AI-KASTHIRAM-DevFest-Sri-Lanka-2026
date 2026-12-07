@@ -7,3 +7,7 @@ The user has configured a local Gemini key. Account model availability, quotas, 
 Update from user-run smoke checks: English and Sinhala passport classification returned `start_application / PASSPORT`. A Tamil request first encountered HTTP 503 high demand, then returned a generic provider failure on a later run. Investigation found that the provider compared the SDK's string `status` to numeric HTTP codes; it now compares numeric `code`. Tamil success is **not yet verified** after this correction. No audio or TTS feasibility result is available.
 
 Further user-run check: English and Sinhala passed again; Tamil returned HTTP 429. This indicates a project/model rate limit or quota condition, not a Tamil-language classification result. The smoke script now supports `--locale ta` to run only the pending case after checking the active limit in AI Studio.
+
+Final user-run text smoke check: `ta start_application PASSPORT` passed. English, Sinhala, and Tamil each passed a single passport intent example. This is a connectivity smoke result, not a measured accuracy evaluation or proof of mixed-language support.
+
+Next feasibility checks are opt-in scripts: `python -m scripts.test_tts --locale si --output speech-si.wav` validates a generated WAV and saves a synthetic prompt for listening; `python -m scripts.test_audio sample.wav` checks format and transcribes a consented or synthetic recording. Run the TTS script separately for `ta` and `en`. These scripts make billable API requests. No voice result has been recorded yet.
