@@ -103,3 +103,13 @@ All business capabilities live in `backend/app/modules/`. Modules own their doma
 - `infrastructure/firebase/`: Firestore security rules, indexes, and emulator configuration.
 - `infrastructure/cloud-run/` & `infrastructure/docker/`: Container packaging and Cloud Run service configuration.
 - `infrastructure/monitoring/`: Alerting, health metrics, and security/reliability observability configuration (free of PII).
+
+## 6. Proposed Citizen Authentication and Identity Architecture
+
+Step 11.1 is documentation only; authentication and domain services remain unimplemented.
+See [authentication and identity](authentication-and-identity.md),
+[authentication threat model](../security/authentication-threat-model.md),
+[citizen account data model](../database/citizen-account-data-model.md),
+[implementation sequence and proposed APIs](../development/authentication-implementation-plan.md),
+and [proposed ADR 0002](../decisions/0002-separate-account-authentication-and-identity-assurance.md).
+Implementation waits for owner approval.
