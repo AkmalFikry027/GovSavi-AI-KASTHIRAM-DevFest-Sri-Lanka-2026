@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     max_audio_seconds: int = Field(default=30, ge=1, le=120)
     ai_request_timeout_seconds: int = Field(default=60, ge=5, le=120)
     ai_max_retries: int = Field(default=1, ge=0, le=2)
+    ai_rate_limit_per_minute: int = Field(default=10, ge=1, le=120)
     demo_mode: bool = True
 
 

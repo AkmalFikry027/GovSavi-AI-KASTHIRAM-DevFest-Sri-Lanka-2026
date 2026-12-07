@@ -77,6 +77,14 @@ class GeminiProvider:
         try:
             result = await self._generate(contents=["Transcribe this speech verbatim. Preserve Sinhala, Tamil, English and mixed language. Return transcript only.", types.Part.from_bytes(data=audio, mime_type=mime_type)])
             return (result.text or "").strip()
+        except ProviderUnavailable:
+            raise
+        except errors.ClientError as exc:
+            if exc.code == 402:
+                raise ProviderUnavailable("Gemini billing credits are depleted") from exc
+            if exc.code == 429:
+                raise ProviderUnavailable("Gemini rate limit or quota reached; retry later") from exc
+            raise ProviderUnavailable("Gemini rejected the audio request") from exc
         except Exception as exc:
             raise ProviderUnavailable("Transcription is temporarily unavailable") from exc
 
@@ -98,6 +106,8 @@ class GeminiProvider:
             if candidate.field_id != field_id:
                 raise ValueError("Model proposed a different field")
             return candidate
+        except ProviderUnavailable:
+            raise
         except Exception as exc:
             raise ProviderUnavailable("Could not extract a field candidate") from exc
 
@@ -138,5 +148,7 @@ class GeminiProvider:
             if exc.code == 429:
                 raise ProviderUnavailable("Gemini rate limit or quota reached; retry later") from exc
             raise ProviderUnavailable("Gemini rejected the speech request") from exc
+        except ProviderUnavailable:
+            raise
         except Exception as exc:
             raise ProviderUnavailable("Speech generation is temporarily unavailable") from exc
