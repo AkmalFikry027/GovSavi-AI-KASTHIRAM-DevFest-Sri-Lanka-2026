@@ -116,14 +116,29 @@ def test_startup_shutdown_and_health_need_no_cloud_credentials() -> None:
     assert application.state.gemini_provider._client is None
 
 
-def test_openapi_has_health_route_only_and_no_temporary_test_routes() -> None:
+def test_openapi_lists_health_and_documented_step_eleven_routes() -> None:
     application = create_app(Settings(_env_file=None))
 
     with TestClient(application) as client:
         response = client.get("/openapi.json")
 
     assert response.status_code == 200
-    assert set(response.json()["paths"]) == {"/api/v1/health"}
+    paths = response.json()["paths"]
+    assert set(paths) == {
+        "/api/v1/health",
+        "/api/v1/accounts/me",
+        "/api/v1/accounts/me/profile",
+        "/api/v1/accounts/me/deletion-requests",
+        "/api/v1/auth/sessions/revoke",
+        "/api/v1/accounts/me/identity-assurance",
+        "/api/v1/accounts/me/identity-assurance/simulations",
+    }
+    assert set(paths["/api/v1/accounts/me"]) == {"get", "post"}
+    assert set(paths["/api/v1/accounts/me/profile"]) == {"patch"}
+    assert set(paths["/api/v1/accounts/me/deletion-requests"]) == {"post"}
+    assert set(paths["/api/v1/auth/sessions/revoke"]) == {"post"}
+    assert set(paths["/api/v1/accounts/me/identity-assurance"]) == {"get"}
+    assert set(paths["/api/v1/accounts/me/identity-assurance/simulations"]) == {"post"}
 
 
 def test_mounted_health_route_logs_its_full_safe_template(

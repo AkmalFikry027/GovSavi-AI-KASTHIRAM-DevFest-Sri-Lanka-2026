@@ -199,6 +199,20 @@ def test_firestore_uses_explicit_project_database_and_emulator() -> None:
     assert client.close_count == 1
 
 
+def test_firestore_default_client_factory_constructs_with_emulator_settings() -> None:
+    provider = FirestoreClientProvider(
+        _settings(
+            app_env="testing",
+            firestore_emulator_host="127.0.0.1:8080",
+        ),
+        environ={"FIRESTORE_EMULATOR_HOST": "127.0.0.1:8080"},
+    )
+
+    client = provider.get_client()
+    assert client.__class__.__name__ == "Client"
+    provider.close()
+
+
 class _FakeClosableClient:
     def __init__(self) -> None:
         self.close_count = 0
