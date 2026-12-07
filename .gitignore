@@ -82,3 +82,6 @@ ui-debug.log
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+.env
+/backend/.env

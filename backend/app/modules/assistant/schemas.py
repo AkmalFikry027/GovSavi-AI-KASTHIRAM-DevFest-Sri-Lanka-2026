@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Locale = Literal["si", "ta", "en"]
-Intent = Literal["start_application", "service_information", "unknown"]
+Intent = Literal["start_application", "service_information", "resume_application", "help", "open_link", "unknown"]
 
 
 class AssistantRequest(BaseModel):
@@ -16,7 +16,15 @@ class AssistantRequest(BaseModel):
 class ModelDecision(BaseModel):
     intent: Intent
     service_id: str | None = None
-    reply: str = Field(max_length=1000)
+    reply: str = Field(default="", max_length=1000)
+    needs_clarification: bool = False
+    detected_languages: list[Locale] = Field(default_factory=list, max_length=3)
+
+
+class FieldCandidate(BaseModel):
+    field_id: str
+    proposed_value: str = Field(max_length=500)
+    requires_confirmation: Literal[True] = True
 
 
 class Component(BaseModel):

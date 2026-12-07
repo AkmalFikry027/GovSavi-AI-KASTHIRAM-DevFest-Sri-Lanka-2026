@@ -5,6 +5,6 @@
 3. Gates 2–3: centralized provider, structured classification and tests. **Partial**: text and transcription adapter implemented; real-provider tests pending.
 4. Gates 4–7: orchestrator and secure tool gateway; integrate catalog and approved navigation. **Partial**: allowlisted read-only navigation exists; shared contracts pending.
 5. Gates 8–10: recorded voice, form confirmation, knowledge, journey and checklist. **Partial**: transcription endpoint exists; remaining shared services absent.
-6. Gates 11–13: optional document AI, Flutter interface and Live API. **Deferred** pending core flows, mobile project and feasibility results.
+6. Gates 11 and 13: optional document AI and Live API. **Deferred** pending core flows and feasibility results. Gate 12 frontend work is outside the agreed scope.
 
 Next integration: connect authenticated application creation, form engine and knowledge retrieval via teammate-owned interfaces. Keep all model proposals untrusted until deterministic validation and citizen confirmation.
