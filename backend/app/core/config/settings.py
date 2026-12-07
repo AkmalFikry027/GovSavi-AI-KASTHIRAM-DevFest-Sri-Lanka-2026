@@ -54,6 +54,8 @@ class Settings(BaseSettings):
     demo_mode: bool = True
     allow_real_government_submissions: bool = False
     allow_real_identity_verification: bool = False
+    demo_verification_event_retention_days: int | None = Field(default=None, ge=1)
+    demo_verification_idempotency_retention_days: int | None = Field(default=None, ge=1)
 
     def __init__(self, **values: Any) -> None:
         sanitized_error: ValidationError | None = None
@@ -199,6 +201,28 @@ class Settings(BaseSettings):
             raise ValueError(
                 "Real government submissions and identity verification are not authorized"
             )
+
+        for name, value in (
+            (
+                "DEMO_VERIFICATION_EVENT_RETENTION_DAYS",
+                self.demo_verification_event_retention_days,
+            ),
+            (
+                "DEMO_VERIFICATION_IDEMPOTENCY_RETENTION_DAYS",
+                self.demo_verification_idempotency_retention_days,
+            ),
+        ):
+            if value is not None and value != 30:
+                raise ValueError(f"{name} must use the owner-approved prototype value of 30")
+
+        if self.app_env not in {"development", "testing"} and any(
+            value is not None
+            for value in (
+                self.demo_verification_event_retention_days,
+                self.demo_verification_idempotency_retention_days,
+            )
+        ):
+            raise ValueError("Prototype verification retention settings are not allowed here")
 
         if self.gemini_auth_mode == "vertex_ai":
             if not self.google_cloud_project:

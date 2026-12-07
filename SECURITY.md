@@ -4,7 +4,7 @@
 
 GovSavi is a multilingual, voice-first, AI-powered platform helping Sri Lankan citizens discover, understand, and access government services. Because the platform is designed to handle sensitive citizen workflows, security and privacy are foundational requirements.
 
-> **Current State:** The FastAPI foundation, public liveness endpoint, typed runtime settings, centralized prototype safety policy, secure API error handling, privacy-safe request logging, and lazy Firebase/Firestore/Gemini client providers are implemented. Providers do not perform authentication, authorization, database operations, or AI generation. Firebase Authentication flows, identity verification, Firestore schemas and repositories, Gemini requests, and Flutter application initialization remain **proposed** and are not yet implemented.
+> **Current State:** The FastAPI foundation, public liveness endpoint, typed runtime settings, centralized prototype safety policy, secure API error handling, privacy-safe request logging, and lazy Firebase/Firestore/Gemini providers are implemented. Firebase ID-token verification, typed citizen models, Firestore repository/services, deny-by-default authorization, and local prototype account/profile/simulated-assurance/deletion-request/session-revocation APIs are also implemented. These routes have mocked integration coverage; real Firebase/Firestore emulator behavior and production deployment remain unverified. Real identity verification, government transactions, Gemini requests, and Flutter authentication remain unimplemented.
 
 ## Core Security Principles
 

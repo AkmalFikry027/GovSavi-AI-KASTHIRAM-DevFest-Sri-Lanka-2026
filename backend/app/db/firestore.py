@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from threading import Lock
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from starlette.requests import Request
 
@@ -90,7 +90,9 @@ def _default_client_factory() -> Callable[..., FirestoreClient]:
         from google.cloud.firestore import Client
     except Exception:
         raise ServiceUnavailableError() from None
-    return cast(Callable[..., FirestoreClient], Client)
+    # FirestoreClient is imported only for static checking, so don't evaluate it
+    # as a runtime cast argument in this lazy-loading boundary.
+    return cast(Callable[..., Any], Client)
 
 
 def get_firestore_provider(

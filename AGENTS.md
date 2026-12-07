@@ -2,7 +2,7 @@
 
 This document defines mandatory rules for coding agents contributing to **GovSavi** ("Digital Government for Everyone").
 
-> **Current Repository Status:** A minimal FastAPI application foundation and versioned health endpoint are implemented, and the Trixie container targets have been locally verified. Firebase initialization, Firestore schemas and integrations, authentication and identity-verification flows, and Flutter initialization are **not yet implemented**.
+> **Current Repository Status (updated 2026-12-07):** The FastAPI foundation and versioned health endpoint are implemented. Step 11 adds a local prototype account/authentication/authorization backend, Firestore repository adapters, Firebase token verification and session revocation, and explicitly synthetic identity-assurance flows. Ten local Auth/Firestore emulator scenarios pass; production Firebase use is not verified. Flutter initialization and client authentication remain **not yet implemented**.
 
 ## 1. Repository & Stack Preservation
 

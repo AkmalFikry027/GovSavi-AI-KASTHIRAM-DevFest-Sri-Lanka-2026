@@ -1,6 +1,6 @@
 # Backend Foundation Architecture
 
-> **Implementation Status:** **FastAPI Foundation, Typed Settings, Safety Policy, API Error Handling, Structured Logging, and Lazy Cloud Client Providers Implemented; Domain Architecture Proposed.** The application factory, versioned router, `GET /api/v1/health` liveness endpoint, centralized runtime settings, prototype safety policy, API error contract, and lazy Firebase/Firestore/Gemini provider foundations exist. Domain logic, database operations, authentication, and external service operations are **not yet implemented**; this document describes their intended boundaries.
+> **Implementation Status:** **FastAPI Foundation, Typed Settings, Safety Policy, API Error Handling, Structured Logging, and Lazy Cloud Client Providers Implemented; Domain Architecture Proposed.** The application factory, versioned router, `GET /api/v1/health` liveness endpoint, centralized runtime settings, prototype safety policy, API error contract, and lazy Firebase/Firestore/Gemini provider foundations exist. Step 11.2 adds typed account/profile/binding/assurance/event models and validation only. Step 11.3 adds Firebase ID token verification and opt-in authentication dependencies. Account services, database operations, authorization, and other external operations are **not yet implemented**; this document describes their intended boundaries.
 
 ## 1. Architectural Style and Technology Stack
 
@@ -112,4 +112,4 @@ See [authentication and identity](authentication-and-identity.md),
 [citizen account data model](../database/citizen-account-data-model.md),
 [implementation sequence and proposed APIs](../development/authentication-implementation-plan.md),
 and [proposed ADR 0002](../decisions/0002-separate-account-authentication-and-identity-assurance.md).
-Implementation waits for owner approval.
+Step 11.2 model validation and Step 11.3 token verification are implemented. Account repositories, authorization and further service work wait for owner approval.

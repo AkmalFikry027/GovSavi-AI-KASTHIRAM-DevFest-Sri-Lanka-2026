@@ -44,7 +44,7 @@ credible threats even after verification.
 - **Account enumeration and recovery abuse:** no arbitrary UID/email/phone lookup,
   generic 401/404 messages, sanitized errors, bounded requests, future abuse limits
   and recovery policy. Firebase method-specific enumeration protection must be reviewed
-  once sign-in methods are chosen. Residual: timing, provider responses and operational
+  for the approved Firebase email/password and Firebase password-recovery methods. Residual: timing, provider responses and operational
   side channels require testing; rate limiting is not currently implemented.
 - **Unauthorized representatives/confused deputies:** future grants require named
   parties, resources, purpose, consent, finite expiry and immediate revocation checks;
@@ -71,8 +71,12 @@ credible threats even after verification.
 ## Prototype and production boundaries
 
 Implemented today: runtime settings, safety policy, error/correlation/logging and
-lazy provider foundations only. Proposed competition functionality: Firebase account
-login, minimal self-profile, account lifecycle, token/session checks and authorization.
+lazy provider foundations, plus Step 11.2 typed account/profile/binding/assurance/event
+models, Step 11.3 token verification and recent-auth checks, Step 11.4 repositories,
+and Step 11.5 deny-by-default authorization policy and opt-in dependencies. Mocked
+tests exercise these boundaries; no production protected citizen endpoint exists.
+Remaining competition functionality includes Firebase account login, application and
+identity workflows, account lifecycle transition tooling and deletion/session effects.
 Simulated functionality: synthetic identity attempts and clearly labelled outcomes
 with demo policy enforcement. No real NIC, passport, biometrics or document uploads.
 
@@ -85,12 +89,35 @@ code policy. No government approval or production readiness is claimed.
 
 ## Planned evidence and release gate
 
-Security tests must cover missing/malformed/wrong-project/expired/revoked/disabled
+Security tests cover missing/malformed/wrong-project/expired/revoked/disabled
 credentials, outage denial, stale authentication, status restrictions, two-account
-IDOR, role injection, unauthorized status changes, concurrent bootstrap/transition,
-revocation versus completion races, and disabled future delegation. Privacy tests
+ownership, role/custom-claim injection, assurance expiry, recent authentication,
+safety-policy denials, concurrent bootstrap and context isolation. Remaining security
+tests must address unauthorized status changes, concurrent lifecycle transitions,
+revocation/completion races and disabled future delegation. Privacy tests
 must cover field allowlists, synthetic-only fixtures, simulation metadata, no secrets
 in logs/errors, consent boundaries, account cache clearing and retryable deletion.
 Use mocks and explicitly configured emulators only; never live services. Existing
-runtime tests validate foundations, not these future controls. Unresolved recovery,
-retention and sign-in choices block dependent implementation, as recorded in the plan.
+runtime tests validate foundations, not real database concurrency or workflows.
+Unresolved assisted recovery, retention and provider configuration still block
+dependent implementation. Email/password and Firebase password recovery, 24-hour
+simulated validity and 5-minute reauthentication freshness are approved. Assurance
+workflow, account lifecycle transitions and production endpoints remain future work.
+
+
+## Step 11.3 evidence and residual risks
+
+Mocked tests cover invalid/expired/revoked/disabled/deleted credentials, required claim
+validation and wrong project, stale/future auth time, malformed/duplicate/oversized
+headers, provider/certificate outages, unexpected 500 handling, optional-auth fail-closed
+behavior, unchanged public health, privacy-safe errors/logs and concurrent principal/
+correlation isolation. Environment mismatch and production emulator denial occur before
+SDK verification. The actual installed SDK exception classes and function signature
+were inspected locally; no real cryptographic/provider behavior is independently
+verified by mocks. See [implemented boundary](../architecture/authentication-and-identity.md#step-113-implemented-authentication-boundary).
+
+Bearer replay/device compromise remains possible until revocation or expiry; revocation
+checks depend on Firebase availability and normal SDK behavior. Rate limits, client
+recovery, account binding/status and authorization are still unimplemented. Recent
+password authentication is not MFA or legal identity assurance. No auth UID, token or
+SDK diagnostic is added to general logs; no persistent audit store exists in this step.
