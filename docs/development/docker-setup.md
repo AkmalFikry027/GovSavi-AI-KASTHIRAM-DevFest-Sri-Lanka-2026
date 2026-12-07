@@ -1,6 +1,6 @@
 # Docker Development Setup
 
-> **Verification Status (2026-12-06):** All four Trixie runtime and development images built and were verified locally through Docker Desktop on macOS Apple Silicon. ARM64 execution was native; AMD64 execution was emulated. Both development images passed all 13 tests, Ruff, Mypy, `pip check`, and `pip-audit`. This does not verify native AMD64, Windows, or production deployment.
+> **Verification Status (2026-12-07):** All four owner-approved pip-removal verification images built locally through Docker Desktop on macOS Apple Silicon. ARM64 ran natively; AMD64 ran under emulation. Both development images passed 130 tests, Ruff, Mypy, `pip check` and `pip-audit`. Both runtimes passed functional checks and the unchanged vulnerability gate. This does not verify native AMD64, Windows, remote CI of the pending change or production deployment.
 
 ## 1. Prerequisites
 
@@ -111,6 +111,6 @@ docker compose down
 
 - `GET /api/v1/health` reports process liveness only—not Firestore, Firebase Auth, or Gemini readiness.
 - The Dockerfile uses the pinned Python 3.12.16 Debian Trixie base image and exact Debian security package versions; see [container security](../security/container-security.md).
-- The Trixie runtime scan still reports OS HIGH findings and an unresolved setuptools inventory discrepancy. The images are not declared production-ready.
+- The runtime is pip-free after build-time installation and `pip check`; run pip/test/audit commands in the development target used by Compose. Both final runtime scans retain 47 unfixed OS HIGH findings; no findings were suppressed. The images are not declared production-ready.
 - AMD64 was tested under emulation on Apple Silicon, not on native AMD64 hardware. Windows and native Linux host workflows remain unverified.
 - Flutter mobile development remains a native host workflow outside the backend container.

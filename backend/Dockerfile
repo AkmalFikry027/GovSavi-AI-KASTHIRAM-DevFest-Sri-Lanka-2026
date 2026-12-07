@@ -49,6 +49,9 @@ RUN python -m pip install --no-cache-dir --only-binary=:all: --require-hashes \
 # ------------------------------------------------------------------------------
 # Runtime target (excludes development, linting, typing, and test tooling)
 # ------------------------------------------------------------------------------
+# Keep installation tooling in the shared/development stages only. Uninstall the
+# complete pip distribution (including vendored code and inventory), and remove
+# ensurepip's bundled installer wheel after hash verification and dependency checks.
 FROM base AS runtime
 
 ARG TARGETARCH
@@ -61,6 +64,9 @@ RUN set -eu; \
     esac; \
     python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r "$lock"; \
     python -m pip check; \
+    python -c 'import importlib.metadata as m, json; print("Runtime dependency inventory before pip removal:", json.dumps(sorted((d.metadata["Name"], d.version) for d in m.distributions())))'; \
+    python -m pip uninstall --yes pip; \
+    rm -f /usr/local/lib/python3.12/ensurepip/_bundled/pip-*.whl; \
     rm -f requirements.linux-arm64-runtime.lock requirements.linux-amd64-runtime.lock
 
 COPY --chown=appuser:appuser app ./app

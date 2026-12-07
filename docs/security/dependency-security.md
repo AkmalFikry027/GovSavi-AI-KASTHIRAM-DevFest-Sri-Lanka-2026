@@ -76,3 +76,22 @@ For a competition prototype, keep usage limited to controlled demonstrations wit
 - **Production target review:** Confirm the Cloud Run architecture and deployment configuration, then repeat validation on the selected production target.
 - **Trusted package source policy:** Document and enforce the approved package index and mirror policy if private registries are introduced.
 - **Ongoing image scanning:** Re-scan before releases and after base-image, OS package, or lockfile changes. Keep all findings visible and remediate through reviewed updates rather than suppressions.
+
+
+## 7. Runtime-Only Pip Removal (2026-12-07)
+
+The owner approved removing unnecessary pip tooling from the final runtime, retaining
+it in development. Investigation traced the blocking setuptools `70.3.0` inventory to
+pip's vendored `pkg_resources`/SBOM and bootstrap layer, not a standalone setuptools
+installation. Full pip removal after hash-enforced installation, `pip check` and
+inventory recording removes that inventory from the merged runtime filesystem.
+No ignored findings, metadata-only deletion or scanner/policy changes were used.
+
+Both architecture runtime scans with Trivy 0.77.0 and the same frozen December 6 DB
+now report zero Python findings, zero CRITICAL, and 47 unfixed OS HIGH findings; the
+unchanged gates exit 0. Both development images pass all 130 tests and dependency
+audits; pip remains installed there. Lockfiles and security package pins are unchanged.
+No real Firebase, Firestore or Gemini service was contacted. This supersedes the
+unresolved attribution status recorded in section 5, while preserving that history.
+See [container security](container-security.md#4-approved-pip-free-runtime-remediation-2026-12-07)
+for the complete evidence, package/CVE grouping and remaining production restrictions.

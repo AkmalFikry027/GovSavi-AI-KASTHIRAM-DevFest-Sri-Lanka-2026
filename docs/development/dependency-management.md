@@ -1,6 +1,6 @@
 # Backend Dependency Management
 
-> **Current Status (2026-12-06):**
+> **Current Status (2026-12-07):**
 > - Runtime and development direct pins remain in `backend/requirements.txt` and `backend/requirements-dev.txt`.
 > - Four Linux lockfiles contain the transitive dependency sets and hashes for ARM64/AMD64 runtime and development targets; all four installed successfully on the pinned Trixie base using binary-only, hash-enforced pip commands and passed `pip check`.
 > - All four Trixie images built successfully. Both development images passed tests, lint, formatting, typing, dependency consistency, and `pip-audit`.
@@ -13,7 +13,7 @@ Production and development dependencies are strictly separated under `backend/`:
 - **[`backend/requirements.txt`](../../backend/requirements.txt)** — Direct runtime dependencies only (`fastapi==0.165.2`, `uvicorn==0.55.0`, `pydantic==2.14.4`, `pydantic-settings==2.16.4`, `firebase-admin==7.8.0`, `google-genai==3.7.0`, `httpx==0.28.1`, `python-dotenv==1.2.4`, `python-multipart==0.0.34`). `pip` and development/test packages must never be added as runtime dependencies.
 - **[`backend/requirements-dev.txt`](../../backend/requirements-dev.txt)** — References `-r requirements.txt` and adds development, testing, linting, type-checking, and auditing tools (`pytest==9.2.0`, `pytest-asyncio==1.5.0`, `pytest-cov==7.1.0`, `ruff==0.17.6`, `mypy==2.4.1`, `pip-audit==2.10.1`).
 - **[`backend/pyproject.toml`](../../backend/pyproject.toml)** — Stores development tooling configuration (`ruff`, `pytest`, `mypy`) only. Dependency lists are intentionally not duplicated there.
-- **[`backend/Dockerfile`](../../backend/Dockerfile)** — Enforces separation at build time using the architecture-specific hashed lockfiles. Both targets install only binary distributions with `--require-hashes`, run `pip check`, and use the hash-pinned bootstrap pip lock. The shared base is pinned to Python 3.12.16 on Debian Trixie and applies the approved exact OpenSSL and libzstd security package versions.
+- **[`backend/Dockerfile`](../../backend/Dockerfile)** — Enforces separation at build time using the architecture-specific hashed lockfiles. Both targets install only binary distributions with `--require-hashes`, run `pip check`, and use the hash-pinned bootstrap pip lock. Runtime then records its inventory and removes pip and ensurepip's bundled installer; development retains pip. The shared base is pinned to Python 3.12.16 on Debian Trixie and applies the approved exact OpenSSL and libzstd security package versions.
 
 ## 2. Python 3.12 Compatibility Policy & Pip Version
 
@@ -50,7 +50,7 @@ docker compose run --rm backend python -m mypy app
 
 ### Continuous Integration (`.github/workflows/ci.yml`)
 
-The workflow builds runtime and development images on `ubuntu-latest` (Linux AMD64), runs the checks inside the development image, verifies runtime health and non-root execution, scans the runtime image, enforces a critical-finding gate, and retains the scan report and CycloneDX SBOM as a 30-day artifact. The workflow syntax and local scanner invocation were checked; the workflow has not yet been run on GitHub.
+The workflow builds runtime and development images on `ubuntu-latest` (Linux AMD64), runs the checks inside the development image, verifies runtime health and non-root execution, scans the runtime image, enforces the CRITICAL and fixable-HIGH gate, and retains the scan report and CycloneDX SBOM as a 30-day artifact. The original GitHub run failed on pip-vendored setuptools inventory. The owner-approved runtime-only pip removal passes the unchanged gate locally on ARM64 and AMD64; a remote run of the pending change remains unperformed. Gate synthetic tests and actionlint pass.
 
 ## 4. Reproducibility and Revalidation
 
@@ -68,7 +68,7 @@ The following maintenance remains necessary:
 
 - Regenerate locks only from a controlled Linux environment when a dependency change is approved; do not generate Linux locks from macOS `pip freeze`.
 - Retest both architecture targets after any lock, base image, or OS package update.
-- Recheck Debian security advisories and Trivy findings; the current Trixie runtime scan still reports OS HIGH findings and a setuptools inventory discrepancy.
+- Recheck Debian security advisories and Trivy findings; the pip-free Trixie runtime still reports 47 unfixed OS HIGH findings on each architecture. Pip-vendored inventory is removed with the complete unnecessary tooling, without suppressions.
 - Review the CI artifact and gate behavior on GitHub before using it as a production release control.
 
 ## 5. Controlled Upgrade and Review Procedures
@@ -85,3 +85,24 @@ The following maintenance remains necessary:
 - **Trusted package sources:** Install packages only from official PyPI (`https://pypi.org/simple`) over TLS unless an explicitly approved internal mirror is adopted.
 - **No embedded credentials:** Never place tokens, PyPI credentials, or private index secrets inside `requirements*.txt`, `pyproject.toml`, `Dockerfile`, or `compose.yaml`.
 - **Verification environment:** Container builds and checks recorded here were executed through Docker Desktop on macOS Apple Silicon. AMD64 validation was emulated; Windows and native AMD64 host verification remain unperformed.
+
+
+## 7. Pip-Free Runtime Verification (2026-12-07)
+
+All four uniquely tagged remediation images built. Each development image passed
+130 tests, Ruff lint/format, Mypy, `pip check` and `pip-audit --strict --desc on`.
+Tests/lint/type/consistency checks used network-isolated containers; only dependency
+audits needed external advisory access. Runtime imports and synthetic encryption,
+health, request IDs, logging, non-root execution and graceful shutdown passed on both
+architectures (ARM64 native, AMD64 emulated).
+
+Do not run pip commands in the final runtime. Build-time `pip check` runs before
+pip removal; post-removal `importlib.metadata` inventories contain exactly the 55
+locked application distributions, identical to the previous runtime minus pip.
+No runtime distribution requires pip. Pip is not needed by Uvicorn startup or Docker
+health checks. Compose uses development and continues to support pip commands.
+All requirement files, dependency locks and bootstrap locks remain unchanged.
+
+See [container security](../security/container-security.md#4-approved-pip-free-runtime-remediation-2026-12-07)
+for layer attribution, frozen-database comparisons, exact pins, remaining CVEs,
+rebuild instructions and production restrictions.
