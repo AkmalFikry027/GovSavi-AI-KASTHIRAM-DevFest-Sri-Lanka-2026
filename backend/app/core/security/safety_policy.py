@@ -17,6 +17,7 @@ class Operation(StrEnum):
 
     PUBLIC_SERVICE_DISCOVERY = "public_service_discovery"
     AI_ASSISTANCE = "ai_assistance"
+    SYNTHETIC_KNOWLEDGE_RETRIEVAL = "synthetic_knowledge_retrieval"
     APPLICATION_PREPARATION = "application_preparation"
     SYNTHETIC_DOCUMENT_PROCESSING = "synthetic_document_processing"
     SIMULATED_IDENTITY_VERIFICATION = "simulated_identity_verification"
@@ -96,6 +97,7 @@ _OPERATION_CLASSIFICATIONS: Mapping[Operation, OperationClassification] = Mappin
     {
         Operation.PUBLIC_SERVICE_DISCOVERY: OperationClassification.PUBLIC,
         Operation.AI_ASSISTANCE: OperationClassification.PROTOTYPE,
+        Operation.SYNTHETIC_KNOWLEDGE_RETRIEVAL: OperationClassification.SIMULATED,
         Operation.APPLICATION_PREPARATION: OperationClassification.PROTOTYPE,
         Operation.SYNTHETIC_DOCUMENT_PROCESSING: OperationClassification.SIMULATED,
         Operation.SIMULATED_IDENTITY_VERIFICATION: OperationClassification.SIMULATED,

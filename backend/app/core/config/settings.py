@@ -47,6 +47,13 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     gemini_model: str | None = None
     gemini_auth_mode: Literal["api_key", "vertex_ai"] = "api_key"
+    ai_provider_enabled: bool = Field(default=False)
+    ai_max_question_length: int = Field(default=2000, ge=1, le=2000)
+    ai_max_retrieved_segments: int = Field(default=5, ge=1, le=5)
+    ai_max_context_characters: int = Field(default=12000, ge=1, le=12000)
+    ai_max_answer_length: int = Field(default=4000, ge=1, le=4000)
+    ai_provider_timeout_seconds: int = Field(default=30, ge=1, le=30)
+    ai_transient_retry_count: int = Field(default=1, ge=0, le=1)
 
     allowed_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
     trusted_hosts: Annotated[list[str], NoDecode] = Field(default_factory=list)
