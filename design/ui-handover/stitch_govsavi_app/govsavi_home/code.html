@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GovSavi — Home (Citizen Bento)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#075043',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#053C32',
+        'tint-light': '#F0F7F4',
+        'tint': '#DCEEE6',
+        'tint-alt': '#DFEEE8',
+        'gold-accent': '#D4A853',
+        'on-gold-accent': '#042F28',
+        'gold-text': '#8A6417',
+        'gold-tint': '#F7EDD3',
+        'background': '#FBF6EA',
+        'surface': '#FFFFFF',
+        'on-surface': '#0D1F1A',
+        'on-surface-variant': '#465C55',
+        'border': '#EADFC5',
+        'border-strong': '#CDB98C',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'dark-background': '#021D19',
+        'dark-surface': '#062A23',
+        'dark-raised': '#0B362D',
+        'dark-on-surface': '#ECF4F0',
+        'dark-on-surface-variant': '#A3B8B0',
+        'dark-primary': '#6CCFB0',
+        'dark-on-primary': '#03291F',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'nav': '26px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'page': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'section': '24px',
+        'touch-min': '48px',
+        'btn-height': '56px',
+      },
+      fontFamily: {
+        'display': ['"Google Sans"', 'sans-serif'],
+        'headline': ['"Google Sans"', 'sans-serif'],
+        'title': ['"Google Sans"', 'sans-serif'],
+        'body': ['"Google Sans"', 'sans-serif'],
+        'label': ['"Google Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Sinhala:wght@400;600;700&amp;family=Noto+Sans+Tamil:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .gov-enter { animation: fadeSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @media (prefers-reduced-motion: reduce) { .gov-enter { animation: none; } }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col gov-enter relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="bg-primary text-on-primary pt-md pb-md px-page flex flex-col gap-md">
+      <div class="flex items-center justify-between gap-sm min-h-touch-min">
+        <a href="#" class="inline-flex items-center gap-sm min-h-touch-min" aria-label="GovSavi Home">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAdVZwtcxAeyLLSdk0aE_WilvrzqTcOMb5tDfq6U-JL6eNuwD6AtGMrFhegkDVsK93GilzBXn1-Z0xN0wiFXtCwfuw58GrLwp2pa5elQOt-_UoW7AgMeN3v4Ks1A4hYPx3EG-Lk2Q3nPdr2p4TG9tpOoitPIAPdzwh-KVN5lDFAIzfjKE84MOsU9eP9YtOOXF-BdS0yQt2e8FUjVGX4Ywvzde3kClEsqGKp_GKP0IBAF5A6t9MxeZx4q12A" alt class="h-7 w-auto object-contain bg-transparent border-0 shadow-none shrink-0" aria-hidden="true">
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-background">GovSavi</span>
+        </a>
+        <div class="flex items-center gap-sm">
+          <button type="button" class="min-h-touch-min px-3 rounded-full bg-primary-dark text-on-primary inline-flex items-center gap-xs transition-transform duration-150 active:scale-95" aria-label="Change language">
+            <span class="material-symbols-rounded text-xl" aria-hidden="true">translate</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">EN</span>
+          </button>
+          <button type="button" class="relative w-12 h-12 rounded-full bg-primary-dark text-on-primary inline-flex items-center justify-center transition-transform duration-150 active:scale-95" aria-label="Notifications">
+            <span class="material-symbols-rounded text-2xl">notifications</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-gold-accent absolute top-2.5 right-2.5" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Greeting + Simulated Identity Status Pill -->
+      <div class="flex flex-col gap-1">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-tint-light tracking-normal">Ayubowan · ආයුබෝවන් · வணக்கம்</p>
+        <div class="flex items-center justify-between gap-sm">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary min-w-0 truncate">Ayesha Fernando</h1>
+          <a href="../govsavi-verify-identity/VerifyIdentity.html" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-dark border border-gold-accent/40 text-gold-tint text-label-sm font-label shrink-0 whitespace-nowrap">
+            <span class="material-symbols-rounded text-base text-gold-accent" aria-hidden="true">shield</span>
+            Demo ID · 24h
+          </a>
+        </div>
+      </div>
+
+      <!-- Hero Digital Citizen Pass (Sample Disclosure) -->
+      <div class="bg-primary-dark rounded-xl p-md border border-gold-accent/45 relative overflow-hidden">
+        <svg class="absolute -right-6 -bottom-6 w-36 h-36 opacity-15 pointer-events-none" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="60" cy="60" r="54" stroke="#D4A853" stroke-width="1.5"></circle>
+          <circle cx="60" cy="60" r="38" stroke="#D4A853" stroke-width="1.5"></circle>
+          <circle cx="60" cy="60" r="22" stroke="#D4A853" stroke-width="1.5"></circle>
+        </svg>
+        <div class="flex items-center justify-between gap-sm mb-sm">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="material-symbols-rounded text-lg text-gold-accent shrink-0" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-tint-light truncate">Simulated Citizen ID</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-gold-accent tabular-nums whitespace-nowrap shrink-0">Gampaha · GN 142</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-sm">
+          <div class="min-w-0">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary tabular-nums tracking-wider">19••••••••78</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-tint-light truncate">Sample — not an official ID</p>
+          </div>
+          <a href="../govsavi-wallet-card/WalletCardDetail.html" class="min-h-touch-min px-4 rounded-full bg-gold-accent text-on-surface font-label text-label-sm inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-transform duration-150 active:scale-95">
+            <span class="material-symbols-rounded text-xl" aria-hidden="true">qr_code_2</span>
+            Show QR
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page py-lg pb-32 flex flex-col gap-section">
+
+      <!-- P1 Featured Card: Life Navigator -->
+      <section>
+        <a href="../govsavi-life-navigator/LifeNavigator.html" class="bg-surface border border-border-strong rounded-xl p-md flex items-center justify-between gap-md transition-transform duration-150 active:scale-[0.99]">
+          <div class="flex items-center gap-md min-w-0">
+            <div class="w-12 h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-2xl" aria-hidden="true">explore</span>
+            </div>
+            <div class="min-w-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Life Navigator</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Newborn, marriage, job or travel? Get a step-by-step plan.</p>
+            </div>
+          </div>
+          <span class="material-symbols-rounded text-xl text-primary shrink-0" aria-hidden="true">arrow_forward</span>
+        </a>
+      </section>
+
+      <!-- Asymmetric Bento Grid: Core Actions -->
+      <section class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Quick cockpit</h2>
+          <a href="../govsavi-settings/Settings.html" data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Customise</a>
+        </div>
+
+        <div class="grid grid-cols-2 gap-sm">
+          <!-- Tall Featured Left Tile: Ask GovSavi AI -->
+          <a href="../govsavi-ask/AskGovSavi.html" class="row-span-2 bg-primary-tint border border-primary/20 rounded-xl p-md flex flex-col justify-between gap-md transition-transform duration-150 active:scale-[0.98]">
+            <div class="flex flex-col gap-sm">
+              <div class="w-12 h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+                <span class="material-symbols-rounded text-2xl" aria-hidden="true">smart_toy</span>
+              </div>
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Ask GovSavi</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary mt-1 tracking-normal">Instant help in සිංහල, தமிழ், or English.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-full bg-surface border border-border text-label-sm font-label text-primary whitespace-nowrap">Voice</span>
+              <span class="px-2.5 py-1 rounded-full bg-surface border border-border text-label-sm font-label text-primary whitespace-nowrap">Scan form</span>
+            </div>
+          </a>
+
+          <!-- Top Right Tile: Live TIN Progress -->
+          <a href="../govsavi-tin-step3/TinStep3Question.html" class="bg-surface border border-border rounded-xl p-md flex flex-col justify-between gap-sm transition-transform duration-150 active:scale-[0.98]">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-tint text-primary font-label text-label-sm whitespace-nowrap">Step 3/4</span>
+              <span class="material-symbols-rounded text-xl text-primary" aria-hidden="true">arrow_outward</span>
+            </div>
+            <div>
+              <p data-design-text-token="label-lg" class="font-label text-[15px] leading-snug text-on-surface whitespace-nowrap">IRD TIN number</p>
+              <div class="w-full h-2 rounded-full bg-primary-tint mt-2 overflow-hidden">
+                <div class="w-3/4 h-full bg-primary rounded-full"></div>
+              </div>
+            </div>
+          </a>
+
+          <!-- Bottom Right Tile: Nearby Queue -->
+          <a href="../govsavi-nearby/Nearby.html" class="bg-surface border border-border rounded-xl p-md flex flex-col justify-between gap-sm transition-transform duration-150 active:scale-[0.98]">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-rounded text-2xl text-primary" aria-hidden="true">location_on</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-gold-tint text-gold-text font-label text-label-sm tabular-nums whitespace-nowrap">12 min</span>
+            </div>
+            <div>
+              <p data-design-text-token="label-lg" class="font-label text-[15px] leading-snug text-on-surface whitespace-nowrap">Mahara DS Office</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary whitespace-nowrap">1.4 km · Kadawatha</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Priority Alert Card (High-contrast action) -->
+      <section>
+        <a href="../govsavi-passport-checklist/PassportChecklist.html" class="bg-gold-tint border border-gold-accent rounded-xl p-md flex items-center justify-between gap-md transition-transform duration-150 active:scale-[0.99]">
+          <div class="flex items-center gap-md min-w-0">
+            <div class="w-12 h-12 rounded-lg bg-gold-accent text-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-2xl" aria-hidden="true">schedule</span>
+            </div>
+            <div class="min-w-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-gold-text uppercase tracking-wide">Action needed</span>
+              <p data-design-text-token="label-lg" class="font-label text-[15px] leading-snug text-on-surface">SL Passport expires in 23 days</p>
+            </div>
+          </div>
+          <span class="w-10 h-10 rounded-full bg-surface text-on-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-rounded text-xl" aria-hidden="true">arrow_forward</span>
+          </span>
+        </a>
+      </section>
+
+      <!-- Horizontal Snap-Scroll Service Carousel -->
+      <section class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Popular services</h2>
+          <a href="../govsavi-services/Services.html" data-design-text-token="label-sm" class="font-label text-label-sm text-primary">View all</a>
+        </div>
+
+        <div class="flex gap-sm overflow-x-auto no-scrollbar pb-1">
+          <a href="../govsavi-tin-checklist/TinChecklist.html" class="w-[172px] shrink-0 bg-surface border border-border rounded-xl p-md flex flex-col justify-between gap-md transition-transform duration-150 active:scale-[0.98]">
+            <div class="flex items-center justify-between">
+              <div class="w-10 h-10 rounded-lg bg-primary-tint text-primary flex items-center justify-center">
+                <span class="material-symbols-rounded text-xl" aria-hidden="true">receipt_long</span>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-secondary">Free</span>
+            </div>
+            <div>
+              <p data-design-text-token="label-lg" class="font-label text-[15px] leading-snug text-on-surface whitespace-nowrap">TIN certificate</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary whitespace-nowrap">Inland Revenue (IRD)</p>
+            </div>
+          </a>
+
+          <a href="../govsavi-passport-checklist/PassportChecklist.html" class="w-[172px] shrink-0 bg-surface border border-border rounded-xl p-md flex flex-col justify-between gap-md transition-transform duration-150 active:scale-[0.98]">
+            <div class="flex items-center justify-between">
+              <div class="w-10 h-10 rounded-lg bg-primary-tint text-primary flex items-center justify-center">
+                <span class="material-symbols-rounded text-xl" aria-hidden="true">flight_takeoff</span>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-secondary">~15 min</span>
+            </div>
+            <div>
+              <p data-design-text-token="label-lg" class="font-label text-[15px] leading-snug text-on-surface whitespace-nowrap">Passport renewal</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary whitespace-nowrap">Suhurupaya HQ</p>
+            </div>
+          </a>
+
+          <a href="../govsavi-licence-checklist/LicenceChecklist.html" class="w-[172px] shrink-0 bg-surface border border-border rounded-xl p-md flex flex-col justify-between gap-md transition-transform duration-150 active:scale-[0.98]">
+            <div class="flex items-center justify-between">
+              <div class="w-10 h-10 rounded-lg bg-primary-tint text-primary flex items-center justify-center">
+                <span class="material-symbols-rounded text-xl" aria-hidden="true">directions_car</span>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-secondary">~10 min</span>
+            </div>
+            <div>
+              <p data-design-text-token="label-lg" class="font-label text-[15px] leading-snug text-on-surface whitespace-nowrap">Driving licence</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary whitespace-nowrap">DMT · Werahera</p>
+            </div>
+          </a>
+
+          <a href="../govsavi-birth-search/BirthSearch.html" class="w-[172px] shrink-0 bg-surface border border-border rounded-xl p-md flex flex-col justify-between gap-md transition-transform duration-150 active:scale-[0.98]">
+            <div class="flex items-center justify-between">
+              <div class="w-10 h-10 rounded-lg bg-primary-tint text-primary flex items-center justify-center">
+                <span class="material-symbols-rounded text-xl" aria-hidden="true">description</span>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-secondary">~5 min</span>
+            </div>
+            <div>
+              <p data-design-text-token="label-lg" class="font-label text-[15px] leading-snug text-on-surface whitespace-nowrap">Birth certificate</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary whitespace-nowrap">Registrar General</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Emergency Strip -->
+      <section>
+        <a href="../govsavi-emergency/Emergency.html" class="bg-surface border border-error/30 rounded-xl p-md flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <div class="w-10 h-10 rounded-full bg-error text-on-error flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-xl" aria-hidden="true">emergency</span>
+            </div>
+            <div class="min-w-0">
+              <p data-design-text-token="label-lg" class="font-label text-[15px] leading-snug text-on-surface">SL emergency numbers</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary whitespace-nowrap">119 Police · 1990 Suwa Seriya · 1919</p>
+            </div>
+          </div>
+          <span class="material-symbols-rounded text-xl text-error shrink-0" aria-hidden="true">call</span>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- Floating Capsule Bottom Navigation (5 Tabs) -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[366px] bg-primary-dark text-on-primary rounded-full px-2 py-1.5 shadow-xl flex items-center justify-around z-20" aria-label="Main navigation">
+      <a href="#" class="flex items-center gap-1 px-3 py-2 rounded-full bg-gold-accent text-on-surface font-label text-label-sm min-h-touch-min" aria-current="page">
+        <span class="material-symbols-rounded text-xl" aria-hidden="true">home</span>
+        <span>Home</span>
+      </a>
+      <a href="../govsavi-services/Services.html" class="w-11 h-11 rounded-full flex items-center justify-center text-tint-light hover:text-on-primary" aria-label="Services">
+        <span class="material-symbols-rounded text-2xl" aria-hidden="true">grid_view</span>
+      </a>
+      <a href="../govsavi-ask/AskGovSavi.html" class="w-11 h-11 rounded-full bg-primary border border-gold-accent/50 flex items-center justify-center text-gold-accent hover:text-on-primary" aria-label="GovAI">
+        <span class="material-symbols-rounded text-2xl" aria-hidden="true">smart_toy</span>
+      </a>
+      <a href="../govsavi-activity/Activity.html" class="w-11 h-11 rounded-full flex items-center justify-center text-tint-light hover:text-on-primary" aria-label="Activity">
+        <span class="material-symbols-rounded text-2xl" aria-hidden="true">receipt_long</span>
+      </a>
+      <a href="../govsavi-profile-wallet/ProfileWallet.html" class="w-11 h-11 rounded-full flex items-center justify-center text-tint-light hover:text-on-primary" aria-label="Profile">
+        <span class="material-symbols-rounded text-2xl" aria-hidden="true">person</span>
+      </a>
+    </nav>
+
+  </div>
+  <script>
+    (function () {
+      const btn = document.querySelector('button[aria-label="Change language"]');
+      if (!btn) return;
+      const badge = btn.querySelector('span[data-design-text-token="label-sm"]');
+      const greeting = document.querySelector('header p[data-design-text-token="body-sm"]');
+      const h2s = document.querySelectorAll('main h2[data-design-text-token="title-md"]');
+      const askTitle = document.querySelector('main h3[data-design-text-token="title-md"]');
+      const locales = [
+        { code: 'EN', greeting: 'Ayubowan · ආයුබෝවන් · வணக்கம்', cockpit: 'Quick cockpit', popular: 'Popular services', ask: 'Ask GovSavi' },
+        { code: 'සිං', greeting: 'ආයුබෝවන් · සිංහල මාදිලිය', cockpit: 'ඉක්මන් පුවරුව', popular: 'ජනප්‍රිය සේවා', ask: 'GovSavi AI විමසන්න' },
+        { code: 'தமி', greeting: 'வணக்கம் · தமிழ் பயன்முறை', cockpit: 'விரைவு பலகை', popular: 'பிரபல சேவைகள்', ask: 'GovSavi AI-ஐ கேளுங்கள்' }
+      ];
+      let idx = 0;
+      btn.addEventListener('click', () => {
+        idx = (idx + 1) % locales.length;
+        const l = locales[idx];
+        if (badge) badge.textContent = l.code;
+        if (greeting) greeting.textContent = l.greeting;
+        if (h2s[0]) h2s[0].textContent = l.cockpit;
+        if (h2s[1]) h2s[1].textContent = l.popular;
+        if (askTitle) askTitle.textContent = l.ask;
+      });
+    })();
+  </script>
+
+
+</body></html>

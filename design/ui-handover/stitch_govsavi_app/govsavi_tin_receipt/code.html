@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GovSavi — TIN Receipt</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#075043',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#053C32',
+        'tint-light': '#F0F7F4',
+        'tint': '#DCEEE6',
+        'tint-alt': '#DFEEE8',
+        'gold-accent': '#D4A853',
+        'on-gold-accent': '#042F28',
+        'gold-text': '#8A6417',
+        'gold-tint': '#F7EDD3',
+        'background': '#FBF6EA',
+        'surface': '#FFFFFF',
+        'on-surface': '#0D1F1A',
+        'on-surface-variant': '#465C55',
+        'border': '#EADFC5',
+        'border-strong': '#CDB98C',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'dark-background': '#021D19',
+        'dark-surface': '#062A23',
+        'dark-raised': '#0B362D',
+        'dark-on-surface': '#ECF4F0',
+        'dark-on-surface-variant': '#A3B8B0',
+        'dark-primary': '#6CCFB0',
+        'dark-on-primary': '#03291F',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'nav': '26px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'page': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'section': '24px',
+        'touch-min': '48px',
+        'btn-height': '56px',
+      },
+      fontFamily: {
+        'display': ['"Google Sans"', 'sans-serif'],
+        'headline': ['"Google Sans"', 'sans-serif'],
+        'title': ['"Google Sans"', 'sans-serif'],
+        'body': ['"Google Sans"', 'sans-serif'],
+        'label': ['"Google Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Sinhala:wght@400;600;700&amp;family=Noto+Sans+Tamil:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col gov-enter" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Inner Screen Header -->
+    <header class="bg-primary text-on-primary flex flex-col">
+      <div class="px-page py-sm flex items-center justify-between gap-sm min-h-touch-min">
+        <a href="#" class="inline-flex items-center gap-sm min-h-touch-min" aria-label="GovSavi Home">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAdVZwtcxAeyLLSdk0aE_WilvrzqTcOMb5tDfq6U-JL6eNuwD6AtGMrFhegkDVsK93GilzBXn1-Z0xN0wiFXtCwfuw58GrLwp2pa5elQOt-_UoW7AgMeN3v4Ks1A4hYPx3EG-Lk2Q3nPdr2p4TG9tpOoitPIAPdzwh-KVN5lDFAIzfjKE84MOsU9eP9YtOOXF-BdS0yQt2e8FUjVGX4Ywvzde3kClEsqGKp_GKP0IBAF5A6t9MxeZx4q12A" alt class="h-7 w-auto object-contain bg-transparent border-0 shadow-none shrink-0" aria-hidden="true">
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-background">GovSavi</span>
+        </a>
+        <div class="flex items-center gap-sm">
+          <button type="button" class="min-h-touch-min px-3 rounded-full bg-primary-dark text-on-primary inline-flex items-center gap-xs" aria-label="Change language">
+            <span class="material-symbols-rounded text-xl" aria-hidden="true">translate</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">EN</span>
+          </button>
+          <button type="button" class="relative w-12 h-12 rounded-full bg-primary-dark text-on-primary inline-flex items-center justify-center" aria-label="Notifications">
+            <span class="material-symbols-rounded text-2xl">notifications</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-gold-accent absolute top-2.5 right-2.5" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-primary-dark px-page py-sm flex items-center justify-between gap-sm min-h-touch-min">
+        <div class="flex items-center gap-sm">
+          <a href="#" class="w-11 h-11 rounded-full bg-primary text-on-primary inline-flex items-center justify-center shrink-0" aria-label="Go back">
+            <span class="material-symbols-rounded text-2xl">arrow_back</span>
+          </a>
+          <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-primary">TIN registration</h1>
+        </div>
+        <button type="button" class="min-h-touch-min px-3 rounded-full bg-primary text-on-primary inline-flex items-center gap-xs shrink-0">
+          <span class="material-symbols-rounded text-xl" aria-hidden="true">volume_up</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Read aloud</span>
+        </button>
+      </div>
+
+      <!-- 36px Decorative Band -->
+    </header>
+
+    <!-- Main Content (4.7 Receipt) -->
+    <main class="flex-1 px-page py-md pb-xl flex flex-col gap-lg">
+      <div class="rounded-lg p-sm bg-gold-tint border border-gold-accent flex items-start gap-xs"><span class="material-symbols-rounded text-lg text-gold-text shrink-0" aria-hidden="true">info</span><p class="font-body text-body-sm text-on-surface"><strong>Demo receipt — not an official government receipt.</strong> Simulation completed successfully. Your application has not been submitted to a real government department.</p></div>
+
+      <!-- Illustrated Receipt Header with Light Glass Overlay -->
+      <section class="relative rounded-xl overflow-hidden bg-primary-dark p-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCJSLSST2R2ZBajczwaLckaoxrnZ8UjLHnqiTf8Ki3XDlmF2Xc9NXSWwdodkcMU-jgetz-on1R6lt03PdZbh69RlsJmOCA0l3XGVoRQJmf3k4qP-lKesUwbElBSVOQNi_vTIzK_TaFBcpKcqLGCph2j9rFwh7KCCA39i8QKCHAJ1wqJFV55hmRTxtzMcof2C4-9WdDOX5IUl6A6irmG_ashEIzVJx6zztBR34W81yv13sHtGv7p83eiWzG9unBrEkXq" alt class="absolute inset-0 w-full h-full object-cover opacity-35" aria-hidden="true">
+        <div class="relative bg-primary-dark border border-gold-accent/40 rounded-xl p-md flex flex-col items-center gap-sm text-center">
+          <span class="w-16 h-16 rounded-full bg-surface text-success inline-flex items-center justify-center">
+            <span class="material-symbols-rounded text-4xl">check_circle</span>
+          </span>
+          <h2 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-primary">Application sent</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-tint-light">Inland Revenue Department</p>
+        </div>
+      </section>
+
+      <!-- Receipt Card with Trilingual Labels -->
+      <article class="bg-surface border border-border rounded-xl p-md flex flex-col gap-md">
+        <div class="flex flex-col gap-xs border-b border-border pb-sm">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Receipt</span>
+          <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">TIN registration</h3>
+        </div>
+
+        <div class="flex items-center justify-between gap-sm bg-tint-light border border-border rounded-md p-sm">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Reference · යොමු අංකය · குறிப்பு எண்</span>
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">GS-TIN-CNICKP</span>
+          </div>
+          <button type="button" class="min-h-touch-min px-3 rounded-full bg-surface border border-border text-primary inline-flex items-center gap-xs shrink-0">
+            <span class="material-symbols-rounded text-xl" aria-hidden="true">content_copy</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Copy</span>
+          </button>
+        </div>
+
+        <dl class="flex flex-col gap-sm divide-y divide-border">
+          <div class="pt-sm flex flex-col">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Name · නම · பெயர்</dt>
+            <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Ayesha Nimali Fernando</dd>
+          </div>
+          <div class="pt-sm flex flex-col">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">NIC · ජාතික හැඳුනුම්පත · தேசிய அடையாள அட்டை</dt>
+            <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">19••••••••78</dd>
+          </div>
+          <div class="pt-sm flex flex-col">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Date · දිනය · திகதி</dt>
+            <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">07/12/2026, 2:28 am</dd>
+          </div>
+          <div class="pt-sm flex flex-col gap-xs">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Status · තත්ත්වය · நிலை</dt>
+            <dd class="inline-flex items-center gap-xs text-success">
+              <span class="material-symbols-rounded text-xl" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Sent · waiting for review</span>
+            </dd>
+          </div>
+        </dl>
+      </article>
+
+      <!-- What Happens Next -->
+      <section class="bg-surface border border-border rounded-xl p-md flex flex-col gap-xs">
+        <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">What happens next</h3>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          The Inland Revenue Department reviews your application. We will notify you here when your TIN is issued, or if they need more information.
+        </p>
+      </section>
+
+      <!-- Buttons: Gold accent for Download receipt, Outlined for Go to activity -->
+      <div class="flex flex-col gap-sm">
+        <button type="button" class="w-full min-h-btn-height px-6 rounded-full bg-gold-accent text-on-gold-accent inline-flex items-center justify-center gap-sm">
+          <span class="material-symbols-rounded text-2xl" aria-hidden="true">download</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Download receipt</span>
+        </button>
+        <button type="button" class="w-full min-h-btn-height px-6 rounded-full bg-surface text-primary border-[1.5px] border-primary inline-flex items-center justify-center gap-sm">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Go to activity</span>
+        </button>
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>
