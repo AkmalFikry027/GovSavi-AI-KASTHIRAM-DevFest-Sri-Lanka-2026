@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GovSavi — Simulated Identity Verification (Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#075043',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#053C32',
+        'tint-light': '#F0F7F4',
+        'tint': '#DCEEE6',
+        'tint-alt': '#DFEEE8',
+        'gold-accent': '#D4A853',
+        'on-gold-accent': '#042F28',
+        'gold-text': '#8A6417',
+        'gold-tint': '#F7EDD3',
+        'background': '#FBF6EA',
+        'surface': '#FFFFFF',
+        'on-surface': '#0D1F1A',
+        'on-surface-variant': '#465C55',
+        'border': '#EADFC5',
+        'border-strong': '#CDB98C',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'dark-background': '#021D19',
+        'dark-surface': '#062A23',
+        'dark-raised': '#0B362D',
+        'dark-on-surface': '#ECF4F0',
+        'dark-on-surface-variant': '#A3B8B0',
+        'dark-primary': '#6CCFB0',
+        'dark-on-primary': '#03291F',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'nav': '26px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'page': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'section': '24px',
+        'touch-min': '48px',
+        'btn-height': '56px',
+      },
+      fontFamily: {
+        'display': ['"Google Sans"', 'sans-serif'],
+        'headline': ['"Google Sans"', 'sans-serif'],
+        'title': ['"Google Sans"', 'sans-serif'],
+        'body': ['"Google Sans"', 'sans-serif'],
+        'label': ['"Google Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Sinhala:wght@400;600;700&amp;family=Noto+Sans+Tamil:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-rounded { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-background text-dark-on-surface font-body">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-dark-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="bg-gradient-to-b from-dark-surface to-dark-background border-b border-dark-primary/15 px-page pt-lg pb-lg flex flex-col gap-md">
+      <div class="flex items-center justify-between gap-sm min-h-touch-min">
+        <a href="../govsavi-home-dark/HomeDark.html" class="min-w-[44px] min-h-[44px] rounded-full bg-dark-raised border border-dark-primary/25 inline-flex items-center justify-center text-dark-on-surface" aria-label="Back to Home">
+          <span class="material-symbols-rounded text-2xl" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="inline-flex items-center gap-xs min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAdVZwtcxAeyLLSdk0aE_WilvrzqTcOMb5tDfq6U-JL6eNuwD6AtGMrFhegkDVsK93GilzBXn1-Z0xN0wiFXtCwfuw58GrLwp2pa5elQOt-_UoW7AgMeN3v4Ks1A4hYPx3EG-Lk2Q3nPdr2p4TG9tpOoitPIAPdzwh-KVN5lDFAIzfjKE84MOsU9eP9YtOOXF-BdS0yQt2e8FUjVGX4Ywvzde3kClEsqGKp_GKP0IBAF5A6t9MxeZx4q12A" alt="GovSavi logo" class="h-7 w-auto object-contain bg-transparent border-0 shadow-none shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface whitespace-nowrap">Identity Assurance</span>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-gold-accent text-on-gold-accent font-label text-label-sm whitespace-nowrap shrink-0">Demo · 24h</span>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Simulated Identity Verification</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Signing in only authenticates your email. Complete a quick simulated check for 24-hour demo services.</p>
+      </div>
+    </header>
+
+    <main class="px-page py-md pb-xl flex flex-col gap-md flex-1">
+      <section class="bg-dark-raised border border-gold-accent/40 rounded-xl p-md flex items-start gap-sm">
+        <span class="material-symbols-rounded text-2xl text-gold-accent shrink-0" aria-hidden="true">info</span>
+        <div class="min-w-0">
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Simulated identity verification</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">No real NIC, passport, or biometrics are collected or verified against government registries.</p>
+        </div>
+      </section>
+
+      <div class="flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Verification states (preview)</span>
+        <div class="flex gap-xs overflow-x-auto pb-1" role="tablist" aria-label="Verification status">
+          <button type="button" data-state="unverified" class="ver-tab px-3 py-1.5 rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm shrink-0">Not verified</button>
+          <button type="button" data-state="progress" class="ver-tab px-3 py-1.5 rounded-full bg-dark-raised text-dark-on-surface-variant border border-dark-primary/20 font-label text-label-sm shrink-0">In progress</button>
+          <button type="button" data-state="verified" class="ver-tab px-3 py-1.5 rounded-full bg-dark-raised text-dark-on-surface-variant border border-dark-primary/20 font-label text-label-sm shrink-0">Verified 24h</button>
+          <button type="button" data-state="rejected" class="ver-tab px-3 py-1.5 rounded-full bg-dark-raised text-dark-on-surface-variant border border-dark-primary/20 font-label text-label-sm shrink-0">Rejected</button>
+          <button type="button" data-state="expired" class="ver-tab px-3 py-1.5 rounded-full bg-dark-raised text-dark-on-surface-variant border border-dark-primary/20 font-label text-label-sm shrink-0">Expired</button>
+          <button type="button" data-state="unavailable" class="ver-tab px-3 py-1.5 rounded-full bg-dark-raised text-dark-on-surface-variant border border-dark-primary/20 font-label text-label-sm shrink-0">Unavailable</button>
+        </div>
+      </div>
+
+      <section class="bg-dark-surface border border-dark-primary/20 rounded-xl p-lg flex flex-col gap-md">
+        <div class="flex items-start justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <div id="status-icon-wrap" class="w-12 h-12 rounded-full bg-dark-raised text-dark-primary flex items-center justify-center shrink-0">
+              <span id="status-icon" class="material-symbols-rounded text-2xl" aria-hidden="true">verified_user</span>
+            </div>
+            <div class="min-w-0">
+              <p id="status-title" data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Not verified yet</p>
+              <p id="status-sub" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-balance">Level 0 · Email login only</p>
+            </div>
+          </div>
+          <span id="status-pill" class="px-2.5 py-1 rounded-full bg-dark-raised text-dark-primary font-label text-label-sm shrink-0">Unverified</span>
+        </div>
+
+        <p id="status-desc" data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+          Start a quick simulated verification to unlock 24-hour demonstration passes, sample wallet records, and guided form autofill.
+        </p>
+
+        <div id="check-form" class="bg-dark-raised border border-dark-primary/20 rounded-lg p-md flex flex-col gap-sm">
+          <label for="sim-name" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Sample Citizen Name</label>
+          <input id="sim-name" type="text" value="Ayesha Fernando" class="w-full bg-dark-background border border-dark-primary/30 rounded-md px-md min-h-btn-height text-dark-on-surface font-body text-body-sm">
+          <label for="sim-district" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">District (Sample)</label>
+          <select id="sim-district" class="w-full bg-dark-background border border-dark-primary/30 rounded-md px-md min-h-btn-height text-dark-on-surface font-body text-body-sm">
+            <option>Colombo</option>
+            <option>Kandy</option>
+            <option>Galle</option>
+            <option>Jaffna</option>
+          </select>
+        </div>
+
+        <button type="button" id="primary-ver-btn" class="w-full min-h-btn-height px-6 rounded-full bg-dark-primary text-dark-on-primary inline-flex items-center justify-center gap-sm font-label text-label-lg">
+          <span id="primary-btn-text" class="whitespace-nowrap">Start verification</span>
+          <span class="material-symbols-rounded text-xl shrink-0" aria-hidden="true">arrow_forward</span>
+        </button>
+      </section>
+
+      <section class="bg-dark-surface border border-dark-primary/20 rounded-xl p-md flex flex-col gap-sm">
+        <p data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">How 24-hour demo assurance works</p>
+        <div class="flex items-start gap-sm">
+          <span class="material-symbols-rounded text-xl text-dark-primary shrink-0" aria-hidden="true">schedule</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Expires automatically after 24 hours so no long-term identity claim is stored.</p>
+        </div>
+        <div class="flex items-start gap-sm">
+          <span class="material-symbols-rounded text-xl text-dark-primary shrink-0" aria-hidden="true">shield</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Separate from your email login — you can browse Services and Life Navigator without verifying.</p>
+        </div>
+      </section>
+
+      <a href="../govsavi-profile-wallet-dark/ProfileWalletDark.html" class="w-full min-h-btn-height px-6 rounded-full bg-dark-raised border border-dark-primary/25 text-dark-on-surface inline-flex items-center justify-center gap-sm font-label text-label-lg">
+        <span>View Citizen Wallet</span>
+        <span class="material-symbols-rounded text-xl" aria-hidden="true">badge</span>
+      </a>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const states = {
+        unverified: { icon: 'verified_user', title: 'Not verified yet', sub: 'Level 0 · Email sign-in only', pill: 'Unverified', desc: 'Start a quick simulated verification to unlock 24-hour demonstration passes, sample wallet records, and guided form autofill.', btn: 'Start simulated verification', showForm: true },
+        progress: { icon: 'hourglass_top', title: 'Verification in progress', sub: 'Simulated check running', pill: 'In progress', desc: 'Confirming your sample citizen profile for this demonstration session. Usually takes a few seconds.', btn: 'Refresh status', showForm: false },
+        verified: { icon: 'check_circle', title: 'Verified (24h Demo)', sub: 'Valid for 23h 59m · Sample assurance', pill: 'Verified 24h', desc: 'Your 24-hour simulated identity assurance is active. Digital wallet cards remain marked as sample demonstration records.', btn: 'Renew 24h verification', showForm: false },
+        rejected: { icon: 'error', title: 'Verification unsuccessful', sub: 'Sample data mismatch', pill: 'Rejected', desc: 'The simulated check could not match the sample details. Update the sample fields and try again.', btn: 'Retry simulated check', showForm: true },
+        expired: { icon: 'history', title: '24h assurance expired', sub: 'Last verified 25 hours ago', pill: 'Expired', desc: 'Your previous 24-hour simulated verification has ended. Run a quick renewal to continue testing verified flows.', btn: 'Renew 24h assurance', showForm: true },
+        unavailable: { icon: 'cloud_off', title: 'Service temporarily unavailable', sub: 'Simulation service offline', pill: 'Unavailable', desc: 'The simulated verification service is temporarily unavailable. You can still browse Services and Life Navigator.', btn: 'Try again later', showForm: false }
+      };
+      const tabs = document.querySelectorAll('.ver-tab');
+      const apply = (st) => {
+        const s = states[st];
+        document.getElementById('status-icon').textContent = s.icon;
+        document.getElementById('status-title').textContent = s.title;
+        document.getElementById('status-sub').textContent = s.sub;
+        document.getElementById('status-pill').textContent = s.pill;
+        document.getElementById('status-desc').textContent = s.desc;
+        document.getElementById('primary-btn-text').textContent = s.btn;
+        document.getElementById('check-form').classList.toggle('hidden', !s.showForm);
+        tabs.forEach(t => {
+          const active = t.dataset.state === st;
+          t.className = active
+            ? 'ver-tab px-3 py-1.5 rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm shrink-0'
+            : 'ver-tab px-3 py-1.5 rounded-full bg-dark-raised text-dark-on-surface-variant border border-dark-primary/20 font-label text-label-sm shrink-0';
+        });
+      };
+      tabs.forEach(t => t.addEventListener('click', () => apply(t.dataset.state)));
+      document.getElementById('primary-ver-btn').addEventListener('click', () => apply('verified'));
+    })();
+  </script>
+
+
+</body></html>
