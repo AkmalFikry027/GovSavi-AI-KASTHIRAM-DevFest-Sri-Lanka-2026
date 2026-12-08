@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     firestore_database_id: str = Field(default="(default)", min_length=1)
     firebase_auth_emulator_host: str | None = None
     firestore_emulator_host: str | None = None
+    catalog_storage_backend: Literal["memory", "firestore"] = "memory"
 
     gemini_api_key: SecretStr | None = None
     gemini_model: str | None = None
@@ -231,6 +232,9 @@ class Settings(BaseSettings):
                 raise ValueError("GEMINI_AUTH_MODE=vertex_ai requires GOOGLE_CLOUD_LOCATION")
 
         if self.app_env == "production":
+            if self.catalog_storage_backend != "firestore":
+                raise ValueError("Production CATALOG_STORAGE_BACKEND must be firestore")
+
             missing = [
                 name
                 for name, value in (

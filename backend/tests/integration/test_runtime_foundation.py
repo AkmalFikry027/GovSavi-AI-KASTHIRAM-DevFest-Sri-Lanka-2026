@@ -244,6 +244,7 @@ def test_validation_and_configuration_failures_redact_sensitive_markers(
         Settings(
             _env_file=None,
             app_env="production",
+            catalog_storage_backend="firestore",
             gemini_api_key=SYNTHETIC_MARKER,
         )
 
@@ -494,6 +495,7 @@ def test_production_settings_reject_unsafe_runtime_configuration() -> None:
         Settings(
             _env_file=None,
             app_env="production",
+            catalog_storage_backend="firestore",
             demo_mode=True,
             firebase_project_id=SYNTHETIC_PROJECT,
             google_cloud_project=SYNTHETIC_PROJECT,

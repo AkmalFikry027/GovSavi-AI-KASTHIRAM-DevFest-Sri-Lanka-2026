@@ -80,6 +80,7 @@ def test_production_without_retention_configuration_keeps_it_unset():
     settings = Settings(
         _env_file=None,
         app_env="production",
+        catalog_storage_backend="firestore",
         demo_mode=False,
         firebase_project_id="synthetic-project",
         google_cloud_project="synthetic-project",

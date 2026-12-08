@@ -57,6 +57,7 @@ def _settings_for_environment(
             {
                 "firebase_project_id": "synthetic-govsavi-project",
                 "google_cloud_project": "synthetic-govsavi-project",
+                "catalog_storage_backend": "firestore",
                 "allowed_origins": ["https://govsavi.example"],
                 "trusted_hosts": ["govsavi.example"],
                 "gemini_auth_mode": "vertex_ai",

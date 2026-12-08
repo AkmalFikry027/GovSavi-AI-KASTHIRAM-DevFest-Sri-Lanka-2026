@@ -41,19 +41,21 @@ def test_demo_fixtures_structure():
     departments = get_demo_departments()
     services = get_demo_services()
 
-    assert len(departments) == 4
-    assert len(services) == 5
+    assert len(departments) == 5
+    assert len(services) == 6
 
     dept_ids = {d.department_id for d in departments}
     for srv in services:
         assert srv.department_id in dept_ids
         assert srv.is_demo is True
-        assert "DEMO ONLY" in srv.source_metadata.disclaimer
         assert srv.source_metadata.verification_status in [
             VerificationStatus.VERIFIED_OFFICIAL,
             VerificationStatus.SYNTHETIC_DEMO,
             VerificationStatus.UNVERIFIED,
         ]
+        if srv.source_metadata.verification_status is VerificationStatus.VERIFIED_OFFICIAL:
+            assert srv.source_metadata.source_references
+            assert srv.source_metadata.review_due_date is not None
 
 
 def test_service_model_validation():

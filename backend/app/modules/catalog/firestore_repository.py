@@ -33,8 +33,11 @@ class FirestoreCatalogRepository(CatalogRepository):
         try:
             return self._provider.get_client()
         except Exception as exc:
-            logger.error("Failed to acquire Firestore client: %s", exc)
-            raise RuntimeError("Database connection unavailable") from exc
+            logger.error(
+                "Catalogue Firestore client acquisition failed (error_type=%s)",
+                type(exc).__name__,
+            )
+            raise RuntimeError("Database connection unavailable") from None
 
     async def list_services(
         self,
@@ -45,16 +48,15 @@ class FirestoreCatalogRepository(CatalogRepository):
         published_only: bool = True,
     ) -> tuple[list[GovernmentService], int]:
         client = self._get_client()
-        query = client.collection(SERVICES_COLLECTION)
-
-        if published_only:
-            query = query.where("is_published", "==", True)
-        if category:
-            query = query.where("category", "==", category.value)
-        if department_id:
-            query = query.where("department_id", "==", department_id)
-
         try:
+            query = client.collection(SERVICES_COLLECTION)
+            if published_only:
+                query = query.where("is_published", "==", True)
+            if category:
+                query = query.where("category", "==", category.value)
+            if department_id:
+                query = query.where("department_id", "==", department_id)
+
             # Firestore queries return documents; order by service_id for consistency
             docs = list(query.stream())
             total = len(docs)
@@ -67,8 +69,11 @@ class FirestoreCatalogRepository(CatalogRepository):
                     services.append(GovernmentService.model_validate(data))
             return services, total
         except Exception as exc:
-            logger.error("Error querying Firestore services: %s", exc)
-            raise RuntimeError("Failed to query catalogue services") from exc
+            logger.error(
+                "Catalogue service query failed (error_type=%s)",
+                type(exc).__name__,
+            )
+            raise RuntimeError("Failed to query catalogue services") from None
 
     async def get_service(self, service_id: str) -> GovernmentService | None:
         client = self._get_client()
@@ -80,8 +85,11 @@ class FirestoreCatalogRepository(CatalogRepository):
             data = doc.to_dict()
             return GovernmentService.model_validate(data) if data else None
         except Exception as exc:
-            logger.error("Error retrieving Firestore service %s: %s", service_id, exc)
-            raise RuntimeError(f"Failed to retrieve service {service_id}") from exc
+            logger.error(
+                "Catalogue service retrieval failed (error_type=%s)",
+                type(exc).__name__,
+            )
+            raise RuntimeError("Failed to retrieve catalogue service") from None
 
     async def search_services(
         self,
@@ -136,12 +144,11 @@ class FirestoreCatalogRepository(CatalogRepository):
         active_only: bool = True,
     ) -> tuple[list[Department], int]:
         client = self._get_client()
-        query = client.collection(DEPARTMENTS_COLLECTION)
-
-        if active_only:
-            query = query.where("is_active", "==", True)
-
         try:
+            query = client.collection(DEPARTMENTS_COLLECTION)
+            if active_only:
+                query = query.where("is_active", "==", True)
+
             docs = list(query.stream())
             total = len(docs)
             paged_docs = docs[offset : offset + limit]
@@ -153,8 +160,11 @@ class FirestoreCatalogRepository(CatalogRepository):
                     departments.append(Department.model_validate(data))
             return departments, total
         except Exception as exc:
-            logger.error("Error querying Firestore departments: %s", exc)
-            raise RuntimeError("Failed to query catalogue departments") from exc
+            logger.error(
+                "Catalogue department query failed (error_type=%s)",
+                type(exc).__name__,
+            )
+            raise RuntimeError("Failed to query catalogue departments") from None
 
     async def get_department(self, department_id: str) -> Department | None:
         client = self._get_client()
@@ -166,5 +176,8 @@ class FirestoreCatalogRepository(CatalogRepository):
             data = doc.to_dict()
             return Department.model_validate(data) if data else None
         except Exception as exc:
-            logger.error("Error retrieving Firestore department %s: %s", department_id, exc)
-            raise RuntimeError(f"Failed to retrieve department {department_id}") from exc
+            logger.error(
+                "Catalogue department retrieval failed (error_type=%s)",
+                type(exc).__name__,
+            )
+            raise RuntimeError("Failed to retrieve catalogue department") from None

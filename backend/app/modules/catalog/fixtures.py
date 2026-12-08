@@ -1,20 +1,22 @@
-"""Synthetic demonstration fixtures for the Government Service Catalogue.
+"""Demonstration fixtures for the Government Service Catalogue.
 
-These fixtures represent verified reference metadata for key Sri Lankan government
-departments and services (Immigration, Inland Revenue, Registrar General, Pensions).
-All records are explicitly labelled with DEMO ONLY notices.
+Official verification is recorded per item. Records without an accessible,
+authoritative procedure remain explicitly unverified.
 """
 
 from app.modules.catalog.models import (
+    ApplicationStep,
     Department,
     DocumentRequirement,
     EligibilityCriterion,
     FeeItem,
     FeeStructure,
+    FeeVerificationStatus,
     GovernmentService,
     MultilingualText,
     ServiceCategory,
     SourceMetadata,
+    SourceReference,
     VerificationStatus,
 )
 
@@ -193,6 +195,44 @@ def get_demo_departments() -> list[Department]:
                 ),
             ),
         ),
+        Department(
+            department_id="dept_registration_of_persons",
+            code="DRP",
+            name=MultilingualText(
+                en="Department for Registration of Persons",
+                si="පුද්ගලයන් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව",
+                ta="ஆட்களைப் பதிவு செய்யும் திணைக்களம்",
+            ),
+            description=MultilingualText(
+                en=(
+                    "Department responsible for registration of persons and national identity "
+                    "cards."
+                ),
+                si="පුද්ගලයන් ලියාපදිංචි කිරීම සහ ජාතික හැඳුනුම්පත් සම්බන්ධ දෙපාර්තමේන්තුව.",
+                ta="ஆட்கள் பதிவு மற்றும் தேசிய அடையாள அட்டைகள் தொடர்பான திணைக்களம்.",
+            ),
+            official_website="https://drp.gov.lk/",
+            is_active=True,
+            record_version=1,
+            record_updated_date="2026-12-08",
+            source_metadata=SourceMetadata(
+                source_name="Department for Registration of Persons official website",
+                source_url="https://drp.gov.lk/",
+                last_reviewed_date="2026-12-08",
+                verification_status=VerificationStatus.VERIFIED_OFFICIAL,
+                source_references=[
+                    SourceReference(
+                        title="Department for Registration of Persons",
+                        url="https://drp.gov.lk/",
+                        accessed_date="2026-12-08",
+                    )
+                ],
+                disclaimer=(
+                    "Prototype catalogue record. The department website is an official source; "
+                    "this record is not an official government channel."
+                ),
+            ),
+        ),
     ]
 
 
@@ -303,6 +343,51 @@ def get_demo_services() -> list[GovernmentService]:
                     is_mandatory=True,
                 ),
             ],
+            application_steps=[
+                ApplicationStep(
+                    step_number=1,
+                    title=MultilingualText(en="Prepare the application"),
+                    description=MultilingualText(
+                        en=(
+                            "Complete the current passport application form and obtain the photo "
+                            "studio acknowledgement."
+                        )
+                    ),
+                ),
+                ApplicationStep(
+                    step_number=2,
+                    title=MultilingualText(en="Gather supporting documents"),
+                    description=MultilingualText(
+                        en=(
+                            "Bring the original birth certificate and NIC with photocopies, any "
+                            "current passport with a biodata-page copy, and supporting documents "
+                            "where applicable."
+                        )
+                    ),
+                ),
+                ApplicationStep(
+                    step_number=3,
+                    title=MultilingualText(en="Submit and pay"),
+                    description=MultilingualText(
+                        en=(
+                            "Submit the completed application at the Department head office, a "
+                            "listed regional office, or a Sri Lankan mission. Pay the applicable "
+                            "normal or urgent fee."
+                        )
+                    ),
+                ),
+                ApplicationStep(
+                    step_number=4,
+                    title=MultilingualText(en="Receive the passport"),
+                    description=MultilingualText(
+                        en=(
+                            "The Department lists 30 working days for normal service and same-day "
+                            "service for urgent applications. Confirm the current collection "
+                            "instructions when applying."
+                        )
+                    ),
+                ),
+            ],
             fee_structure=FeeStructure(
                 is_free=False,
                 fees=[
@@ -323,6 +408,7 @@ def get_demo_services() -> list[GovernmentService]:
                         amount_lkr=20000.0,
                     ),
                 ],
+                verification_status=FeeVerificationStatus.VERIFIED,
                 payment_methods=["cash", "bank_deposit", "online"],
             ),
             processing_time=MultilingualText(
@@ -330,8 +416,8 @@ def get_demo_services() -> list[GovernmentService]:
                 si="සාමාන්‍ය සේවාව සඳහා වැඩ කරන දින 30ක්; හදිසි එක්දින සේවාව සඳහා වැඩ කරන දින 1ක්.",
                 ta="வழமையான சேவைக்கு 30 வேலை நாட்கள்; ஒரு நாள் அவசர சேவைக்கு 1 வேலை நாள்.",
             ),
-            application_methods=["in_person", "online"],
-            official_url="https://www.immigration.gov.lk/pages_e.php?id=14",
+            application_methods=["in_person"],
+            official_url="https://www.immigration.gov.lk/pages_e.php?id=8",
             search_keywords=[
                 "passport",
                 "travel",
@@ -350,16 +436,25 @@ def get_demo_services() -> list[GovernmentService]:
             is_published=True,
             is_demo=True,
             source_metadata=SourceMetadata(
-                source_name="Department of Immigration & Emigration Official Procedure",
-                source_url="https://www.immigration.gov.lk",
-                last_reviewed_date="2026-01-15",
-                verification_status=VerificationStatus.SYNTHETIC_DEMO,
-                effective_date="2024-01-01",
+                source_name="Department of Immigration and Emigration — Issue of Passports",
+                source_url="https://www.immigration.gov.lk/pages_e.php?id=8",
+                last_reviewed_date="2026-12-08",
+                review_due_date="2027-03-08",
+                verification_status=VerificationStatus.VERIFIED_OFFICIAL,
+                source_references=[
+                    SourceReference(
+                        title="Issue of Passports",
+                        url="https://www.immigration.gov.lk/pages_e.php?id=8",
+                        accessed_date="2026-12-08",
+                    ),
+                ],
                 disclaimer=(
-                    "DEMO ONLY — NOT AN OFFICIAL GOVERNMENT SERVICE. For demonstration and "
-                    "prototyping purposes only."
+                    "Prototype service guide based on the cited official source. GovSavi is not "
+                    "a government service; confirm current requirements with the Department."
                 ),
             ),
+            record_version=2,
+            record_updated_date="2026-12-08",
         ),
         GovernmentService(
             service_id="srv_tin_registration",
@@ -372,69 +467,70 @@ def get_demo_services() -> list[GovernmentService]:
             ),
             description=MultilingualText(
                 en=(
-                    "Mandatory registration for all Sri Lankan citizens aged 18 and over to obtain "
-                    "a 9-digit unique Taxpayer Identification Number."
-                ),
-                si=(
-                    "අවුරුදු 18 හෝ ඊට වැඩි සියලුම ශ්‍රී ලාංකික පුරවැසියන් සඳහා ඉලක්කම් 9ක අනන්‍ය "
-                    "බදු ගෙවන්නා හඳුනාගැනීමේ අංකයක් ලබා ගැනීමේ අනිවාර්ය ලියාපදිංචිය."
-                ),
-                ta=(
-                    "18 வயதும் அதற்கு மேற்பட்ட அனைத்து இலங்கை பிரஜைகளுக்கும் 9 இலக்க தனித்துவமான "
-                    "வரி செலுத்துவோர் அடையாள இலக்கத்தைப் பெறுவதற்கான கட்டாயப் பதிவு."
+                    "The Inland Revenue Department's registration guidance describes applying for "
+                    "a Taxpayer Identification Number in person, by post, or online. Check the "
+                    "current official guide for eligibility, documents, fees, and processing time."
                 ),
             ),
-            eligibility=[
-                EligibilityCriterion(
-                    criterion_id="crit_age_18",
+            eligibility=[],
+            required_documents=[],
+            application_steps=[
+                ApplicationStep(
+                    step_number=1,
+                    title=MultilingualText(en="Review the IRD registration guide"),
                     description=MultilingualText(
                         en=(
-                            "Any individual who has attained 18 years of age or earns taxable "
-                            "income in Sri Lanka."
-                        ),
-                        si="වයස අවුරුදු 18 සම්පූර්ණ කළ හෝ ශ්‍රී ලංකාව තුළ බද්දට යටත් ආදායමක් ලබන ඕනෑම පුද්ගලයෙක්.",
-                        ta=(
-                            "18 வயதை அடைந்த அல்லது இலங்கையில் வரிக்கு உட்பட்ட வருமானம் ஈட்டும் "
-                            "எந்தவொரு தனிநபரும்."
-                        ),
+                            "Open the Inland Revenue Department's current TIN registration process "
+                            "overview and detailed guide."
+                        )
                     ),
-                )
-            ],
-            required_documents=[
-                DocumentRequirement(
-                    document_id="doc_nic_or_passport",
-                    name=MultilingualText(
-                        en="National Identity Card (NIC) or Valid Passport",
-                        si="ජාතික හැඳුනුම්පත (NIC) හෝ වලංගු විදේශ ගමන් බලපත්‍රය",
-                        ta="தேசிய அடையாள அட்டை (NIC) அல்லது செல்லுபடியாகும் கடவுச்சீட்டு",
-                    ),
-                    is_mandatory=True,
                 ),
-                DocumentRequirement(
-                    document_id="doc_billing_proof",
-                    name=MultilingualText(
-                        en="Proof of Residential Address (Utility Bill or Bank Statement)",
-                        si="පදිංචි ලිපිනය සනාථ කිරීමේ ලියවිල්ල (ජල/විදුලි බිල්පත හෝ බැංකු ප්‍රකාශය)",
-                        ta="வதிவிட முகவரிச் சான்று (பயன்பாட்டு கட்டணப் பட்டியல் அல்லது வங்கி அறிக்கை)",
+                ApplicationStep(
+                    step_number=2,
+                    title=MultilingualText(en="Choose how to apply"),
+                    description=MultilingualText(
+                        en=(
+                            "The IRD guide lists in-person, postal, and online "
+                            "registration routes. "
+                            "Follow the route-specific current instructions."
+                        )
                     ),
-                    is_mandatory=False,
+                ),
+                ApplicationStep(
+                    step_number=3,
+                    title=MultilingualText(en="Submit the registration request"),
+                    description=MultilingualText(
+                        en=(
+                            "Provide only the information and documents required by the current "
+                            "official guide."
+                        )
+                    ),
+                ),
+                ApplicationStep(
+                    step_number=4,
+                    title=MultilingualText(en="Follow the IRD's response"),
+                    description=MultilingualText(
+                        en=(
+                            "Use the contact or status instructions in the official IRD guide; "
+                            "this catalogue does not guarantee processing times."
+                        )
+                    ),
                 ),
             ],
             fee_structure=FeeStructure(
-                is_free=True,
+                is_free=False,
                 fees=[],
+                verification_status=FeeVerificationStatus.NOT_LISTED,
                 payment_methods=[],
             ),
             processing_time=MultilingualText(
                 en=(
-                    "Immediate for online portal registration; 2-3 working days if submitted "
-                    "manually."
+                    "Not stated in the reviewed official registration overview; confirm with "
+                    "the IRD."
                 ),
-                si="මාර්ගගත පද්ධතිය ඔස්සේ ක්ෂණිකව; අතින් භාර දෙන්නේ නම් වැඩ කරන දින 2-3ක්.",
-                ta="இணையத்தளப் பதிவுக்கு உடனடியாக; நேரடியாக சமர்ப்பித்தால் 2-3 வேலை நாட்கள்.",
             ),
-            application_methods=["online", "in_person"],
-            official_url="https://www.ird.gov.lk/en/eservices/sitepages/tin_registration.aspx",
+            application_methods=["online", "in_person", "post"],
+            official_url="https://www.ird.gov.lk/en/eServices/sitepages/Registration.aspx?menuid=180101",
             search_keywords=[
                 "tin",
                 "tax",
@@ -454,16 +550,25 @@ def get_demo_services() -> list[GovernmentService]:
             is_published=True,
             is_demo=True,
             source_metadata=SourceMetadata(
-                source_name="Inland Revenue Act No. 24 of 2017 & Gazette Notifications",
-                source_url="https://www.ird.gov.lk",
-                last_reviewed_date="2026-01-15",
-                verification_status=VerificationStatus.SYNTHETIC_DEMO,
-                effective_date="2024-01-01",
+                source_name="Inland Revenue Department — Registration overview",
+                source_url="https://www.ird.gov.lk/en/eServices/sitepages/Registration.aspx?menuid=180101",
+                last_reviewed_date="2026-12-08",
+                review_due_date="2027-03-08",
+                verification_status=VerificationStatus.UNVERIFIED,
+                source_references=[
+                    SourceReference(
+                        title="Registration process overview and quick guides",
+                        url="https://www.ird.gov.lk/en/eServices/sitepages/Registration.aspx?menuid=180101",
+                        accessed_date="2026-12-08",
+                    ),
+                ],
                 disclaimer=(
-                    "DEMO ONLY — NOT AN OFFICIAL GOVERNMENT SERVICE. For demonstration and "
-                    "prototyping purposes only."
+                    "Only application channels were confirmed from the cited official page. "
+                    "Eligibility, document, fee, and processing details remain unverified."
                 ),
             ),
+            record_version=2,
+            record_updated_date="2026-12-08",
         ),
         GovernmentService(
             service_id="srv_birth_certificate_copy",
@@ -476,50 +581,56 @@ def get_demo_services() -> list[GovernmentService]:
             ),
             description=MultilingualText(
                 en=(
-                    "Requesting an official certified extract or true copy of an existing "
-                    "registered Sri Lankan birth record."
-                ),
-                si="දැනට ලියාපදිංචි කර ඇති ශ්‍රී ලාංකික උප්පැන්න වාර්තාවක නිල සහතික කළ පිටපතක් ලබා ගැනීම.",
-                ta=(
-                    "ஏற்கனவே பதிவுசெய்யப்பட்ட இலங்கை பிறப்புப் பதிவின் உத்தியோகபூர்வ "
-                    "சான்றளிக்கப்பட்ட பிரதியைப் பெறுதல்."
+                    "Request a certified copy of an already registered birth certificate. "
+                    "Availability, application routes, fees, and delivery options depend on the "
+                    "record being available in the e-BMD system."
                 ),
             ),
-            eligibility=[
-                EligibilityCriterion(
-                    criterion_id="crit_legitimate_interest",
+            eligibility=[],
+            required_documents=[],
+            application_steps=[
+                ApplicationStep(
+                    step_number=1,
+                    title=MultilingualText(en="Check record availability"),
                     description=MultilingualText(
                         en=(
-                            "Applicant must be the certificate owner, parent, guardian, or an "
-                            "authorized attorney-at-law/representative."
-                        ),
-                        si="අයදුම්කරු සහතිකයේ හිමිකරු, දෙමාපියන්, භාරකරු හෝ බලයලත් නීතිඥවරයෙකු/නියෝජිතයෙකු විය යුතුය.",
-                        ta=(
-                            "விண்ணப்பதாரர் சான்றிதழின் உரிமையாளர், பெற்றோர், பாதுகாவலர் அல்லது "
-                            "அங்கீகரிக்கப்பட்ட பிரதிநிதியாக இருக்க வேண்டும்."
-                        ),
+                            "Check the e-BMD portal or the relevant Divisional Secretariat. If "
+                            "the record is not in e-BMD, apply through the Divisional Secretariat "
+                            "where it was originally registered."
+                        )
                     ),
-                )
-            ],
-            required_documents=[
-                DocumentRequirement(
-                    document_id="doc_app_form_b63",
-                    name=MultilingualText(
-                        en="Completed Application Form B 63",
-                        si="සම්පූර්ණ කරන ලද බී 63 අයදුම්පත",
-                        ta="பூர்த்தி செய்யப்பட்ட பி 63 விண்ணப்பப் படிவம்",
-                    ),
-                    is_mandatory=True,
-                    sample_available=True,
                 ),
-                DocumentRequirement(
-                    document_id="doc_applicant_nic",
-                    name=MultilingualText(
-                        en="Applicant's National Identity Card",
-                        si="අයදුම්කරුගේ ජාතික හැඳුනුම්පත",
-                        ta="விண்ணப்பதாரரின் தேசிய அடையாள அட்டை",
+                ApplicationStep(
+                    step_number=2,
+                    title=MultilingualText(en="Complete the application"),
+                    description=MultilingualText(
+                        en=(
+                            "Submit accurate details in the online e-BMD application, or obtain "
+                            "and complete the current form from a Divisional Secretariat."
+                        )
                     ),
-                    is_mandatory=True,
+                ),
+                ApplicationStep(
+                    step_number=3,
+                    title=MultilingualText(en="Pay the applicable fee"),
+                    description=MultilingualText(
+                        en=(
+                            "The RGD lists LKR 120 per copy when certificate details are known, "
+                            "or LKR 250 when a record search of up to two years is required. "
+                            "Online applicants receive a payment link."
+                        )
+                    ),
+                ),
+                ApplicationStep(
+                    step_number=4,
+                    title=MultilingualText(en="Choose delivery or collection"),
+                    description=MultilingualText(
+                        en=(
+                            "For local online applications, request postal delivery or collection "
+                            "at the relevant Divisional Secretariat. The RGD states this online "
+                            "process takes five working days."
+                        )
+                    ),
                 ),
             ],
             fee_structure=FeeStructure(
@@ -527,33 +638,38 @@ def get_demo_services() -> list[GovernmentService]:
                 fees=[
                     FeeItem(
                         fee_type=MultilingualText(
-                            en="Standard Search & Copy Fee",
-                            si="සම්මත සෙවුම් සහ පිටපත් ගාස්තුව",
-                            ta="வழமையான தேடல் மற்றும் பிரதிக் கட்டணம்",
+                            en="Copy when certificate number and registration date are known",
+                            si="සහතික අංකය සහ ලියාපදිංචි දිනය දන්නා විට එක් පිටපතක් සඳහා",
+                            ta="சான்றிதழ் எண் மற்றும் பதிவு தேதி தெரிந்தால் ஒரு பிரதிக்கு",
                         ),
-                        amount_lkr=100.0,
+                        amount_lkr=120.0,
+                        notes=MultilingualText(
+                            en="Per copy when certificate number and registration date are known."
+                        ),
                     ),
                     FeeItem(
                         fee_type=MultilingualText(
-                            en="Expedited Divisional Secretariat Delivery",
-                            si="ප්‍රාදේශීය ලේකම් කාර්යාල කඩිනම් සේවා ගාස්තුව",
-                            ta="பிரதேச செயலக அவசர விநியோகக் கட்டணம்",
+                            en="Copy when a record search of up to two years is required",
+                            si="වසර දෙකක් දක්වා වාර්තා සෙවීමක් අවශ්‍ය විට එක් පිටපතක් සඳහා",
+                            ta="இரண்டு ஆண்டுகள் வரை பதிவுத் தேடல் தேவைப்பட்டால் ஒரு பிரதிக்கு",
                         ),
-                        amount_lkr=200.0,
+                        amount_lkr=250.0,
+                        notes=MultilingualText(
+                            en="Per copy when a record search of up to two years is required."
+                        ),
                     ),
                 ],
-                payment_methods=["cash", "online"],
+                verification_status=FeeVerificationStatus.VERIFIED,
+                payment_methods=["cash", "bank_deposit", "online"],
             ),
             processing_time=MultilingualText(
                 en=(
-                    "Same-day at Divisional Secretariat; 3 to 7 working days via registered "
-                    "post or online application."
+                    "The RGD states five working days for local online applications; one-day "
+                    "service is available at Divisional Secretariats when the record is in e-BMD."
                 ),
-                si="ප්‍රාදේශීය ලේකම් කාර්යාලයේදී එදිනම; ලියාපදිංචි තැපෑල හෝ මාර්ගගත ක්‍රමය ඔස්සේ වැඩ කරන දින 3-7ක්.",
-                ta="பிரதேச செயலகத்தில் அன்றைய தினமே; பதிவுத் தபால் அல்லது இணையவழி ஊடாக 3 முதல் 7 வேலை நாட்கள்.",
             ),
             application_methods=["in_person", "online", "post"],
-            official_url="https://www.rgd.gov.lk",
+            official_url="https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations",
             search_keywords=[
                 "birth certificate",
                 "birth",
@@ -571,16 +687,133 @@ def get_demo_services() -> list[GovernmentService]:
             is_published=True,
             is_demo=True,
             source_metadata=SourceMetadata(
-                source_name="Registrar General's Department Official Guidelines",
-                source_url="https://www.rgd.gov.lk",
-                last_reviewed_date="2026-01-15",
-                verification_status=VerificationStatus.SYNTHETIC_DEMO,
-                effective_date="2023-01-01",
+                source_name="Registrar General's Department — Certified Copies",
+                source_url="https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations",
+                last_reviewed_date="2026-12-08",
+                review_due_date="2027-03-08",
+                verification_status=VerificationStatus.VERIFIED_OFFICIAL,
+                source_references=[
+                    SourceReference(
+                        title="Obtaining Certified and Translated Copies of Certificates",
+                        url="https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations",
+                        accessed_date="2026-12-08",
+                    ),
+                    SourceReference(
+                        title="Fees Under Births and Deaths Registration Act",
+                        url="https://www.rgd.gov.lk/web/index.php/en/services/civil-registration/birth/charges",
+                        accessed_date="2026-12-08",
+                    ),
+                    SourceReference(
+                        title="Request Certified Copies Online",
+                        url="https://www.rgd.gov.lk/web/index.php/en/e-services/e-bmd/request-certified-copies-of-birth-marriage-and-death-certificates-online",
+                        accessed_date="2026-12-08",
+                    ),
+                ],
                 disclaimer=(
-                    "DEMO ONLY — NOT AN OFFICIAL GOVERNMENT SERVICE. For demonstration and "
-                    "prototyping purposes only."
+                    "Prototype service guide based on the cited official sources. GovSavi is not "
+                    "a government service; confirm current requirements with the RGD."
                 ),
             ),
+            record_version=2,
+            record_updated_date="2026-12-08",
+        ),
+        GovernmentService(
+            service_id="srv_nic_application",
+            department_id="dept_registration_of_persons",
+            category=ServiceCategory.IDENTITY_AND_TRAVEL,
+            title=MultilingualText(
+                en="National Identity Card (NIC) Application",
+                si="ජාතික හැඳුනුම්පත් (NIC) අයදුම් කිරීම",
+                ta="தேசிய அடையாள அட்டை (NIC) விண்ணப்பம்",
+            ),
+            description=MultilingualText(
+                en=(
+                    "A prototype guide for NIC applications. The currently applicable "
+                    "eligibility, supporting documents, fees, submission channels, and processing "
+                    "times must be confirmed with the Department for Registration of Persons."
+                ),
+            ),
+            eligibility=[],
+            required_documents=[],
+            application_steps=[
+                ApplicationStep(
+                    step_number=1,
+                    title=MultilingualText(en="Identify the application type"),
+                    description=MultilingualText(
+                        en=(
+                            "Confirm with the Department whether the request is for a first NIC, "
+                            "replacement, or another service."
+                        )
+                    ),
+                ),
+                ApplicationStep(
+                    step_number=2,
+                    title=MultilingualText(en="Check current official instructions"),
+                    description=MultilingualText(
+                        en=(
+                            "Use the Department's current application form and checklist. This "
+                            "prototype does not verify required documents or fees."
+                        )
+                    ),
+                ),
+                ApplicationStep(
+                    step_number=3,
+                    title=MultilingualText(en="Submit as instructed"),
+                    description=MultilingualText(
+                        en=(
+                            "Submit the completed request using the channel specified by the "
+                            "Department or its authorized officials."
+                        )
+                    ),
+                ),
+                ApplicationStep(
+                    step_number=4,
+                    title=MultilingualText(en="Confirm collection or follow-up"),
+                    description=MultilingualText(
+                        en=(
+                            "Ask the Department or authorized official how to confirm status and "
+                            "receive the card."
+                        )
+                    ),
+                ),
+            ],
+            fee_structure=FeeStructure(is_free=False, fees=[]),
+            processing_time=MultilingualText(
+                en="Not verified; confirm the current processing timeline with the Department."
+            ),
+            application_methods=[],
+            official_url="https://drp.gov.lk/",
+            search_keywords=[
+                "nic",
+                "national identity card",
+                "identity card",
+                "department for registration of persons",
+                "ජාතික හැඳුනුම්පත",
+                "தேசிய அடையாள அட்டை",
+            ],
+            is_published=True,
+            is_demo=True,
+            source_metadata=SourceMetadata(
+                source_name="Department for Registration of Persons official website",
+                source_url="https://drp.gov.lk/",
+                last_reviewed_date="2026-12-08",
+                review_due_date="2027-03-08",
+                verification_status=VerificationStatus.UNVERIFIED,
+                source_references=[
+                    SourceReference(
+                        title="Department for Registration of Persons",
+                        url="https://drp.gov.lk/",
+                        accessed_date="2026-12-08",
+                    ),
+                ],
+                disclaimer=(
+                    "Official department identity was confirmed, but NIC-specific procedures "
+                    "were not independently verified. Confirm all requirements with the "
+                    "Department before applying."
+                ),
+            ),
+            record_version=1,
+            record_updated_date="2026-12-08",
         ),
         GovernmentService(
             service_id="srv_senior_pension",
@@ -593,83 +826,83 @@ def get_demo_services() -> list[GovernmentService]:
             ),
             description=MultilingualText(
                 en=(
-                    "Processing retirement pension monthly allowance for permanent public sector "
-                    "employees completing mandatory service duration."
+                    "A prototype entry for public-sector retirement pension guidance. The current "
+                    "eligibility rules, documents, steps, fees, and timelines must be confirmed "
+                    "with the Department of Pensions and the applicant's employing authority."
                 ),
-                si="අනිවාර්ය සේවා කාලය සම්පූර්ණ කරන ස්ථිර රාජ්‍ය අංශයේ සේවකයින් සඳහා මාසික විශ්‍රාම වැටුප් දීමනාව සැකසීම.",
+                si=(
+                    "රාජ්‍ය සේවා විශ්‍රාම වැටුප් පිළිබඳ මූලාකෘති තොරතුරු. "
+                    "වත්මන් සුදුසුකම්, ලේඛන, පියවර, ගාස්තු සහ කාලසීමා "
+                    "විශ්‍රාම වැටුප් දෙපාර්තමේන්තුවෙන් සහ අදාළ සේවායෝජක "
+                    "ආයතනයෙන් තහවුරු කරන්න."
+                ),
                 ta=(
-                    "கட்டாய சேவை காலத்தை நிறைவு செய்யும் நிரந்தர அரச துறை ஊழியர்களுக்கான மாதாந்த "
-                    "ஓய்வூதிய கொடுப்பனவை செயலாக்குதல்."
+                    "அரச சேவை ஓய்வூதியம் குறித்த முன்மாதிரி தகவல். "
+                    "தற்போதைய தகுதி, ஆவணங்கள், படிகள், கட்டணங்கள் மற்றும் "
+                    "காலக்கெடுவை ஓய்வூதியத் திணைக்களத்திடமும் தொடர்புடைய "
+                    "பணியமர்த்தும் அதிகாரியிடமும் உறுதிப்படுத்தவும்."
                 ),
             ),
-            eligibility=[
-                EligibilityCriterion(
-                    criterion_id="crit_tenure",
+            eligibility=[],
+            required_documents=[],
+            application_steps=[
+                ApplicationStep(
+                    step_number=1,
+                    title=MultilingualText(en="Confirm the pension scheme and eligibility"),
                     description=MultilingualText(
                         en=(
-                            "Must be a confirmed, pensionable Sri Lankan government employee with "
-                            "minimum statutory active service years."
-                        ),
-                        si=(
-                            "අවම ව්‍යවස්ථාපිත සේවා කාලයක් සහිත ස්ථිර, විශ්‍රාම වැටුප් හිමි ශ්‍රී "
-                            "ලාංකික රජයේ සේවකයෙකු විය යුතුය."
-                        ),
-                        ta=(
-                            "குறைந்தபட்ச சட்டபூர்வ சேவைக் காலத்தைக் கொண்ட நிரந்தர, ஓய்வூதியத்திற்கு "
-                            "தகுதியுடைய இலங்கை அரசாங்க ஊழியராக இருத்தல் வேண்டும்."
-                        ),
+                            "Contact the Department of Pensions and the relevant employing "
+                            "authority for current rules that apply to the person's service."
+                        )
                     ),
-                )
-            ],
-            required_documents=[
-                DocumentRequirement(
-                    document_id="doc_pension_form_258",
-                    name=MultilingualText(
-                        en="Completed Pension Application Form General 258",
-                        si="සම්පූර්ණ කරන ලද පොදු 258 විශ්‍රාම වැටුප් අයදුම්පත",
-                        ta="பூர்த்தி செய்யப்பட்ட பொது 258 ஓய்வூதிய விண்ணப்பப் படிவம்",
-                    ),
-                    is_mandatory=True,
                 ),
-                DocumentRequirement(
-                    document_id="doc_service_sheet",
-                    name=MultilingualText(
-                        en="Certified Service Record Book or Summary Sheet",
-                        si="සහතික කළ සේවා සටහන් පොත හෝ සාරාංශ පත්‍රිකාව",
-                        ta="சான்றளிக்கப்பட்ட சேவைப் பதிவு புத்தகம் அல்லது சுருக்கத் தாள்",
+                ApplicationStep(
+                    step_number=2,
+                    title=MultilingualText(en="Obtain the current official checklist"),
+                    description=MultilingualText(
+                        en=(
+                            "Use the current forms and document list issued by the responsible "
+                            "authority; the checklist previously shown in this prototype is "
+                            "unverified."
+                        )
                     ),
-                    is_mandatory=True,
                 ),
-                DocumentRequirement(
-                    document_id="doc_bank_passbook",
-                    name=MultilingualText(
-                        en="Bank Passbook Copy (showing pensioner's account name and number)",
-                        si="බැංකු පොතේ පිටපත (විශ්‍රාමිකයාගේ ගිණුම් නම සහ අංකය සහිත)",
-                        ta=(
-                            "வங்கி கணக்குப் புத்தகப் பிரதி (ஓய்வூதியதாரரின் கணக்கு பெயர் மற்றும் "
-                            "இலக்கத்தைக் காட்டும்)"
-                        ),
+                ApplicationStep(
+                    step_number=3,
+                    title=MultilingualText(en="Submit through the instructed channel"),
+                    description=MultilingualText(
+                        en=(
+                            "Follow the submission instructions provided by the Department or "
+                            "employing authority."
+                        )
                     ),
-                    is_mandatory=True,
+                ),
+                ApplicationStep(
+                    step_number=4,
+                    title=MultilingualText(en="Confirm status and next actions"),
+                    description=MultilingualText(
+                        en=(
+                            "Contact the responsible authority to confirm receipt, processing "
+                            "status, and any further requirements."
+                        )
+                    ),
                 ),
             ],
             fee_structure=FeeStructure(
-                is_free=True,
+                is_free=False,
                 fees=[],
+                verification_status=FeeVerificationStatus.UNVERIFIED,
                 payment_methods=[],
             ),
             processing_time=MultilingualText(
                 en=(
-                    "Submitted 3 months prior to retirement; processing finalized within 30 "
-                    "days of retirement date."
+                    "Not verified; confirm the current processing timeline with the Department "
+                    "of Pensions."
                 ),
-                si="විශ්‍රාම යාමට මාස 3කට පෙර ඉදිරිපත් කළ යුතුය; විශ්‍රාම ගිය දින සිට දින 30ක් ඇතුළත අවසන් කරනු ලැබේ.",
-                ta=(
-                    "ஓய்வு பெறுவதற்கு 3 மாதங்களுக்கு முன்னர் சமர்ப்பிக்கப்பட வேண்டும்; ஓய்வு பெற்ற "
-                    "திகதியிலிருந்து 30 நாட்களுக்குள் இறுதி செய்யப்படும்."
-                ),
+                si=("වත්මන් සැකසුම් කාලය තහවුරු කර නැත; විශ්‍රාම වැටුප් දෙපාර්තමේන්තුවෙන් විමසන්න."),
+                ta=("தற்போதைய செயலாக்கக் காலம் சரிபார்க்கப்படவில்லை; ஓய்வூதியத் திணைக்களத்திடம் உறுதிப்படுத்தவும்."),
             ),
-            application_methods=["in_person"],
+            application_methods=[],
             official_url="https://www.pensions.gov.lk",
             search_keywords=[
                 "pension",
@@ -689,16 +922,26 @@ def get_demo_services() -> list[GovernmentService]:
             is_published=True,
             is_demo=True,
             source_metadata=SourceMetadata(
-                source_name="Minutes on Pensions & Circulars of Department of Pensions",
+                source_name="Department of Pensions official website",
                 source_url="https://www.pensions.gov.lk",
-                last_reviewed_date="2026-01-15",
-                verification_status=VerificationStatus.SYNTHETIC_DEMO,
-                effective_date="2023-01-01",
+                last_reviewed_date="2026-12-08",
+                review_due_date="2027-03-08",
+                verification_status=VerificationStatus.UNVERIFIED,
+                source_references=[
+                    SourceReference(
+                        title="Department of Pensions",
+                        url="https://pensions.gov.lk/index.php/en/",
+                        accessed_date="2026-12-08",
+                    ),
+                ],
                 disclaimer=(
-                    "DEMO ONLY — NOT AN OFFICIAL GOVERNMENT SERVICE. For demonstration and "
-                    "prototyping purposes only."
+                    "The Department site was confirmed, but the service requirements and "
+                    "procedure shown in this prototype were not verified. Confirm with the "
+                    "Department and employing authority."
                 ),
             ),
+            record_version=2,
+            record_updated_date="2026-12-08",
         ),
         # An unpublished service fixture for testing publication filter
         GovernmentService(

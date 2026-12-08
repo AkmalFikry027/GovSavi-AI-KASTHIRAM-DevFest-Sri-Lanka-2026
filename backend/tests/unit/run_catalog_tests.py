@@ -64,14 +64,13 @@ class TestCatalogModels(unittest.TestCase):
         departments = get_demo_departments()
         services = get_demo_services()
 
-        self.assertEqual(len(departments), 4)
-        self.assertEqual(len(services), 5)
+        self.assertEqual(len(departments), 5)
+        self.assertEqual(len(services), 6)
 
         dept_ids = {d.department_id for d in departments}
         for srv in services:
             self.assertIn(srv.department_id, dept_ids)
             self.assertTrue(srv.is_demo)
-            self.assertIn("DEMO ONLY", srv.source_metadata.disclaimer)
             self.assertIn(
                 srv.source_metadata.verification_status,
                 [
@@ -89,14 +88,14 @@ class TestCatalogServiceAsync(unittest.IsolatedAsyncioTestCase):
 
     async def test_list_services_default(self):
         response = await self.service.list_services()
-        self.assertEqual(response.total, 4)
-        self.assertEqual(len(response.items), 4)
+        self.assertEqual(response.total, 5)
+        self.assertEqual(len(response.items), 5)
         self.assertEqual(response.selected_language, SupportedLanguage.ENGLISH)
         self.assertTrue(any("Passport" in item.title for item in response.items))
 
     async def test_list_services_pagination(self):
         p1 = await self.service.list_services(limit=2, offset=0)
-        self.assertEqual(p1.total, 4)
+        self.assertEqual(p1.total, 5)
         self.assertEqual(len(p1.items), 2)
 
         p2 = await self.service.list_services(limit=2, offset=2)
@@ -110,8 +109,11 @@ class TestCatalogServiceAsync(unittest.IsolatedAsyncioTestCase):
 
     async def test_filter_by_category(self):
         res = await self.service.list_services(category=ServiceCategory.IDENTITY_AND_TRAVEL)
-        self.assertEqual(res.total, 1)
-        self.assertEqual(res.items[0].service_id, "srv_passport_ordinary")
+        self.assertEqual(res.total, 2)
+        self.assertEqual(
+            {item.service_id for item in res.items},
+            {"srv_passport_ordinary", "srv_nic_application"},
+        )
 
     async def test_get_service_detail(self):
         detail = await self.service.get_service("srv_passport_ordinary")
@@ -156,8 +158,8 @@ class TestCatalogServiceAsync(unittest.IsolatedAsyncioTestCase):
 
     async def test_list_departments(self):
         res = await self.service.list_departments()
-        self.assertEqual(res.total, 4)
-        self.assertEqual(len(res.items), 4)
+        self.assertEqual(res.total, 5)
+        self.assertEqual(len(res.items), 5)
 
     async def test_language_fallback_handling(self):
         res = await self.service.list_services(lang="fr")
@@ -176,15 +178,15 @@ class TestCatalogAPIAsync(unittest.IsolatedAsyncioTestCase):
         res = await self.client.get("/api/v1/services")
         self.assertEqual(res.status_code, 200)
         data = res.json()
-        self.assertEqual(data["total"], 4)
-        self.assertEqual(len(data["items"]), 4)
+        self.assertEqual(data["total"], 5)
+        self.assertEqual(len(data["items"]), 5)
         self.assertEqual(data["selected_language"], "en")
 
     async def test_api_list_services_with_pagination(self):
         res = await self.client.get("/api/v1/services?limit=2&offset=0")
         self.assertEqual(res.status_code, 200)
         data = res.json()
-        self.assertEqual(data["total"], 4)
+        self.assertEqual(data["total"], 5)
         self.assertEqual(len(data["items"]), 2)
         self.assertEqual(data["limit"], 2)
         self.assertEqual(data["offset"], 0)
@@ -200,8 +202,11 @@ class TestCatalogAPIAsync(unittest.IsolatedAsyncioTestCase):
         res = await self.client.get("/api/v1/services?category=identity_and_travel")
         self.assertEqual(res.status_code, 200)
         data = res.json()
-        self.assertEqual(data["total"], 1)
-        self.assertEqual(data["items"][0]["service_id"], "srv_passport_ordinary")
+        self.assertEqual(data["total"], 2)
+        self.assertEqual(
+            {item["service_id"] for item in data["items"]},
+            {"srv_passport_ordinary", "srv_nic_application"},
+        )
 
     async def test_api_list_services_language_sinhala(self):
         res = await self.client.get("/api/v1/services?lang=si")
@@ -246,7 +251,9 @@ class TestCatalogAPIAsync(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(data["department"])
         self.assertEqual(data["department"]["department_id"], "dept_immigration")
         self.assertIn("source_metadata", data)
-        self.assertIn("DEMO ONLY", data["source_metadata"]["disclaimer"])
+        self.assertEqual(data["source_metadata"]["verification_status"], "verified_official")
+        self.assertEqual([step["step_number"] for step in data["application_steps"]], [1, 2, 3, 4])
+        self.assertEqual(data["record_version"], 2)
         self.assertGreater(len(data["required_documents"]), 0)
         self.assertGreater(len(data["eligibility"]), 0)
         self.assertFalse(data["fee_structure"]["is_free"])
@@ -265,8 +272,8 @@ class TestCatalogAPIAsync(unittest.IsolatedAsyncioTestCase):
         res = await self.client.get("/api/v1/departments")
         self.assertEqual(res.status_code, 200)
         data = res.json()
-        self.assertEqual(data["total"], 4)
-        self.assertEqual(len(data["items"]), 4)
+        self.assertEqual(data["total"], 5)
+        self.assertEqual(len(data["items"]), 5)
         self.assertTrue(any(item["department_id"] == "dept_immigration" for item in data["items"]))
 
     async def test_api_get_department_detail(self):

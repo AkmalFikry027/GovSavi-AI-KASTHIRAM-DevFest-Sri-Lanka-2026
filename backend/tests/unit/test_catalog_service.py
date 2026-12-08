@@ -17,8 +17,8 @@ def catalog_service() -> CatalogService:
 @pytest.mark.asyncio
 async def test_list_services_default(catalog_service: CatalogService):
     response = await catalog_service.list_services()
-    assert response.total == 4  # 4 published services in demo data (1 draft is excluded)
-    assert len(response.items) == 4
+    assert response.total == 5  # 5 published services in demo data (1 draft is excluded)
+    assert len(response.items) == 5
     assert response.selected_language == SupportedLanguage.ENGLISH
     assert any("Passport" in item.title for item in response.items)
 
@@ -26,7 +26,7 @@ async def test_list_services_default(catalog_service: CatalogService):
 @pytest.mark.asyncio
 async def test_list_services_pagination(catalog_service: CatalogService):
     response = await catalog_service.list_services(limit=2, offset=0)
-    assert response.total == 4
+    assert response.total == 5
     assert len(response.items) == 2
 
     response_p2 = await catalog_service.list_services(limit=2, offset=2)
@@ -44,8 +44,11 @@ async def test_filter_by_department(catalog_service: CatalogService):
 @pytest.mark.asyncio
 async def test_filter_by_category(catalog_service: CatalogService):
     response = await catalog_service.list_services(category=ServiceCategory.IDENTITY_AND_TRAVEL)
-    assert response.total == 1
-    assert response.items[0].service_id == "srv_passport_ordinary"
+    assert response.total == 2
+    assert {item.service_id for item in response.items} == {
+        "srv_passport_ordinary",
+        "srv_nic_application",
+    }
 
 
 @pytest.mark.asyncio
@@ -60,6 +63,10 @@ async def test_get_service_detail(catalog_service: CatalogService):
     assert detail.fee_structure is not None
     assert detail.fee_structure.is_free is False
     assert len(detail.fee_structure.fees) > 0
+    assert [step.step_number for step in detail.application_steps] == [1, 2, 3, 4]
+    assert detail.source_metadata.verification_status == "verified_official"
+    assert detail.source_metadata.last_reviewed_date == "2026-12-08"
+    assert detail.source_metadata.source_references
 
 
 @pytest.mark.asyncio
@@ -108,11 +115,23 @@ async def test_search_services_by_keyword(catalog_service: CatalogService):
 @pytest.mark.asyncio
 async def test_list_departments(catalog_service: CatalogService):
     depts = await catalog_service.list_departments()
-    assert depts.total == 4
-    assert len(depts.items) == 4
+    assert depts.total == 5
+    assert len(depts.items) == 5
     dept_ids = {d.department_id for d in depts.items}
     assert "dept_immigration" in dept_ids
     assert "dept_pensions" in dept_ids
+    assert "dept_registration_of_persons" in dept_ids
+
+
+@pytest.mark.asyncio
+async def test_nic_service_is_available_and_marked_unverified(
+    catalog_service: CatalogService,
+):
+    detail = await catalog_service.get_service("srv_nic_application")
+
+    assert detail is not None
+    assert detail.source_metadata.verification_status == "unverified"
+    assert [step.step_number for step in detail.application_steps] == [1, 2, 3, 4]
 
 
 @pytest.mark.asyncio

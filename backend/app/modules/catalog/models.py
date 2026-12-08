@@ -32,6 +32,22 @@ class VerificationStatus(StrEnum):
     UNVERIFIED = "unverified"
 
 
+class FeeVerificationStatus(StrEnum):
+    """Whether fee information was found and verified in official sources."""
+
+    VERIFIED = "verified"
+    NOT_LISTED = "not_listed"
+    UNVERIFIED = "unverified"
+
+
+class SourceReference(DomainModel):
+    """Authoritative source consulted for a catalogue record."""
+
+    title: str = Field(..., min_length=1)
+    url: str = Field(..., min_length=1)
+    accessed_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
 class MultilingualText(DomainModel):
     """Container for tri-lingual text supporting English, Sinhala, and Tamil."""
 
@@ -67,6 +83,12 @@ class SourceMetadata(DomainModel):
         pattern=r"^\d{4}-\d{2}-\d{2}$",
         description="Date when fee or procedure became effective",
     )
+    review_due_date: str | None = Field(
+        default=None,
+        pattern=r"^\d{4}-\d{2}-\d{2}$",
+        description="Date by which this information should be reviewed again",
+    )
+    source_references: list[SourceReference] = Field(default_factory=list)
     disclaimer: str = Field(
         default=(
             "DEMO ONLY — NOT AN OFFICIAL GOVERNMENT SERVICE. For demonstration and "
@@ -90,6 +112,7 @@ class FeeStructure(DomainModel):
 
     is_free: bool = Field(default=False)
     fees: list[FeeItem] = Field(default_factory=list)
+    verification_status: FeeVerificationStatus = Field(default=FeeVerificationStatus.UNVERIFIED)
     payment_methods: list[str] = Field(
         default_factory=list, description="Accepted payment modes, e.g. online, bank_deposit, cash"
     )
@@ -120,6 +143,14 @@ class EligibilityCriterion(DomainModel):
     applies_to: str | None = None
 
 
+class ApplicationStep(DomainModel):
+    """One ordered step in a service application journey."""
+
+    step_number: int = Field(ge=1)
+    title: MultilingualText
+    description: MultilingualText
+
+
 class Department(DomainModel):
     """Public government department, ministry, or statutory body."""
 
@@ -134,6 +165,11 @@ class Department(DomainModel):
     official_website: str | None = None
     office_address: MultilingualText | None = None
     is_active: bool = Field(default=True)
+    record_version: int = Field(default=1, ge=1)
+    record_updated_date: str | None = Field(
+        default=None,
+        pattern=r"^\d{4}-\d{2}-\d{2}$",
+    )
     source_metadata: SourceMetadata
 
 
@@ -147,6 +183,7 @@ class GovernmentService(DomainModel):
     description: MultilingualText
     eligibility: list[EligibilityCriterion] = Field(default_factory=list)
     required_documents: list[DocumentRequirement] = Field(default_factory=list)
+    application_steps: list[ApplicationStep] = Field(default_factory=list)
     fee_structure: FeeStructure
     processing_time: MultilingualText
     application_methods: list[str] = Field(
@@ -158,4 +195,16 @@ class GovernmentService(DomainModel):
     )
     is_published: bool = Field(default=True)
     is_demo: bool = Field(default=True)
+    record_version: int = Field(default=1, ge=1)
+    record_updated_date: str | None = Field(
+        default=None,
+        pattern=r"^\d{4}-\d{2}-\d{2}$",
+    )
     source_metadata: SourceMetadata
+
+    @model_validator(mode="after")
+    def validate_application_step_order(self) -> Self:
+        step_numbers = [step.step_number for step in self.application_steps]
+        if step_numbers != sorted(set(step_numbers)):
+            raise ValueError("Application steps must have unique, increasing step numbers")
+        return self

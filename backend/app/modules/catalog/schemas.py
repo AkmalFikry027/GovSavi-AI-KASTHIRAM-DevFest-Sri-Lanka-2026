@@ -7,14 +7,17 @@ All responses project localized text based on the client's requested language
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.modules.catalog.models import (
+    ApplicationStep,
     Department,
     DocumentRequirement,
     EligibilityCriterion,
     FeeItem,
     FeeStructure,
+    FeeVerificationStatus,
     GovernmentService,
     ServiceCategory,
     SourceMetadata,
+    SourceReference,
 )
 from app.shared.schemas.domain import SupportedLanguage
 
@@ -29,7 +32,9 @@ class SourceMetadataResponse(CatalogBaseSchema):
     last_reviewed_date: str
     verification_status: str
     effective_date: str | None
+    review_due_date: str | None
     disclaimer: str
+    source_references: list[SourceReference]
 
     @classmethod
     def from_domain(cls, meta: SourceMetadata) -> "SourceMetadataResponse":
@@ -39,7 +44,9 @@ class SourceMetadataResponse(CatalogBaseSchema):
             last_reviewed_date=meta.last_reviewed_date,
             verification_status=meta.verification_status.value,
             effective_date=meta.effective_date,
+            review_due_date=meta.review_due_date,
             disclaimer=meta.disclaimer,
+            source_references=meta.source_references,
         )
 
 
@@ -54,6 +61,12 @@ class DepartmentResponse(CatalogBaseSchema):
     office_address: str | None
     source_name: str
     source_url: str | None
+    verification_status: str
+    last_reviewed_date: str
+    review_due_date: str | None
+    source_references: list[SourceReference]
+    record_version: int
+    record_updated_date: str | None
     selected_language: SupportedLanguage
     fallback_applied: bool
 
@@ -75,6 +88,12 @@ class DepartmentResponse(CatalogBaseSchema):
             office_address=addr_text,
             source_name=dept.source_metadata.source_name,
             source_url=dept.source_metadata.source_url,
+            verification_status=dept.source_metadata.verification_status.value,
+            last_reviewed_date=dept.source_metadata.last_reviewed_date,
+            review_due_date=dept.source_metadata.review_due_date,
+            source_references=dept.source_metadata.source_references,
+            record_version=dept.record_version,
+            record_updated_date=dept.record_updated_date,
             selected_language=lang,
             fallback_applied=name_fb or desc_fb or addr_fb,
         )
@@ -131,6 +150,27 @@ class EligibilityCriterionResponse(CatalogBaseSchema):
         ), desc_fb
 
 
+class ApplicationStepResponse(CatalogBaseSchema):
+    step_number: int
+    title: str
+    description: str
+
+    @classmethod
+    def from_domain(
+        cls, step: ApplicationStep, lang: SupportedLanguage
+    ) -> tuple["ApplicationStepResponse", bool]:
+        title, title_fb = step.title.localize(lang)
+        description, description_fb = step.description.localize(lang)
+        return (
+            cls(
+                step_number=step.step_number,
+                title=title,
+                description=description,
+            ),
+            title_fb or description_fb,
+        )
+
+
 class FeeItemResponse(CatalogBaseSchema):
     fee_type: str
     amount_lkr: float
@@ -152,6 +192,7 @@ class FeeItemResponse(CatalogBaseSchema):
 class FeeStructureResponse(CatalogBaseSchema):
     is_free: bool
     fees: list[FeeItemResponse]
+    verification_status: FeeVerificationStatus
     payment_methods: list[str]
 
     @classmethod
@@ -168,6 +209,7 @@ class FeeStructureResponse(CatalogBaseSchema):
         return cls(
             is_free=structure.is_free,
             fees=items,
+            verification_status=structure.verification_status,
             payment_methods=structure.payment_methods,
         ), any_fb
 
@@ -184,6 +226,12 @@ class ServiceSummaryResponse(CatalogBaseSchema):
     is_demo: bool
     application_methods: list[str]
     source_name: str
+    source_references: list[SourceReference]
+    verification_status: str
+    last_reviewed_date: str
+    review_due_date: str | None
+    record_version: int
+    record_updated_date: str | None
     selected_language: SupportedLanguage
     fallback_applied: bool
 
@@ -197,7 +245,9 @@ class ServiceSummaryResponse(CatalogBaseSchema):
         title_text, title_fb = service.title.localize(lang)
         desc_text, desc_fb = service.description.localize(lang)
         proc_text, proc_fb = service.processing_time.localize(lang)
-        dept_name = department.name.localize(lang)[0] if department else service.department_id
+        dept_name, dept_fb = (
+            department.name.localize(lang) if department else (service.department_id, False)
+        )
         return cls(
             service_id=service.service_id,
             department_id=service.department_id,
@@ -210,8 +260,14 @@ class ServiceSummaryResponse(CatalogBaseSchema):
             is_demo=service.is_demo,
             application_methods=service.application_methods,
             source_name=service.source_metadata.source_name,
+            source_references=service.source_metadata.source_references,
+            verification_status=service.source_metadata.verification_status.value,
+            last_reviewed_date=service.source_metadata.last_reviewed_date,
+            review_due_date=service.source_metadata.review_due_date,
+            record_version=service.record_version,
+            record_updated_date=service.record_updated_date,
             selected_language=lang,
-            fallback_applied=title_fb or desc_fb or proc_fb,
+            fallback_applied=title_fb or desc_fb or proc_fb or dept_fb,
         )
 
 
@@ -224,12 +280,15 @@ class ServiceDetailResponse(CatalogBaseSchema):
     description: str
     eligibility: list[EligibilityCriterionResponse]
     required_documents: list[DocumentRequirementResponse]
+    application_steps: list[ApplicationStepResponse]
     fee_structure: FeeStructureResponse
     processing_time: str
     application_methods: list[str]
     official_url: str | None
     is_published: bool
     is_demo: bool
+    record_version: int
+    record_updated_date: str | None
     source_metadata: SourceMetadataResponse
     selected_language: SupportedLanguage
     fallback_applied: bool
@@ -263,6 +322,14 @@ class ServiceDetailResponse(CatalogBaseSchema):
             if fb:
                 any_doc_fb = True
 
+        step_items: list[ApplicationStepResponse] = []
+        any_step_fb = False
+        for step in service.application_steps:
+            step_item, step_fb = ApplicationStepResponse.from_domain(step, lang)
+            step_items.append(step_item)
+            if step_fb:
+                any_step_fb = True
+
         fees_resp, fees_fb = FeeStructureResponse.from_domain(service.fee_structure, lang)
 
         total_fallback = (
@@ -272,6 +339,7 @@ class ServiceDetailResponse(CatalogBaseSchema):
             or dept_resp.fallback_applied
             or any_crit_fb
             or any_doc_fb
+            or any_step_fb
             or fees_fb
         )
 
@@ -284,12 +352,15 @@ class ServiceDetailResponse(CatalogBaseSchema):
             description=desc_text,
             eligibility=eligibility_items,
             required_documents=doc_items,
+            application_steps=step_items,
             fee_structure=fees_resp,
             processing_time=proc_text,
             application_methods=service.application_methods,
             official_url=service.official_url,
             is_published=service.is_published,
             is_demo=service.is_demo,
+            record_version=service.record_version,
+            record_updated_date=service.record_updated_date,
             source_metadata=SourceMetadataResponse.from_domain(service.source_metadata),
             selected_language=lang,
             fallback_applied=total_fallback,

@@ -25,6 +25,7 @@ SETTING_ENV_NAMES = (
     "FIRESTORE_DATABASE_ID",
     "FIREBASE_AUTH_EMULATOR_HOST",
     "FIRESTORE_EMULATOR_HOST",
+    "CATALOG_STORAGE_BACKEND",
     "GEMINI_API_KEY",
     "GEMINI_MODEL",
     "GEMINI_AUTH_MODE",
@@ -47,6 +48,7 @@ def _set_valid_production_environment(
         "FIREBASE_PROJECT_ID": "synthetic-govsavi-project",
         "GOOGLE_CLOUD_PROJECT": "synthetic-govsavi-project",
         "GOOGLE_CLOUD_LOCATION": "us-central1",
+        "CATALOG_STORAGE_BACKEND": "firestore",
         "ALLOWED_ORIGINS": "https://govsavi.example",
         "TRUSTED_HOSTS": "govsavi.example",
         "GEMINI_AUTH_MODE": "vertex_ai",
@@ -84,6 +86,7 @@ def test_settings_have_safe_defaults_without_cloud_credentials() -> None:
     assert settings.gemini_api_key is None
     assert settings.firebase_auth_emulator_host is None
     assert settings.firestore_emulator_host is None
+    assert settings.catalog_storage_backend == "memory"
     assert settings.allowed_origins == []
     assert settings.trusted_hosts == []
     assert settings.max_upload_size_mb == 10
@@ -172,6 +175,7 @@ def test_application_factory_uses_configured_metadata_and_api_prefix(
         ("TRUSTED_HOSTS", "bad host"),
         ("FIREBASE_AUTH_EMULATOR_HOST", "http://127.0.0.1:9099"),
         ("FIRESTORE_EMULATOR_HOST", "127.0.0.1:0"),
+        ("CATALOG_STORAGE_BACKEND", "sqlite"),
     ],
 )
 def test_invalid_configuration_values_raise_validation_error(
@@ -221,6 +225,15 @@ def test_production_rejects_unrestricted_cors(monkeypatch: pytest.MonkeyPatch) -
         get_settings()
 
 
+def test_production_requires_firestore_catalogue_backend(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _set_valid_production_environment(monkeypatch, CATALOG_STORAGE_BACKEND="memory")
+
+    with pytest.raises(ValidationError, match="CATALOG_STORAGE_BACKEND must be firestore"):
+        get_settings()
+
+
 def test_production_rejects_unrestricted_trusted_hosts(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -234,6 +247,7 @@ def test_production_rejects_missing_mandatory_configuration(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("CATALOG_STORAGE_BACKEND", "firestore")
 
     with pytest.raises(ValidationError) as error:
         get_settings()

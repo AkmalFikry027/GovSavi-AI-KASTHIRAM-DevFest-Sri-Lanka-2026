@@ -17,8 +17,8 @@ async def test_api_list_services():
         res = await ac.get("/api/v1/services")
         assert res.status_code == 200
         data = res.json()
-        assert data["total"] == 4
-        assert len(data["items"]) == 4
+        assert data["total"] == 5
+        assert len(data["items"]) == 5
         assert data["selected_language"] == "en"
 
 
@@ -28,7 +28,7 @@ async def test_api_list_services_with_pagination():
         res = await ac.get("/api/v1/services?limit=2&offset=0")
         assert res.status_code == 200
         data = res.json()
-        assert data["total"] == 4
+        assert data["total"] == 5
         assert len(data["items"]) == 2
         assert data["limit"] == 2
         assert data["offset"] == 0
@@ -50,8 +50,11 @@ async def test_api_list_services_filter_category():
         res = await ac.get("/api/v1/services?category=identity_and_travel")
         assert res.status_code == 200
         data = res.json()
-        assert data["total"] == 1
-        assert data["items"][0]["service_id"] == "srv_passport_ordinary"
+        assert data["total"] == 2
+        assert {item["service_id"] for item in data["items"]} == {
+            "srv_passport_ordinary",
+            "srv_nic_application",
+        }
 
 
 @pytest.mark.anyio
@@ -107,7 +110,11 @@ async def test_api_get_service_detail_success():
         assert data["department"] is not None
         assert data["department"]["department_id"] == "dept_immigration"
         assert "source_metadata" in data
-        assert "DEMO ONLY" in data["source_metadata"]["disclaimer"]
+        assert data["source_metadata"]["verification_status"] == "verified_official"
+        assert data["source_metadata"]["last_reviewed_date"] == "2026-12-08"
+        assert data["source_metadata"]["source_references"]
+        assert [step["step_number"] for step in data["application_steps"]] == [1, 2, 3, 4]
+        assert data["record_version"] == 2
         assert len(data["required_documents"]) > 0
         assert len(data["eligibility"]) > 0
         assert data["fee_structure"]["is_free"] is False
@@ -135,8 +142,8 @@ async def test_api_list_departments():
         res = await ac.get("/api/v1/departments")
         assert res.status_code == 200
         data = res.json()
-        assert data["total"] == 4
-        assert len(data["items"]) == 4
+        assert data["total"] == 5
+        assert len(data["items"]) == 5
         assert any(item["department_id"] == "dept_immigration" for item in data["items"])
 
 
@@ -156,3 +163,38 @@ async def test_api_get_department_not_found():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/departments/dept_unknown_xyz")
         assert res.status_code == 404
+
+
+@pytest.mark.anyio
+async def test_api_list_services_marks_unverified_records():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        res = await ac.get("/api/v1/services")
+
+    assert res.status_code == 200
+    records = {item["service_id"]: item for item in res.json()["items"]}
+    unverified_ids = {
+        "srv_tin_registration",
+        "srv_nic_application",
+        "srv_senior_pension",
+    }
+    assert {
+        service_id
+        for service_id, item in records.items()
+        if item["verification_status"] == "unverified"
+    } == unverified_ids
+    assert all(records[service_id]["review_due_date"] for service_id in unverified_ids)
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "service_id",
+    ["srv_tin_registration", "srv_nic_application", "srv_senior_pension"],
+)
+async def test_api_get_unverified_service_shows_status(service_id):
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        res = await ac.get(f"/api/v1/services/{service_id}")
+
+    assert res.status_code == 200
+    data = res.json()
+    assert data["source_metadata"]["verification_status"] == "unverified"
+    assert data["source_metadata"]["review_due_date"]

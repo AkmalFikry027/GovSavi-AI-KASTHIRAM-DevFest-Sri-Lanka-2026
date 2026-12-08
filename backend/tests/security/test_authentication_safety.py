@@ -32,6 +32,7 @@ def test_environment_mismatch_never_reaches_sdk(monkeypatch, settings, environme
     if settings.get("app_env") == "production":
         settings = settings | dict(
             google_cloud_project=PROJECT,
+            catalog_storage_backend="firestore",
             demo_mode=False,
             allowed_origins=["https://example.invalid"],
             trusted_hosts=["example.invalid"],
