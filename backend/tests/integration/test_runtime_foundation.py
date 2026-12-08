@@ -116,7 +116,7 @@ def test_startup_shutdown_and_health_need_no_cloud_credentials() -> None:
     assert application.state.gemini_provider._client is None
 
 
-def test_openapi_lists_health_and_documented_step_eleven_routes() -> None:
+def test_openapi_lists_health_step_eleven_and_catalogue_routes() -> None:
     application = create_app(Settings(_env_file=None))
 
     with TestClient(application) as client:
@@ -132,6 +132,11 @@ def test_openapi_lists_health_and_documented_step_eleven_routes() -> None:
         "/api/v1/auth/sessions/revoke",
         "/api/v1/accounts/me/identity-assurance",
         "/api/v1/accounts/me/identity-assurance/simulations",
+        "/api/v1/services",
+        "/api/v1/services/search",
+        "/api/v1/services/{service_id}",
+        "/api/v1/departments",
+        "/api/v1/departments/{department_id}",
     }
     assert set(paths["/api/v1/accounts/me"]) == {"get", "post"}
     assert set(paths["/api/v1/accounts/me/profile"]) == {"patch"}
@@ -139,6 +144,11 @@ def test_openapi_lists_health_and_documented_step_eleven_routes() -> None:
     assert set(paths["/api/v1/auth/sessions/revoke"]) == {"post"}
     assert set(paths["/api/v1/accounts/me/identity-assurance"]) == {"get"}
     assert set(paths["/api/v1/accounts/me/identity-assurance/simulations"]) == {"post"}
+    assert set(paths["/api/v1/services"]) == {"get"}
+    assert set(paths["/api/v1/services/search"]) == {"get"}
+    assert set(paths["/api/v1/services/{service_id}"]) == {"get"}
+    assert set(paths["/api/v1/departments"]) == {"get"}
+    assert set(paths["/api/v1/departments/{department_id}"]) == {"get"}
 
 
 def test_mounted_health_route_logs_its_full_safe_template(
