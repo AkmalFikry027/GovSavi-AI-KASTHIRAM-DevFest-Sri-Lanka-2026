@@ -25,6 +25,7 @@ class LogEvent(StrEnum):
     """Stable names for application operational events."""
 
     HTTP_REQUEST_COMPLETED = "http_request_completed"
+    AI_OPERATION_COMPLETED = "ai_operation_completed"
 
 
 def current_request_id() -> str | None:
@@ -56,7 +57,10 @@ class _JSONFormatter(logging.Formatter):
             safe_request_id = None
 
         event = getattr(record, "_govsavi_event", None)
-        if event != LogEvent.HTTP_REQUEST_COMPLETED.value:
+        if event not in {
+            LogEvent.HTTP_REQUEST_COMPLETED.value,
+            LogEvent.AI_OPERATION_COMPLETED.value,
+        }:
             event = "application_event"
         payload: dict[str, str | int | float | None] = {
             "timestamp": datetime.now(UTC)
@@ -93,6 +97,37 @@ class _JSONFormatter(logging.Formatter):
                     and value >= 0
                     else 0.0
                 )
+        if event == LogEvent.AI_OPERATION_COMPLETED.value:
+            outcome = getattr(record, "_govsavi_ai_outcome", None)
+            payload["outcome"] = (
+                outcome
+                if isinstance(outcome, str)
+                and outcome
+                in {
+                    "denied",
+                    "invalid_request",
+                    "privacy_rejected",
+                    "critical_information_unavailable",
+                    "insufficient_information",
+                    "retrieval_unavailable",
+                    "provider_disabled",
+                    "provider_unavailable",
+                    "invalid_provider_response",
+                    "unsupported_critical_claim",
+                    "invalid_citations",
+                    "synthetic_answer",
+                    "grounded_answer",
+                }
+                else "unknown"
+            )
+            for output_name, record_name, maximum in (
+                ("processing_duration_ms", "_govsavi_ai_duration_ms", 60000),
+                ("retrieved_segment_count", "_govsavi_ai_retrieved_segments", 100),
+                ("provider_invocation_count", "_govsavi_ai_provider_invocations", 2),
+            ):
+                value = getattr(record, record_name, None)
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    payload[output_name] = max(0, min(maximum, round(value, 3)))
         return json.dumps(payload, separators=(",", ":"), ensure_ascii=True)
 
 
@@ -147,6 +182,27 @@ def log_request_completion(
             "_govsavi_route_template": route_template,
             "_govsavi_status_code": safe_status,
             "_govsavi_duration_ms": safe_duration,
+        },
+    )
+
+
+def log_ai_operation_completion(
+    logger: logging.Logger,
+    *,
+    outcome: str,
+    duration_ms: float,
+    retrieved_segment_count: int,
+    provider_invocation_count: int,
+) -> None:
+    """Emit only allowlisted AI operation metadata; never include content or errors."""
+    logger.info(
+        LogEvent.AI_OPERATION_COMPLETED.value,
+        extra={
+            "_govsavi_event": LogEvent.AI_OPERATION_COMPLETED.value,
+            "_govsavi_ai_outcome": outcome,
+            "_govsavi_ai_duration_ms": max(0.0, round(duration_ms, 3)),
+            "_govsavi_ai_retrieved_segments": max(0, min(retrieved_segment_count, 100)),
+            "_govsavi_ai_provider_invocations": max(0, min(provider_invocation_count, 2)),
         },
     )
 
