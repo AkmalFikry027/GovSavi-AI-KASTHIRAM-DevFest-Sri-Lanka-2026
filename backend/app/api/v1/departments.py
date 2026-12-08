@@ -32,6 +32,7 @@ router = APIRouter(
     description="Retrieve a paginated list of public, active government departments.",
 )
 async def list_departments(
+    service: Annotated[CatalogService, Depends(get_catalog_service)],
     lang: Annotated[
         str,
         Query(description="Preferred language code: 'en' (English), 'si' (Sinhala), 'ta' (Tamil)"),
@@ -44,7 +45,6 @@ async def list_departments(
         int,
         Query(ge=0, description="Offset index for pagination"),
     ] = 0,
-    service: CatalogService = Depends(get_catalog_service),
 ) -> DepartmentListResponse:
     return await service.list_departments(
         lang=lang,
@@ -57,15 +57,17 @@ async def list_departments(
     "/{department_id}",
     response_model=DepartmentResponse,
     summary="Get government department details",
-    description="Retrieve public profile and contact metadata for a specific government department.",
+    description=(
+        "Retrieve public profile and contact metadata for a specific government department."
+    ),
 )
 async def get_department(
     department_id: str,
+    service: Annotated[CatalogService, Depends(get_catalog_service)],
     lang: Annotated[
         str,
         Query(description="Preferred language code: 'en', 'si', or 'ta'"),
     ] = "en",
-    service: CatalogService = Depends(get_catalog_service),
 ) -> DepartmentResponse:
     result = await service.get_department(department_id=department_id, lang=lang)
     if not result:

@@ -5,6 +5,7 @@ All responses project localized text based on the client's requested language
 """
 
 from pydantic import BaseModel, ConfigDict, Field
+
 from app.modules.catalog.models import (
     Department,
     DocumentRequirement,

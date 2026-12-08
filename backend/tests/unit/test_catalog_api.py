@@ -4,7 +4,6 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from app.main import app
-from app.shared.schemas.domain import SupportedLanguage
 
 
 @pytest.fixture
@@ -14,9 +13,7 @@ def anyio_backend():
 
 @pytest.mark.anyio
 async def test_api_list_services():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/services")
         assert res.status_code == 200
         data = res.json()
@@ -27,9 +24,7 @@ async def test_api_list_services():
 
 @pytest.mark.anyio
 async def test_api_list_services_with_pagination():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/services?limit=2&offset=0")
         assert res.status_code == 200
         data = res.json()
@@ -41,9 +36,7 @@ async def test_api_list_services_with_pagination():
 
 @pytest.mark.anyio
 async def test_api_list_services_filter_department():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/services?department_id=dept_immigration")
         assert res.status_code == 200
         data = res.json()
@@ -53,9 +46,7 @@ async def test_api_list_services_filter_department():
 
 @pytest.mark.anyio
 async def test_api_list_services_filter_category():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/services?category=identity_and_travel")
         assert res.status_code == 200
         data = res.json()
@@ -65,9 +56,7 @@ async def test_api_list_services_filter_category():
 
 @pytest.mark.anyio
 async def test_api_list_services_language_sinhala():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/services?lang=si")
         assert res.status_code == 200
         data = res.json()
@@ -77,9 +66,7 @@ async def test_api_list_services_language_sinhala():
 
 @pytest.mark.anyio
 async def test_api_list_services_language_tamil():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/services?lang=ta")
         assert res.status_code == 200
         data = res.json()
@@ -89,9 +76,7 @@ async def test_api_list_services_language_tamil():
 
 @pytest.mark.anyio
 async def test_api_search_services_english():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/services/search?q=passport")
         assert res.status_code == 200
         data = res.json()
@@ -102,9 +87,7 @@ async def test_api_search_services_english():
 
 @pytest.mark.anyio
 async def test_api_search_services_sinhala():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/services/search?q=උප්පැන්න&lang=si")
         assert res.status_code == 200
         data = res.json()
@@ -115,9 +98,7 @@ async def test_api_search_services_sinhala():
 
 @pytest.mark.anyio
 async def test_api_get_service_detail_success():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/services/srv_passport_ordinary")
         assert res.status_code == 200
         data = res.json()
@@ -134,9 +115,7 @@ async def test_api_get_service_detail_success():
 
 @pytest.mark.anyio
 async def test_api_get_service_detail_not_found():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/services/nonexistent_service_123")
         assert res.status_code == 404
         data = res.json()
@@ -145,18 +124,14 @@ async def test_api_get_service_detail_not_found():
 
 @pytest.mark.anyio
 async def test_api_get_unpublished_service_not_found():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/services/srv_draft_unreleased_scheme")
         assert res.status_code == 404
 
 
 @pytest.mark.anyio
 async def test_api_list_departments():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/departments")
         assert res.status_code == 200
         data = res.json()
@@ -167,9 +142,7 @@ async def test_api_list_departments():
 
 @pytest.mark.anyio
 async def test_api_get_department_detail():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/departments/dept_immigration?lang=si")
         assert res.status_code == 200
         data = res.json()
@@ -180,8 +153,6 @@ async def test_api_get_department_detail():
 
 @pytest.mark.anyio
 async def test_api_get_department_not_found():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         res = await ac.get("/api/v1/departments/dept_unknown_xyz")
         assert res.status_code == 404

@@ -66,7 +66,8 @@ class InMemoryCatalogRepository:
         departments: list[Department] | None = None,
     ) -> None:
         self._departments: dict[str, Department] = {
-            d.department_id: d for d in (departments if departments is not None else get_demo_departments())
+            d.department_id: d
+            for d in (departments if departments is not None else get_demo_departments())
         }
         self._services: dict[str, GovernmentService] = {
             s.service_id: s for s in (services if services is not None else get_demo_services())

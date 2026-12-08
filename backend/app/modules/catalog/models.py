@@ -6,6 +6,7 @@ along with explicit source verification and demonstration safety metadata.
 
 from enum import StrEnum
 from typing import Self
+
 from pydantic import Field, model_validator
 
 from app.shared.schemas.domain import DomainModel, SupportedLanguage
@@ -39,7 +40,7 @@ class MultilingualText(DomainModel):
     ta: str | None = Field(default=None, description="Tamil text in Unicode")
 
     def localize(self, language: SupportedLanguage) -> tuple[str, bool]:
-        """Return the text in the requested language and a boolean flag indicating if fallback to English occurred."""
+        """Return localized text and whether the English fallback was used."""
         if language is SupportedLanguage.SINHALA and self.si and self.si.strip():
             return self.si.strip(), False
         if language is SupportedLanguage.TAMIL and self.ta and self.ta.strip():
@@ -51,14 +52,27 @@ class MultilingualText(DomainModel):
 class SourceMetadata(DomainModel):
     """Verification and provenance metadata for government service information."""
 
-    source_name: str = Field(..., min_length=1, description="Official government department, gazette, or act")
+    source_name: str = Field(
+        ..., min_length=1, description="Official government department, gazette, or act"
+    )
     source_url: str | None = Field(default=None, description="Official government web portal URL")
-    last_reviewed_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$", description="ISO 8601 date (YYYY-MM-DD) when information was verified")
+    last_reviewed_date: str = Field(
+        ...,
+        pattern=r"^\d{4}-\d{2}-\d{2}$",
+        description="ISO 8601 date (YYYY-MM-DD) when information was verified",
+    )
     verification_status: VerificationStatus = Field(default=VerificationStatus.SYNTHETIC_DEMO)
-    effective_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="Date when fee or procedure became effective")
+    effective_date: str | None = Field(
+        default=None,
+        pattern=r"^\d{4}-\d{2}-\d{2}$",
+        description="Date when fee or procedure became effective",
+    )
     disclaimer: str = Field(
-        default="DEMO ONLY — NOT AN OFFICIAL GOVERNMENT SERVICE. For demonstration and prototyping purposes only.",
-        description="Public notice clarifying source authority or demonstration status"
+        default=(
+            "DEMO ONLY — NOT AN OFFICIAL GOVERNMENT SERVICE. For demonstration and "
+            "prototyping purposes only."
+        ),
+        description="Public notice clarifying source authority or demonstration status",
     )
 
 
@@ -76,7 +90,9 @@ class FeeStructure(DomainModel):
 
     is_free: bool = Field(default=False)
     fees: list[FeeItem] = Field(default_factory=list)
-    payment_methods: list[str] = Field(default_factory=list, description="Accepted payment modes, e.g. online, bank_deposit, cash")
+    payment_methods: list[str] = Field(
+        default_factory=list, description="Accepted payment modes, e.g. online, bank_deposit, cash"
+    )
 
     @model_validator(mode="after")
     def validate_fees(self) -> Self:
@@ -108,7 +124,9 @@ class Department(DomainModel):
     """Public government department, ministry, or statutory body."""
 
     department_id: str = Field(..., min_length=1, pattern=r"^[a-z0-9_-]+$")
-    code: str = Field(..., min_length=2, max_length=10, description="Standard acronym, e.g. DIE, IRD, RGD, DOP")
+    code: str = Field(
+        ..., min_length=2, max_length=10, description="Standard acronym, e.g. DIE, IRD, RGD, DOP"
+    )
     name: MultilingualText
     description: MultilingualText
     contact_email: str | None = None
@@ -131,9 +149,13 @@ class GovernmentService(DomainModel):
     required_documents: list[DocumentRequirement] = Field(default_factory=list)
     fee_structure: FeeStructure
     processing_time: MultilingualText
-    application_methods: list[str] = Field(default_factory=list, description="Methods: in_person, online, post, mobile_service")
+    application_methods: list[str] = Field(
+        default_factory=list, description="Methods: in_person, online, post, mobile_service"
+    )
     official_url: str | None = None
-    search_keywords: list[str] = Field(default_factory=list, description="Pre-computed search tokens in en, si, ta")
+    search_keywords: list[str] = Field(
+        default_factory=list, description="Pre-computed search tokens in en, si, ta"
+    )
     is_published: bool = Field(default=True)
     is_demo: bool = Field(default=True)
     source_metadata: SourceMetadata

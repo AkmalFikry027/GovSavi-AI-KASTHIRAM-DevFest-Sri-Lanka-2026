@@ -1,7 +1,5 @@
 """Tests for catalog data models and localization logic."""
 
-import pytest
-
 from app.modules.catalog.fixtures import get_demo_departments, get_demo_services
 from app.modules.catalog.models import (
     GovernmentService,

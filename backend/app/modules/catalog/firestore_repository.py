@@ -9,13 +9,13 @@ services and departments in Cloud Firestore collections:
 import logging
 from typing import Any
 
+from app.db.firestore import FirestoreClientProvider
 from app.modules.catalog.models import (
     Department,
     GovernmentService,
     ServiceCategory,
 )
 from app.modules.catalog.repository import CatalogRepository
-from app.db.firestore import FirestoreClientProvider
 
 logger = logging.getLogger(__name__)
 

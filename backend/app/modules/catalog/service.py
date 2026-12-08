@@ -9,9 +9,6 @@ import logging
 from typing import Literal
 
 from app.modules.catalog.models import (
-    Department,
-    GovernmentService,
-    MultilingualText,
     ServiceCategory,
 )
 from app.modules.catalog.repository import CatalogRepository

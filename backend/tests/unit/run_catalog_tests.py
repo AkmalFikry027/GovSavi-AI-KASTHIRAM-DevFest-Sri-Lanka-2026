@@ -1,6 +1,5 @@
 """Test runner for catalog tests using standard library and asyncio."""
 
-import asyncio
 import sys
 import unittest
 from unittest.mock import MagicMock
@@ -25,7 +24,6 @@ from httpx import ASGITransport, AsyncClient
 from app.main import app
 from app.modules.catalog.fixtures import get_demo_departments, get_demo_services
 from app.modules.catalog.models import (
-    GovernmentService,
     MultilingualText,
     ServiceCategory,
     VerificationStatus,
@@ -37,7 +35,9 @@ from app.shared.schemas.domain import SupportedLanguage
 
 class TestCatalogModels(unittest.TestCase):
     def test_multilingual_text_localization(self):
-        text = MultilingualText(en="Passport Service", si="විදේශ ගමන් බලපත්‍ර සේවාව", ta="கடவுச்சීட்டு சேவை")
+        text = MultilingualText(
+            en="Passport Service", si="විදේශ ගමන් බලපත්‍ර සේවාව", ta="கடவுச்சීட்டு சேவை"
+        )
         val_en, fb_en = text.localize(SupportedLanguage.ENGLISH)
         self.assertEqual(val_en, "Passport Service")
         self.assertFalse(fb_en)
@@ -74,7 +74,11 @@ class TestCatalogModels(unittest.TestCase):
             self.assertIn("DEMO ONLY", srv.source_metadata.disclaimer)
             self.assertIn(
                 srv.source_metadata.verification_status,
-                [VerificationStatus.VERIFIED_OFFICIAL, VerificationStatus.SYNTHETIC_DEMO, VerificationStatus.UNVERIFIED],
+                [
+                    VerificationStatus.VERIFIED_OFFICIAL,
+                    VerificationStatus.SYNTHETIC_DEMO,
+                    VerificationStatus.UNVERIFIED,
+                ],
             )
 
 
@@ -163,9 +167,7 @@ class TestCatalogServiceAsync(unittest.IsolatedAsyncioTestCase):
 
 class TestCatalogAPIAsync(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.client = AsyncClient(
-            transport=ASGITransport(app=app), base_url="http://test"
-        )
+        self.client = AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
 
     async def asyncTearDown(self):
         await self.client.aclose()
@@ -221,7 +223,9 @@ class TestCatalogAPIAsync(unittest.IsolatedAsyncioTestCase):
         data = res.json()
         self.assertEqual(data["query"], "passport")
         self.assertGreaterEqual(data["total"], 1)
-        self.assertTrue(any(item["service_id"] == "srv_passport_ordinary" for item in data["items"]))
+        self.assertTrue(
+            any(item["service_id"] == "srv_passport_ordinary" for item in data["items"])
+        )
 
     async def test_api_search_services_sinhala(self):
         res = await self.client.get("/api/v1/services/search?q=උප්පැන්න&lang=si")
@@ -229,7 +233,9 @@ class TestCatalogAPIAsync(unittest.IsolatedAsyncioTestCase):
         data = res.json()
         self.assertEqual(data["selected_language"], "si")
         self.assertGreaterEqual(data["total"], 1)
-        self.assertTrue(any(item["service_id"] == "srv_birth_certificate_copy" for item in data["items"]))
+        self.assertTrue(
+            any(item["service_id"] == "srv_birth_certificate_copy" for item in data["items"])
+        )
 
     async def test_api_get_service_detail_success(self):
         res = await self.client.get("/api/v1/services/srv_passport_ordinary")

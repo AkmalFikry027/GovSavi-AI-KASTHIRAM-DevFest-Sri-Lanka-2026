@@ -2,7 +2,8 @@
 
 Routes:
 - GET /api/v1/services (List services with filters and pagination)
-- GET /api/v1/services/search (Search services by keywords or text - registered before /{service_id})
+- GET /api/v1/services/search (Search services by keywords or text - registered before
+  /{service_id})
 - GET /api/v1/services/{service_id} (Retrieve detailed service specification)
 """
 
@@ -35,6 +36,7 @@ router = APIRouter(
     description="Retrieve a paginated list of public, published government services.",
 )
 async def list_services(
+    service: Annotated[CatalogService, Depends(get_catalog_service)],
     category: Annotated[
         ServiceCategory | None,
         Query(description="Filter by service category"),
@@ -55,7 +57,6 @@ async def list_services(
         int,
         Query(ge=0, description="Offset index for pagination"),
     ] = 0,
-    service: CatalogService = Depends(get_catalog_service),
 ) -> ServiceListResponse:
     return await service.list_services(
         category=category,
@@ -70,13 +71,17 @@ async def list_services(
     "/search",
     response_model=ServiceSearchResponse,
     summary="Search government services",
-    description="Search published services by keyword or phrase in Sinhala, Tamil, or English. Registered before /{service_id} to ensure correct URL resolution.",
+    description=(
+        "Search published services by keyword or phrase in Sinhala, Tamil, or English. "
+        "Registered before /{service_id} to ensure correct URL resolution."
+    ),
 )
 async def search_services(
     q: Annotated[
         str,
         Query(min_length=1, max_length=100, description="Search query string"),
     ],
+    service: Annotated[CatalogService, Depends(get_catalog_service)],
     category: Annotated[
         ServiceCategory | None,
         Query(description="Optional category filter"),
@@ -97,7 +102,6 @@ async def search_services(
         int,
         Query(ge=0, description="Offset index for pagination"),
     ] = 0,
-    service: CatalogService = Depends(get_catalog_service),
 ) -> ServiceSearchResponse:
     return await service.search_services(
         query=q,
@@ -113,15 +117,18 @@ async def search_services(
     "/{service_id}",
     response_model=ServiceDetailResponse,
     summary="Get government service details",
-    description="Retrieve full details for a specific published service, including eligibility criteria, document requirements, and fee structure.",
+    description=(
+        "Retrieve full details for a specific published service, including eligibility "
+        "criteria, document requirements, and fee structure."
+    ),
 )
 async def get_service(
     service_id: str,
+    service: Annotated[CatalogService, Depends(get_catalog_service)],
     lang: Annotated[
         str,
         Query(description="Preferred language code: 'en', 'si', or 'ta'"),
     ] = "en",
-    service: CatalogService = Depends(get_catalog_service),
 ) -> ServiceDetailResponse:
     result = await service.get_service(service_id=service_id, lang=lang)
     if not result:
