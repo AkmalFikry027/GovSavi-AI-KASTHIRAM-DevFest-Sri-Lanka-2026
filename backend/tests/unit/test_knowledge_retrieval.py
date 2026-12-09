@@ -6,7 +6,14 @@ import pytest
 
 from app.core.config import Settings
 from app.core.security.safety_policy import SafetyPolicy
-from app.modules.catalog.models import MultilingualText, VerificationStatus
+from app.modules.catalog.models import (
+    FeeStructure,
+    GovernmentService,
+    MultilingualText,
+    ServiceCategory,
+    SourceMetadata,
+    VerificationStatus,
+)
 from app.modules.catalog.repository import InMemoryCatalogRepository
 from app.modules.knowledge.catalog_adapter import CatalogueAdapter
 from app.modules.knowledge.enums import (
@@ -37,6 +44,35 @@ def _safety(*, demo_mode: bool) -> SafetyPolicy:
 
 def _empty_registry() -> InMemoryReviewRegistry:
     return InMemoryReviewRegistry(reviewers={}, evidence=())
+
+
+def _synthetic_passport_catalogue() -> InMemoryCatalogRepository:
+    """Build isolated, fictional passport wording for catalogue adapter tests."""
+    service = GovernmentService(
+        service_id="srv_synthetic_passport_example",
+        department_id="dept_synthetic_examples",
+        category=ServiceCategory.IDENTITY_AND_TRAVEL,
+        title=MultilingualText(
+            en="Fictional passport application example",
+            si="ප්‍රබන්ධ ගමන් බලපත්‍ර අයදුම් උදාහරණය",
+            ta="கற்பனை கடவுச்சீட்டு விண்ணப்ப எடுத்துக்காட்டு",
+        ),
+        description=MultilingualText(
+            en="This fictional example contains no government procedure.",
+            si="මෙම ප්‍රබන්ධ උදාහරණයේ රාජ්‍ය ක්‍රියාපටිපාටියක් නොමැත.",
+            ta="இந்த கற்பனை எடுத்துக்காட்டில் அரசாங்க நடைமுறை இல்லை.",
+        ),
+        fee_structure=FeeStructure(is_free=True),
+        processing_time=MultilingualText(en="Fictional example only"),
+        search_keywords=["passport"],
+        source_metadata=SourceMetadata(
+            source_name="Synthetic test fixture",
+            last_reviewed_date="2026-06-01",
+            verification_status=VerificationStatus.SYNTHETIC_DEMO,
+            disclaimer="Fictional test content; not government information.",
+        ),
+    )
+    return InMemoryCatalogRepository(services=[service], departments=[])
 
 
 def _authorized_registry(document: KnowledgeDocument) -> InMemoryReviewRegistry:
@@ -335,7 +371,7 @@ async def test_no_synthetic_to_factual_fallback_even_when_demo_mode_is_enabled()
 
 @pytest.mark.asyncio
 async def test_catalogue_adapter_only_returns_explicit_synthetic_demo_content() -> None:
-    repository = InMemoryCatalogRepository()
+    repository = _synthetic_passport_catalogue()
     adapter = CatalogueAdapter(repository, _safety(demo_mode=True))
     synthetic = await adapter.candidates(
         query="passport",
@@ -383,7 +419,7 @@ async def test_catalogue_factual_records_are_excluded_without_review_and_version
 
 @pytest.mark.asyncio
 async def test_catalogue_results_preserve_sinhala_content_language_when_available() -> None:
-    adapter = CatalogueAdapter(InMemoryCatalogRepository(), _safety(demo_mode=True))
+    adapter = CatalogueAdapter(_synthetic_passport_catalogue(), _safety(demo_mode=True))
     candidates = await adapter.candidates(
         query="passport",
         mode=RetrievalMode.SYNTHETIC_DEMO,
