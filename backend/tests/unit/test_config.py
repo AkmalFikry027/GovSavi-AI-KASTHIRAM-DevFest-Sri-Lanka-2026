@@ -204,6 +204,21 @@ def test_staging_and_production_reject_debug_mode(
         get_settings()
 
 
+@pytest.mark.parametrize("environment", ["staging", "production"])
+def test_staging_and_production_reject_voice_input(
+    monkeypatch: pytest.MonkeyPatch,
+    environment: str,
+) -> None:
+    _set_valid_production_environment(
+        monkeypatch,
+        APP_ENV=environment,
+        VOICE_INPUT_ENABLED="true",
+    )
+
+    with pytest.raises(ValidationError, match="VOICE_INPUT_ENABLED is restricted"):
+        get_settings()
+
+
 @pytest.mark.parametrize(
     "name",
     ["FIREBASE_AUTH_EMULATOR_HOST", "FIRESTORE_EMULATOR_HOST"],

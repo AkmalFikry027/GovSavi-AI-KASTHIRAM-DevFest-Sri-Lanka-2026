@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     allowed_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
     trusted_hosts: Annotated[list[str], NoDecode] = Field(default_factory=list)
     max_upload_size_mb: int = Field(default=10, ge=1, le=100)
+    voice_input_enabled: bool = False
+    voice_max_upload_size_mb: int = Field(default=5, ge=1, le=10)
+    voice_max_duration_seconds: int = Field(default=30, ge=1, le=60)
 
     demo_mode: bool = True
     allow_real_government_submissions: bool = False
@@ -195,6 +198,9 @@ class Settings(BaseSettings):
     def validate_environment_safety(self) -> Self:
         if self.app_env in {"staging", "production"} and self.app_debug:
             raise ValueError("APP_DEBUG must be false in staging and production")
+
+        if self.app_env in {"staging", "production"} and self.voice_input_enabled:
+            raise ValueError("VOICE_INPUT_ENABLED is restricted to local development")
 
         if (
             self.firebase_project_id

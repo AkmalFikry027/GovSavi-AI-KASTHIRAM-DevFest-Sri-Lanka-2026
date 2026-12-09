@@ -15,9 +15,10 @@ from fastapi import Depends
 from fastapi.testclient import TestClient
 from firebase_admin import auth, exceptions
 
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 from app.core.exceptions import ServiceUnavailableError
 from app.core.logging import configure_logging, current_request_id
+from app.integrations.gemini.provider import get_gemini_provider
 from app.main import create_app
 from app.modules.auth.models import AuthenticatedPrincipal
 from app.modules.auth.service import FirebaseTokenVerifier
@@ -77,6 +78,44 @@ def test_required_absent_and_optional_guest_are_lazy(harness):
     UUID(response.headers["x-request-id"])
     sdk.assert_not_called()
     get_app.assert_not_called()
+
+
+def test_voice_transcription_requires_firebase_authentication(harness):
+    client, sdk, get_app, _, _ = harness
+    response = client.post(
+        "/api/v1/voice/transcriptions",
+        files={"file": ("synthetic.wav", b"synthetic", "audio/wav")},
+    )
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "AUTHENTICATION_REQUIRED"
+    sdk.assert_not_called()
+    get_app.assert_not_called()
+
+
+def test_voice_transcription_requires_consent_before_provider_call(harness):
+    client, sdk, _, _, application = harness
+    provider_calls = []
+
+    class FakeVoiceProvider:
+        async def transcribe_audio(self, _audio):
+            provider_calls.append(True)
+            return "synthetic transcript"
+
+    application.dependency_overrides[get_settings] = lambda: Settings(
+        _env_file=None,
+        app_env="development",
+        voice_input_enabled=True,
+        ai_provider_enabled=True,
+    )
+    application.dependency_overrides[get_gemini_provider] = lambda: FakeVoiceProvider()
+    response = client.post(
+        "/api/v1/voice/transcriptions",
+        headers={"Authorization": "Bearer " + TOKEN},
+        files={"file": ("synthetic.wav", b"synthetic", "audio/wav")},
+    )
+    assert response.status_code == 403
+    assert provider_calls == []
+    assert sdk.call_count == 1
 
 
 def test_valid_required_optional_and_threadpool(harness):
