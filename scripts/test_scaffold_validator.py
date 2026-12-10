@@ -1,4 +1,4 @@
-"""Regression tests for generated-directory pruning and required-source checks."""
+"""Exercise generated-directory pruning and required-source detection."""
 
 import os
 import re
@@ -7,14 +7,17 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR = REPOSITORY_ROOT / "scripts" / "validate_scaffold.sh"
 
 
 def _bash_executable() -> str:
     if os.name == "nt":
         candidates = (
-            Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Git" / "bin" / "bash.exe",
+            Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
+            / "Git"
+            / "bin"
+            / "bash.exe",
             Path(r"C:\Program Files (x86)\Git\bin\bash.exe"),
         )
         for candidate in candidates:
@@ -58,8 +61,7 @@ def _run_validator(root: Path) -> subprocess.CompletedProcess[str]:
 
 def _create_scaffold_fixture(root: Path) -> None:
     script = VALIDATOR.read_text(encoding="utf-8")
-    required = _required_directories(script)
-    for directory in required:
+    for directory in _required_directories(script):
         (root / directory).mkdir(parents=True, exist_ok=True)
     (root / ".gitignore").write_text("", encoding="utf-8")
     (root / "README.md").write_text("fixture", encoding="utf-8")
@@ -73,7 +75,7 @@ def _create_scaffold_fixture(root: Path) -> None:
             (directory / ".gitkeep").write_bytes(b"")
 
 
-def test_generated_flutter_and_gradle_caches_are_pruned_and_source_is_still_required():
+def main() -> None:
     with tempfile.TemporaryDirectory(prefix="govsavi-scaffold-") as temporary:
         root = Path(temporary)
         _create_scaffold_fixture(root)
@@ -90,9 +92,19 @@ def test_generated_flutter_and_gradle_caches_are_pruned_and_source_is_still_requ
             (root / generated).mkdir(parents=True, exist_ok=True)
 
         valid = _run_validator(root)
-        assert valid.returncode == 0, valid.stderr
+        if valid.returncode != 0:
+            raise SystemExit(f"Generated-cache fixture unexpectedly failed:\n{valid.stderr}")
 
         shutil.rmtree(root / "apps/mobile/lib/core/network")
         invalid = _run_validator(root)
-        assert invalid.returncode != 0
-        assert "Missing required directory: apps/mobile/lib/core/network" in invalid.stderr
+        expected = "Missing required directory: apps/mobile/lib/core/network"
+        if invalid.returncode == 0 or expected not in invalid.stderr:
+            raise SystemExit(
+                "Validator did not reject a missing required source directory; "
+                f"exit={invalid.returncode}, stderr={invalid.stderr!r}"
+            )
+    print("Scaffold validator generated-cache and required-source regression checks passed.")
+
+
+if __name__ == "__main__":
+    main()

@@ -30,6 +30,9 @@ jobs:
       - name: Validate required directories and placeholders
         run: bash scripts/validate_scaffold.sh
 
+      - name: Test generated-cache pruning and required-source enforcement
+        run: python scripts/test_scaffold_validator.py
+
   flutter-mobile:
     name: Flutter mobile validation
     runs-on: ubuntu-latest
