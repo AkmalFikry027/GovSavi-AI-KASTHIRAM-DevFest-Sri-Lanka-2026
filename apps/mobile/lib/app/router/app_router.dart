@@ -20,6 +20,7 @@ import 'package:govsavi_mobile/features/services/services_screen.dart';
 import 'package:govsavi_mobile/features/verification/simulated_identity_screen.dart';
 import 'package:govsavi_mobile/core/widgets/govsavi_widgets.dart';
 import 'package:govsavi_mobile/l10n/app_localizations.dart';
+import 'package:govsavi_mobile/features/voice/voice_assistant_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -126,6 +127,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const AccountSecurityScreen(),
       ),
       GoRoute(
+        path: '/voice',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const VoiceAssistantScreen(),
+      ),
+      GoRoute(
         path: '/services/:serviceId',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
@@ -191,7 +197,8 @@ bool _isProtectedLocation(String location) =>
     location == '/account-setup' ||
     location == '/activity' ||
     location == '/account-security' ||
-    location == '/identity-assurance';
+    location == '/identity-assurance' ||
+    location == '/voice';
 
 class _RouterRefreshListenable extends ChangeNotifier {
   _RouterRefreshListenable(Ref ref) {

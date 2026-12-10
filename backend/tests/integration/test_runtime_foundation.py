@@ -166,6 +166,7 @@ def test_openapi_lists_health_step_eleven_and_catalogue_routes() -> None:
         "/api/v1/life-navigator/events/{event_id}",
         "/api/v1/life-navigator/detect",
         "/api/v1/assistant/answers",
+        "/api/v1/voice/transcriptions",
     }
     assert set(paths["/api/v1/accounts/me"]) == {"get", "post"}
     assert set(paths["/api/v1/accounts/me/profile"]) == {"patch"}
@@ -201,6 +202,7 @@ def test_openapi_lists_health_step_eleven_and_catalogue_routes() -> None:
     assert set(paths["/api/v1/life-navigator/events/{event_id}"]) == {"get"}
     assert set(paths["/api/v1/life-navigator/detect"]) == {"post"}
     assert set(paths["/api/v1/assistant/answers"]) == {"post"}
+    assert set(paths["/api/v1/voice/transcriptions"]) == {"post"}
 
 
 def test_mounted_health_route_logs_its_full_safe_template(
@@ -549,6 +551,7 @@ def test_production_settings_reject_unsafe_runtime_configuration() -> None:
             app_env="production",
             catalog_storage_backend="firestore",
             demo_mode=True,
+            ai_rate_limit_backend="firestore",
             firebase_project_id=SYNTHETIC_PROJECT,
             google_cloud_project=SYNTHETIC_PROJECT,
             google_cloud_location="asia-southeast1",

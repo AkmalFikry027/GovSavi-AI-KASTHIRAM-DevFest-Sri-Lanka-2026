@@ -8,6 +8,7 @@ class AppConfig {
     this.useLiveAssistantApi = false,
     this.useLiveLifeNavigatorApi = false,
     this.useLiveJourneyPlannerApi = false,
+    this.voiceInputEnabled = false,
   });
 
   /// Defaults to the Android emulator host loopback on Android and localhost
@@ -36,6 +37,10 @@ class AppConfig {
       'USE_LIVE_JOURNEY_PLANNER_API',
       defaultValue: false,
     );
+    const voiceInputEnabled = bool.fromEnvironment(
+      'VOICE_INPUT_ENABLED',
+      defaultValue: false,
+    );
     return AppConfig(
       apiBaseUrl: rawBaseUrl.endsWith('/')
           ? rawBaseUrl.substring(0, rawBaseUrl.length - 1)
@@ -44,6 +49,7 @@ class AppConfig {
       useLiveAssistantApi: liveAssistant,
       useLiveLifeNavigatorApi: liveLifeNavigator,
       useLiveJourneyPlannerApi: liveJourneyPlanner,
+      voiceInputEnabled: voiceInputEnabled,
     );
   }
 
@@ -52,4 +58,5 @@ class AppConfig {
   final bool useLiveAssistantApi;
   final bool useLiveLifeNavigatorApi;
   final bool useLiveJourneyPlannerApi;
+  final bool voiceInputEnabled;
 }

@@ -2283,6 +2283,48 @@
           }
         }
       }
+    },
+    "/api/v1/voice/transcriptions": {
+      "post": {
+        "tags": [
+          "voice"
+        ],
+        "summary": "Transcribe Recording",
+        "description": "Return a transcript only after auth, explicit external-processing consent and validation.",
+        "operationId": "transcribe_recording_api_v1_voice_transcriptions_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_transcribe_recording_api_v1_voice_transcriptions_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2825,6 +2867,30 @@
           "authoritatively_verified"
         ],
         "title": "AssuranceStatus"
+      },
+      "Body_transcribe_recording_api_v1_voice_transcriptions_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "consent_to_google_processing": {
+            "type": "boolean",
+            "title": "Consent To Google Processing",
+            "default": false
+          },
+          "language": {
+            "$ref": "#/components/schemas/SupportedLanguage",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_transcribe_recording_api_v1_voice_transcriptions_post"
       },
       "Citation": {
         "properties": {
@@ -6150,6 +6216,36 @@
           "disclaimer"
         ],
         "title": "SyntheticSampleResponse"
+      },
+      "TranscriptionResponse": {
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Transcript"
+          },
+          "language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "confirmation_required": {
+            "type": "boolean",
+            "title": "Confirmation Required",
+            "default": true
+          },
+          "audio_sent_to_external_provider": {
+            "type": "boolean",
+            "title": "Audio Sent To External Provider",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "transcript",
+          "language"
+        ],
+        "title": "TranscriptionResponse"
       },
       "ValidationError": {
         "properties": {

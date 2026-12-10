@@ -52,6 +52,8 @@ def _settings_for_environment(
     demo_mode: bool | None = None,
 ) -> Settings:
     values: dict[str, object] = {"_env_file": None, "app_env": environment}
+    if environment in {"staging", "production"}:
+        values["ai_rate_limit_backend"] = "firestore"
     if environment == "production":
         values.update(
             {

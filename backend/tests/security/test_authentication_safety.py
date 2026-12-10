@@ -29,6 +29,8 @@ def test_environment_mismatch_never_reaches_sdk(monkeypatch, settings, environme
     sdk = Mock()
     monkeypatch.setattr(auth, "verify_id_token", sdk)
     before = dict(environment)
+    if settings.get("app_env") in {"staging", "production"}:
+        settings = settings | {"ai_rate_limit_backend": "firestore"}
     if settings.get("app_env") == "production":
         settings = settings | dict(
             google_cloud_project=PROJECT,

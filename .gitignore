@@ -128,3 +128,7 @@ firestore-export-*
 .Trashes
 Thumbs.db
 Desktop.ini
+
+.env
+/backend/.env
+/backend/speech-*.wav

@@ -117,6 +117,14 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             onClear: () =>
                 ref.read(assistantChatProvider.notifier).clearConversation(),
           ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => context.push('/voice'),
+              icon: const Icon(Icons.mic),
+              label: const Text('Ask by voice'),
+            ),
+          ),
           Expanded(
             child: ListView(
               controller: _scrollController,

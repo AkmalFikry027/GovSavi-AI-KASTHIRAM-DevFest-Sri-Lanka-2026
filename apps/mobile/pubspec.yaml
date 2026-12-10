@@ -17,6 +17,8 @@ dependencies:
   http: ^1.2.2
   intl: ^0.20.3
   shared_preferences: ^2.3.3
+  record: ^6.0.0
+  path_provider: ^2.1.5
 
   material_ui: any
   cupertino_ui: any

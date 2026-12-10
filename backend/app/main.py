@@ -14,6 +14,8 @@ from app.db import FirestoreClientProvider
 from app.integrations.firebase import FirebaseAppProvider
 from app.integrations.gemini import GeminiProvider
 from app.middleware import RequestCorrelationMiddleware
+from app.middleware.voice_body_limit import VoiceBodyLimitMiddleware
+from app.modules.assistant.usage_quota import AssistantUsageQuota
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -49,7 +51,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.state.firebase_provider = firebase_provider
     application.state.firestore_provider = firestore_provider
     application.state.gemini_provider = gemini_provider
+    application.state.assistant_usage_quota = AssistantUsageQuota(settings)
     application.dependency_overrides[get_settings] = lambda: settings
+    application.add_middleware(VoiceBodyLimitMiddleware, settings=settings)
     application.add_middleware(RequestCorrelationMiddleware, logger=logger)
     register_exception_handlers(application)
     application.include_router(api_v1_router, prefix=settings.api_v1_prefix)
