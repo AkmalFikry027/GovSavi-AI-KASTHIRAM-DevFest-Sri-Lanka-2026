@@ -71,7 +71,8 @@ abstract final class AssistantInputPrivacyGuard {
     };
     final limitation = switch (normalizedLanguage) {
       'si' => 'පෞද්ගලිකත්වය ආරක්ෂා කිරීමට මෙම තොරතුරු උපාංගයෙන් යවා නැත.',
-      'ta' => 'தனியுரிமையைப் பாதுகாக்க இந்தத் தகவல் சாதனத்திலிருந்து அனுப்பப்படவில்லை.',
+      'ta' =>
+        'தனியுரிமையைப் பாதுகாக்க இந்தத் தகவல் சாதனத்திலிருந்து அனுப்பப்படவில்லை.',
       _ => 'This information was not sent from this device to protect privacy.',
     };
     return AssistantAnswer(
@@ -222,21 +223,18 @@ class MockAssistantRepository implements AssistantRepository {
 
   AssistantAnswer _birthCertificateAnswer(String lang) {
     final answer = switch (lang) {
-      'si' =>
-        'උප්පැන්න සහතික පිටපතක් ලබා ගැනීමට:\n'
-            '1. උපන් දිනය, උපන් ස්ථානය සහ දෙමව්පියන්ගේ විස්තර සූදානම් කරගන්න.\n'
-            '2. අදාළ ප්‍රාදේශීය ලේකම් කාර්යාලය හෝ රෙජිස්ට්‍රාර් ජනරාල් දෙපාර්තමේන්තුව හරහා ඉල්ලුම් කරන්න.\n'
-            '3. අයදුම්කරුගේ හැඳුනුම්පත රැගෙන යන්න.',
-      'ta' =>
-        'பிறப்புச் சான்றிதழ் நகலைப் பெற:\n'
-            '1. பிறந்த தேதி, பிறந்த இடம் மற்றும் பெற்றோர் விவரங்களைத் தயாராக வைத்திருக்கவும்.\n'
-            '2. சம்பந்தப்பட்ட பிரதேச செயலகம் அல்லது பதிவாளர் நாயகம் திணைக்களத்தில் விண்ணப்பிக்கவும்.\n'
-            '3. விண்ணப்பதாரரின் அடையாள அட்டையைக் கொண்டு செல்லவும்.',
-      _ =>
-        'To request a certified Birth Certificate copy:\n'
-            '1. Gather the date of birth, place of birth, and parents’ full names.\n'
-            '2. Apply through the relevant Divisional Secretariat or Registrar General’s Department.\n'
-            '3. Bring the applicant’s valid identification.',
+      'si' => 'උප්පැන්න සහතික පිටපතක් ලබා ගැනීමට:\n'
+          '1. උපන් දිනය, උපන් ස්ථානය සහ දෙමව්පියන්ගේ විස්තර සූදානම් කරගන්න.\n'
+          '2. අදාළ ප්‍රාදේශීය ලේකම් කාර්යාලය හෝ රෙජිස්ට්‍රාර් ජනරාල් දෙපාර්තමේන්තුව හරහා ඉල්ලුම් කරන්න.\n'
+          '3. අයදුම්කරුගේ හැඳුනුම්පත රැගෙන යන්න.',
+      'ta' => 'பிறப்புச் சான்றிதழ் நகலைப் பெற:\n'
+          '1. பிறந்த தேதி, பிறந்த இடம் மற்றும் பெற்றோர் விவரங்களைத் தயாராக வைத்திருக்கவும்.\n'
+          '2. சம்பந்தப்பட்ட பிரதேச செயலகம் அல்லது பதிவாளர் நாயகம் திணைக்களத்தில் விண்ணப்பிக்கவும்.\n'
+          '3. விண்ணப்பதாரரின் அடையாள அட்டையைக் கொண்டு செல்லவும்.',
+      _ => 'To request a certified Birth Certificate copy:\n'
+          '1. Gather the date of birth, place of birth, and parents’ full names.\n'
+          '2. Apply through the relevant Divisional Secretariat or Registrar General’s Department.\n'
+          '3. Bring the applicant’s valid identification.',
     };
     return AssistantAnswer(
       answer: answer,
@@ -284,21 +282,18 @@ class MockAssistantRepository implements AssistantRepository {
 
   AssistantAnswer _passportAnswer(String lang) {
     final answer = switch (lang) {
-      'si' =>
-        'ශ්‍රී ලංකා විදේශ ගමන් බලපත්‍රයක් අයදුම් කිරීමට හෝ අලුත් කිරීමට:\n'
-            '1. මුල් උප්පැන්න සහතිකය සහ ජාතික හැඳුනුම්පත (NIC) සූදානම් කරගන්න.\n'
-            '2. අනුමත ඡායාරූප ශාලාවකින් ඩිජිටල් ඡායාරූප රිසිට්පත ලබාගන්න.\n'
-            '3. ආගමන හා විගමන දෙපාර්තමේන්තුවේ දිනයක් වෙන්කරගෙන K-35A අයදුම්පත භාර දෙන්න.',
-      'ta' =>
-        'இலங்கை கடவுச்சீட்டு விண்ணப்பிக்க அல்லது புதுப்பிக்க:\n'
-            '1. அசல் பிறப்புச் சான்றிதழ் மற்றும் தேசிய அடையாள அட்டையை (NIC) தயார் செய்யவும்.\n'
-            '2. அங்கீகரிக்கப்பட்ட புகைப்பட நிலையத்தில் டிஜிட்டல் புகைப்பட ரசீதைப் பெறவும்.\n'
-            '3. குடிவரவு மற்றும் குடியகல்வுத் திணைக்களத்தில் நேரம் முன்பதிவு செய்து K-35A படிவத்தை சமர்ப்பிக்கவும்.',
-      _ =>
-        'To apply for or renew an ordinary Sri Lankan passport:\n'
-            '1. Prepare your original Birth Certificate and National Identity Card (NIC).\n'
-            '2. Obtain an authorized digital studio photo receipt.\n'
-            '3. Book an appointment with the Department of Immigration & Emigration and submit Form K-35A.',
+      'si' => 'ශ්‍රී ලංකා විදේශ ගමන් බලපත්‍රයක් අයදුම් කිරීමට හෝ අලුත් කිරීමට:\n'
+          '1. මුල් උප්පැන්න සහතිකය සහ ජාතික හැඳුනුම්පත (NIC) සූදානම් කරගන්න.\n'
+          '2. අනුමත ඡායාරූප ශාලාවකින් ඩිජිටල් ඡායාරූප රිසිට්පත ලබාගන්න.\n'
+          '3. ආගමන හා විගමන දෙපාර්තමේන්තුවේ දිනයක් වෙන්කරගෙන K-35A අයදුම්පත භාර දෙන්න.',
+      'ta' => 'இலங்கை கடவுச்சீட்டு விண்ணப்பிக்க அல்லது புதுப்பிக்க:\n'
+          '1. அசல் பிறப்புச் சான்றிதழ் மற்றும் தேசிய அடையாள அட்டையை (NIC) தயார் செய்யவும்.\n'
+          '2. அங்கீகரிக்கப்பட்ட புகைப்பட நிலையத்தில் டிஜிட்டல் புகைப்பட ரசீதைப் பெறவும்.\n'
+          '3. குடிவரவு மற்றும் குடியகல்வுத் திணைக்களத்தில் நேரம் முன்பதிவு செய்து K-35A படிவத்தை சமர்ப்பிக்கவும்.',
+      _ => 'To apply for or renew an ordinary Sri Lankan passport:\n'
+          '1. Prepare your original Birth Certificate and National Identity Card (NIC).\n'
+          '2. Obtain an authorized digital studio photo receipt.\n'
+          '3. Book an appointment with the Department of Immigration & Emigration and submit Form K-35A.',
     };
     return AssistantAnswer(
       answer: answer,
@@ -313,7 +308,8 @@ class MockAssistantRepository implements AssistantRepository {
           sourceId: 'src_immigration_demo',
           sourceTitle: switch (lang) {
             'si' => 'ආගමන හා විගමන දෙපාර්තමේන්තුව (ආදර්ශ මඟපෙන්වීම)',
-            'ta' => 'குடிவரவு மற்றும் குடியகல்வுத் திணைக்களம் (மாதிரி வழிகாட்டி)',
+            'ta' =>
+              'குடிவரவு மற்றும் குடியகல்வுத் திணைக்களம் (மாதிரி வழிகாட்டி)',
             _ => 'Department of Immigration & Emigration (Simulated Guide)',
           },
           sourceUrl: 'https://www.immigration.gov.lk',
@@ -344,21 +340,18 @@ class MockAssistantRepository implements AssistantRepository {
 
   AssistantAnswer _pensionAnswer(String lang) {
     final answer = switch (lang) {
-      'si' =>
-        'විශ්‍රාම වැටුප් ලියාපදිංචිය හෝ සහාය සඳහා:\n'
-            '1. ජාතික හැඳුනුම්පත, විශ්‍රාම ලිපිය සහ බැංකු ගිණුම් විස්තර සූදානම් කරගන්න.\n'
-            '2. ඔබේ ප්‍රාදේශීය ලේකම් කාර්යාලයේ විශ්‍රාම වැටුප් අංශය හෝ විශ්‍රාම වැටුප් දෙපාර්තමේන්තුව අමතන්න.\n'
-            '3. ජීවන සහතික වාර්ෂිකව යාවත්කාලීන කිරීමට අමතක නොකරන්න.',
-      'ta' =>
-        'ஓய்வூதியப் பதிவு அல்லது உதவிக்கு:\n'
-            '1. தேசிய அடையாள அட்டை, ஓய்வுக் கடிதம் மற்றும் வங்கிக் கணக்கு விவரங்களைத் தயாராக வைத்திருக்கவும்.\n'
-            '2. உங்கள் பிரதேச செயலக ஓய்வூதியப் பிரிவு அல்லது ஓய்வூதியத் திணைக்களத்தைத் தொடர்பு கொள்ளவும்.\n'
-            '3. வருடாந்த உயிர்ச் சான்றிதழைப் புதுப்பிக்க நினைவில் கொள்ளவும்.',
-      _ =>
-        'For senior citizen pension registration and support:\n'
-            '1. Prepare your NIC, retirement/eligibility letter, and bank account details.\n'
-            '2. Contact the Pensions branch at your Divisional Secretariat or the Department of Pensions.\n'
-            '3. Complete annual life-certificate confirmation when requested.',
+      'si' => 'විශ්‍රාම වැටුප් ලියාපදිංචිය හෝ සහාය සඳහා:\n'
+          '1. ජාතික හැඳුනුම්පත, විශ්‍රාම ලිපිය සහ බැංකු ගිණුම් විස්තර සූදානම් කරගන්න.\n'
+          '2. ඔබේ ප්‍රාදේශීය ලේකම් කාර්යාලයේ විශ්‍රාම වැටුප් අංශය හෝ විශ්‍රාම වැටුප් දෙපාර්තමේන්තුව අමතන්න.\n'
+          '3. ජීවන සහතික වාර්ෂිකව යාවත්කාලීන කිරීමට අමතක නොකරන්න.',
+      'ta' => 'ஓய்வூதியப் பதிவு அல்லது உதவிக்கு:\n'
+          '1. தேசிய அடையாள அட்டை, ஓய்வுக் கடிதம் மற்றும் வங்கிக் கணக்கு விவரங்களைத் தயாராக வைத்திருக்கவும்.\n'
+          '2. உங்கள் பிரதேச செயலக ஓய்வூதியப் பிரிவு அல்லது ஓய்வூதியத் திணைக்களத்தைத் தொடர்பு கொள்ளவும்.\n'
+          '3. வருடாந்த உயிர்ச் சான்றிதழைப் புதுப்பிக்க நினைவில் கொள்ளவும்.',
+      _ => 'For senior citizen pension registration and support:\n'
+          '1. Prepare your NIC, retirement/eligibility letter, and bank account details.\n'
+          '2. Contact the Pensions branch at your Divisional Secretariat or the Department of Pensions.\n'
+          '3. Complete annual life-certificate confirmation when requested.',
     };
     return AssistantAnswer(
       answer: answer,
@@ -404,21 +397,18 @@ class MockAssistantRepository implements AssistantRepository {
 
   AssistantAnswer _tinAnswer(String lang) {
     final answer = switch (lang) {
-      'si' =>
-        'බදු හඳුනාගැනීමේ අංකය (TIN) සඳහා ලියාපදිංචි වීමට:\n'
-            '1. ජාතික හැඳුනුම්පත (NIC) සහ පදිංචි ලිපිනය තහවුරු කරන ලේඛනයක් සූදානම් කරගන්න.\n'
-            '2. දේශීය ආදායම් දෙපාර්තමේන්තුවේ (IRD) e-Services හරහා හෝ ප්‍රාදේශීය කාර්යාලයේදී අයදුම් කරන්න.\n'
-            '3. පුද්ගලික TIN ලියාපදිංචිය නොමිලේ සිදු කෙරේ.',
-      'ta' =>
-        'வரி அடையாள எண் (TIN) பதிவு செய்ய:\n'
-            '1. தேசிய அடையாள அட்டை (NIC) மற்றும் முகவரிச் சான்றைத் தயார் செய்யவும்.\n'
-            '2. உள்நாட்டு இறைவரித் திணைக்களத்தின் (IRD) e-Services அல்லது பிராந்திய அலுவலகம் வழியாக விண்ணப்பிக்கவும்.\n'
-            '3. தனிநபர் TIN பதிவு இலவசமானது.',
-      _ =>
-        'To register for a Taxpayer Identification Number (TIN):\n'
-            '1. Prepare your National Identity Card (NIC) and proof of residential address.\n'
-            '2. Apply online via the Inland Revenue Department (IRD) e-Services portal or at a regional office.\n'
-            '3. Individual TIN registration is free of charge.',
+      'si' => 'බදු හඳුනාගැනීමේ අංකය (TIN) සඳහා ලියාපදිංචි වීමට:\n'
+          '1. ජාතික හැඳුනුම්පත (NIC) සහ පදිංචි ලිපිනය තහවුරු කරන ලේඛනයක් සූදානම් කරගන්න.\n'
+          '2. දේශීය ආදායම් දෙපාර්තමේන්තුවේ (IRD) e-Services හරහා හෝ ප්‍රාදේශීය කාර්යාලයේදී අයදුම් කරන්න.\n'
+          '3. පුද්ගලික TIN ලියාපදිංචිය නොමිලේ සිදු කෙරේ.',
+      'ta' => 'வரி அடையாள எண் (TIN) பதிவு செய்ய:\n'
+          '1. தேசிய அடையாள அட்டை (NIC) மற்றும் முகவரிச் சான்றைத் தயார் செய்யவும்.\n'
+          '2. உள்நாட்டு இறைவரித் திணைக்களத்தின் (IRD) e-Services அல்லது பிராந்திய அலுவலகம் வழியாக விண்ணப்பிக்கவும்.\n'
+          '3. தனிநபர் TIN பதிவு இலவசமானது.',
+      _ => 'To register for a Taxpayer Identification Number (TIN):\n'
+          '1. Prepare your National Identity Card (NIC) and proof of residential address.\n'
+          '2. Apply online via the Inland Revenue Department (IRD) e-Services portal or at a regional office.\n'
+          '3. Individual TIN registration is free of charge.',
     };
     return AssistantAnswer(
       answer: answer,

@@ -35,7 +35,8 @@ void main() {
     }
   });
 
-  test('localizes catalogue names and marks English procedure fallback', () async {
+  test('localizes catalogue names and marks English procedure fallback',
+      () async {
     final english = await repository.getPreview(
       serviceId: 'srv_passport_ordinary',
       language: 'en',
@@ -68,7 +69,8 @@ void main() {
     expect(tamil.requiredDocuments.first.name, contains('அடையாள அட்டை'));
   });
 
-  test('reports absent document lists without inventing requirements', () async {
+  test('reports absent document lists without inventing requirements',
+      () async {
     final preview = await repository.getPreview(
       serviceId: 'srv_nic_application',
       language: 'en',

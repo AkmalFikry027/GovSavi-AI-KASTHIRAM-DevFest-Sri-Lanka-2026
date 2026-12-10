@@ -118,7 +118,8 @@ Widget _buildTestHarness({
 }
 
 void main() {
-  testWidgets('clearing chat discards an answer still in flight', (tester) async {
+  testWidgets('clearing chat discards an answer still in flight',
+      (tester) async {
     final completer = Completer<AssistantAnswer>();
     await tester.pumpWidget(
       _buildTestHarness(
@@ -154,18 +155,22 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'synthetic backend-only refusal');
+    await tester.enterText(
+        find.byType(TextField), 'synthetic backend-only refusal');
     await tester.tap(find.byIcon(Icons.send_rounded));
     await tester.pumpAndSettle();
     expect(find.text('synthetic backend-only refusal'), findsNothing);
-    expect(find.text('Please ask without private information.'), findsOneWidget);
+    expect(
+        find.text('Please ask without private information.'), findsOneWidget);
   });
 
-  testWidgets('AssistantScreen renders quick prompts, demo badge, and sends query',
+  testWidgets(
+      'AssistantScreen renders quick prompts, demo badge, and sends query',
       (tester) async {
     await tester.pumpWidget(
       _buildTestHarness(
-        repository: const MockAssistantRepository(simulatedDelay: Duration.zero),
+        repository:
+            const MockAssistantRepository(simulatedDelay: Duration.zero),
       ),
     );
     await tester.pumpAndSettle();
@@ -186,7 +191,8 @@ void main() {
     expect(find.text('Open service guide'), findsOneWidget);
     expect(find.text('Sources'), findsOneWidget);
     expect(
-      find.text('Demonstration information · Not an official government decision'),
+      find.text(
+          'Demonstration information · Not an official government decision'),
       findsOneWidget,
     );
 
@@ -195,7 +201,8 @@ void main() {
     expect(find.text('Service:srv_birth_certificate_copy'), findsOneWidget);
     await tester.tap(find.text('OpenJourneyPlanner'));
     await tester.pumpAndSettle();
-    expect(find.text('JourneyPlanner:srv_birth_certificate_copy'), findsOneWidget);
+    expect(
+        find.text('JourneyPlanner:srv_birth_certificate_copy'), findsOneWidget);
   });
 
   testWidgets('AssistantScreen displays loading indicator while waiting',
@@ -228,7 +235,8 @@ void main() {
       (tester) async {
     await tester.pumpWidget(
       _buildTestHarness(
-        repository: const MockAssistantRepository(simulatedDelay: Duration.zero),
+        repository:
+            const MockAssistantRepository(simulatedDelay: Duration.zero),
       ),
     );
     await tester.pumpAndSettle();
@@ -300,7 +308,8 @@ void main() {
     expect(find.text('Open service guide'), findsNothing);
   });
 
-  testWidgets('AssistantScreen recovers from error on Retry and blocks NIC input',
+  testWidgets(
+      'AssistantScreen recovers from error on Retry and blocks NIC input',
       (tester) async {
     final repo = _ControlledAssistantRepository(failOnce: true);
     await tester.pumpWidget(_buildTestHarness(repository: repo));

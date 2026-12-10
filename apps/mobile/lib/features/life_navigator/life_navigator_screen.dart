@@ -328,9 +328,8 @@ class _LifeNavigatorHeader extends StatelessWidget {
     final headerBg = isDark ? GovSaviColors.darkSurface : GovSaviColors.primary;
     final headerFg =
         isDark ? GovSaviColors.darkOnSurface : GovSaviColors.onPrimary;
-    final subFg = isDark
-        ? GovSaviColors.darkOnSurfaceVariant
-        : GovSaviColors.tintLight;
+    final subFg =
+        isDark ? GovSaviColors.darkOnSurfaceVariant : GovSaviColors.tintLight;
     final chipBg =
         isDark ? GovSaviColors.darkRaised : GovSaviColors.primaryDark;
 
@@ -577,7 +576,8 @@ class _ClarificationCard extends StatelessWidget {
                   ChoiceChip(
                     label: Text(opt.label),
                     selected: selectedAnswers[q.questionId] == opt.optionId,
-                    onSelected: (_) => onSelectOption(q.questionId, opt.optionId),
+                    onSelected: (_) =>
+                        onSelectOption(q.questionId, opt.optionId),
                   ),
               ],
             ),

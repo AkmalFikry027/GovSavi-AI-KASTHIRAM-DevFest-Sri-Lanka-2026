@@ -50,7 +50,8 @@ void main() {
   });
 
   group('LifeNavigator models JSON resilience', () {
-    test('handles absent fields and preserves IDs without inventing document names',
+    test(
+        'handles absent fields and preserves IDs without inventing document names',
         () {
       final event = LifeEventModel.fromJson(const <String, dynamic>{
         'recommended_service_ids': [null, ' ', 'srv_passport_ordinary'],
@@ -124,7 +125,8 @@ void main() {
         travel.recommendedServices.first.departmentId,
         'dept_registration_of_persons',
       );
-      expect(travel.recommendedServices.last.serviceId, 'srv_passport_ordinary');
+      expect(
+          travel.recommendedServices.last.serviceId, 'srv_passport_ordinary');
       expect(
         travel.recommendedServices.last.requiredDocumentIds,
         ['doc_nic', 'doc_birth_cert', 'doc_photo_receipt'],

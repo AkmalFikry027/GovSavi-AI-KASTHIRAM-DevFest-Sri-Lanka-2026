@@ -119,9 +119,15 @@ class AssistantAnswer {
     for (final citation in json['citations'] as List) {
       if (citation is! Map<String, dynamic>) _invalidAssistantResponse();
       for (final key in const [
-        'citation_id', 'segment_id', 'knowledge_id', 'source_id',
-        'source_title', 'source_url', 'content_language',
-        'requested_language', 'classification',
+        'citation_id',
+        'segment_id',
+        'knowledge_id',
+        'source_id',
+        'source_title',
+        'source_url',
+        'content_language',
+        'requested_language',
+        'classification',
       ]) {
         if (citation[key] is! String || (citation[key] as String).isEmpty) {
           _invalidAssistantResponse();
@@ -151,7 +157,8 @@ class AssistantAnswer {
             !hasAnswer)) {
       _invalidAssistantResponse();
     }
-    final rawCitations = json['citations'] as List<dynamic>? ?? const <dynamic>[];
+    final rawCitations =
+        json['citations'] as List<dynamic>? ?? const <dynamic>[];
     final rawLimitations =
         json['limitations'] as List<dynamic>? ?? const <dynamic>[];
     return AssistantAnswer(
@@ -162,9 +169,8 @@ class AssistantAnswer {
           .whereType<Map<String, dynamic>>()
           .map(AssistantCitation.fromJson)
           .toList(growable: false),
-      limitations: rawLimitations
-          .map((item) => item.toString())
-          .toList(growable: false),
+      limitations:
+          rawLimitations.map((item) => item.toString()).toList(growable: false),
       isDemonstration: json['is_demonstration'] as bool? ?? true,
       suggestedServiceId: json['suggested_service_id'] as String?,
       suggestedServiceTitle: json['suggested_service_title'] as String?,

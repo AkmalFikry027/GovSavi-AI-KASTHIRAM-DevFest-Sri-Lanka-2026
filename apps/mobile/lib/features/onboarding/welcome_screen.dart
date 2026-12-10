@@ -43,16 +43,18 @@ class WelcomeScreen extends ConsumerWidget {
                     children: [
                       Text(
                         l10n.appTitle,
-                        style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                              color: GovSaviColors.onPrimary,
-                            ),
+                        style:
+                            Theme.of(context).textTheme.displayLarge?.copyWith(
+                                  color: GovSaviColors.onPrimary,
+                                ),
                       ),
                       Semantics(
                         button: true,
                         label: l10n.languageLabel,
                         child: ActionChip(
                           backgroundColor: GovSaviColors.primaryDark,
-                          side: const BorderSide(color: GovSaviColors.goldAccent),
+                          side:
+                              const BorderSide(color: GovSaviColors.goldAccent),
                           label: Text(
                             settings.language.shortBadge,
                             style: const TextStyle(

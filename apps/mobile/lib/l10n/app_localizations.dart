@@ -143,8 +143,10 @@ class AppLocalizations {
   String serviceDetailFeeStatus(String status) {
     final localizedStatus = switch (status) {
       'verified' => _pick('verified', 'තහවුරු කර ඇත', 'சரிபார்க்கப்பட்டது'),
-      'not_listed' => _pick('not listed', 'ලැයිස්තුගත කර නැත', 'பட்டியலிடப்படவில்லை'),
-      'unverified' => _pick('unverified', 'තහවුරු කර නැත', 'சரிபார்க்கப்படவில்லை'),
+      'not_listed' =>
+        _pick('not listed', 'ලැයිස්තුගත කර නැත', 'பட்டியலிடப்படவில்லை'),
+      'unverified' =>
+        _pick('unverified', 'තහවුරු කර නැත', 'சரிபார்க்கப்படவில்லை'),
       _ => _pick('unavailable', 'ලබා ගත නොහැක', 'கிடைக்கவில்லை'),
     };
     return _pick(
@@ -153,8 +155,8 @@ class AppLocalizations {
       'கட்டணத் தகவல் நிலை: {status}',
     ).replaceAll('{status}', localizedStatus);
   }
-  String serviceDetailSourceReviewSummary(String status, String date) =>
-      _pick(
+
+  String serviceDetailSourceReviewSummary(String status, String date) => _pick(
         '{status} · Last reviewed: {date}',
         '{status} · අවසන් වරට සමාලෝචනය කළේ: {date}',
         '{status} · கடைசியாக மதிப்பாய்வு செய்தது: {date}',
@@ -175,7 +177,8 @@ class AppLocalizations {
         'ආදර්ශ මඟපෙන්වීමක් පමණි — අදාළ දෙපාර්තමේන්තුවෙන් වත්මන් අවශ්‍යතා තහවුරු කරගන්න.',
         'மாதிரி வழிகாட்டி மட்டுமே — தற்போதைய தேவைகளை சம்பந்தப்பட்ட துறையில் உறுதிப்படுத்தவும்.',
       );
-  String get retry => _pick('Retry', 'නැවත උත්සාහ කරන්න', 'மீண்டும் முயற்சிக்கவும்');
+  String get retry =>
+      _pick('Retry', 'නැවත උත්සාහ කරන්න', 'மீண்டும் முயற்சிக்கவும்');
   String get loading => _pick('Loading...', 'පූරණය වෙමින්...', 'ஏற்றுகிறது...');
   String get offlineOrError => _pick(
         'Unable to reach GovSavi server. Check your connection.',
@@ -193,8 +196,8 @@ class AppLocalizations {
       _pick('High contrast', 'ඉහළ වර්ණ වෙනස', 'உயர் மாறுபாடு');
   String get accessibilityVoiceGuidance =>
       _pick('Voice guidance cues', 'හඬ මඟපෙන්වීම', 'குரல் வழிகாட்டுதல்');
-  String get accessibilityScreenReaderHints =>
-      _pick('Screen-reader hints', 'තිර කියවන ඉඟි', 'திரை வாசிப்பான் குறிப்புகள்');
+  String get accessibilityScreenReaderHints => _pick(
+      'Screen-reader hints', 'තිර කියවන ඉඟි', 'திரை வாசிப்பான் குறிப்புகள்');
   String get accessibilityDarkMode =>
       _pick('Dark mode', 'අඳුරු මාදිලිය', 'இருண்ட பயன்முறை');
   String get languageLabel => _pick('Language', 'භාෂාව', 'மொழி');
@@ -238,7 +241,8 @@ class AppLocalizations {
         'கேள்வி கேளுங்கள்...',
       );
   String get govAiSendLabel => _pick('Send', 'යවන්න', 'அனுப்பு');
-  String get govAiClearChat => _pick('Clear chat', 'සංවාදය මකන්න', 'உரையாடலை அழி');
+  String get govAiClearChat =>
+      _pick('Clear chat', 'සංවාදය මකන්න', 'உரையாடலை அழி');
   String get govAiQuickBirth =>
       _pick('Birth certificate', 'උප්පැන්න සහතිකය', 'பிறப்புச் சான்றிதழ்');
   String get govAiQuickPassport =>
@@ -247,10 +251,9 @@ class AppLocalizations {
       _pick('Senior pension', 'විශ්‍රාම වැටුප', 'ஓய்வூதியம்');
   String get govAiQuickTin =>
       _pick('TIN registration', 'TIN ලියාපදිංචිය', 'TIN பதிவு');
-  String get govAiSourcesLabel =>
-      _pick('Sources', 'මූලාශ්‍ර', 'ஆதாரங்கள்');
-  String get govAiOpenService =>
-      _pick('Open service guide', 'සේවා විස්තර බලන්න', 'சேவை வழிகாட்டியைத் திற');
+  String get govAiSourcesLabel => _pick('Sources', 'මූලාශ්‍ර', 'ஆதாரங்கள்');
+  String get govAiOpenService => _pick(
+      'Open service guide', 'සේවා විස්තර බලන්න', 'சேவை வழிகாட்டியைத் திற');
   String get govAiConnectionError => _pick(
         'GovAI is temporarily unavailable. Check your connection and retry.',
         'GovAI සේවාව තාවකාලිකව ලබාගත නොහැක. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
@@ -268,8 +271,8 @@ class AppLocalizations {
         'පොදු මඟපෙන්වීමක් පමණි · නිල රාජ්‍ය තීරණයක් නොවේ.',
         'பொது வழிகாட்டுதல் மட்டுமே · அதிகாரப்பூர்வ அரசு முடிவு அல்ல.',
       );
-  String get govAiThinking =>
-      _pick('Preparing guidance...', 'පිළිතුර සකසමින්...', 'பதிலைத் தயாரிக்கிறது...');
+  String get govAiThinking => _pick(
+      'Preparing guidance...', 'පිළිතුර සකසමින්...', 'பதிலைத் தயாரிக்கிறது...');
   String get govAiPrivacyBlockedLabel => _pick(
         'Privacy protection active',
         'පෞද්ගලිකත්ව ආරක්ෂාව සක්‍රියයි',
@@ -410,10 +413,8 @@ class AppLocalizations {
       );
   String get journeyPlannerServiceId =>
       _pick('Service ID', 'සේවා හැඳුනුම් අංකය', 'சேவை அடையாள எண்');
-  String get journeyPlannerSteps =>
-      _pick('Steps', 'පියවර', 'படிகள்');
-  String get journeyPlannerStepLabel =>
-      _pick('Step', 'පියවර', 'படி');
+  String get journeyPlannerSteps => _pick('Steps', 'පියවර', 'படிகள்');
+  String get journeyPlannerStepLabel => _pick('Step', 'පියවර', 'படி');
   String get journeyPlannerDocuments =>
       _pick('Required documents', 'අවශ්‍ය ලේඛන', 'தேவையான ஆவணங்கள்');
   String get journeyPlannerNoSteps => _pick(
@@ -426,8 +427,8 @@ class AppLocalizations {
         'මෙම සේවාව සඳහා නාමාවලිය ලේඛන ලැයිස්තුවක් සපයන්නේ නැත. අවශ්‍යතා අදාළ දෙපාර්තමේන්තුවෙන් තහවුරු කරන්න.',
         'இந்தச் சேவைப் பட்டியலில் ஆவணப் பட்டியல் வழங்கப்படவில்லை. தேவைகளைத் தொடர்புடைய திணைக்களத்தில் உறுதிப்படுத்தவும்.',
       );
-  String get journeyPlannerSource =>
-      _pick('Source and verification', 'මූලාශ්‍රය සහ සත්‍යාපනය', 'ஆதாரம் மற்றும் சரிபார்ப்பு');
+  String get journeyPlannerSource => _pick('Source and verification',
+      'මූලාශ්‍රය සහ සත්‍යාපනය', 'ஆதாரம் மற்றும் சரிபார்ப்பு');
   String get journeyPlannerSourceVerified => _pick(
         'Source record marked verified',
         'මූලාශ්‍ර වාර්තාව තහවුරු කර ඇත',
@@ -453,8 +454,8 @@ class AppLocalizations {
         'මෙය නාමාවලි මූලාශ්‍රය පමණක් විස්තර කරයි. GovSavi නිල රාජ්‍ය නාලිකාවක් බව හෝ ඔබේ සුදුසුකම් තීරණය කරන බව මෙයින් අදහස් නොවේ.',
         'இது சேவைப் பட்டியல் ஆதாரத்தை மட்டுமே குறிக்கிறது. GovSavi அதிகாரப்பூர்வ அரசு சேனல் என்பதையோ உங்கள் தகுதியையோ இது தீர்மானிக்காது.',
       );
-  String get journeyPlannerLastReviewed =>
-      _pick('Last reviewed', 'අවසන් වරට සමාලෝචනය කළේ', 'கடைசியாக மதிப்பாய்வு செய்தது');
+  String get journeyPlannerLastReviewed => _pick('Last reviewed',
+      'අවසන් වරට සමාලෝචනය කළේ', 'கடைசியாக மதிப்பாய்வு செய்தது');
   String get journeyPlannerFallbackNotice => _pick(
         'Some catalogue information is shown in English because a translation is unavailable.',
         'පරිවර්තනයක් නොමැති නිසා සමහර නාමාවලි තොරතුරු ඉංග්‍රීසියෙන් පෙන්විය හැක.',
@@ -524,7 +525,8 @@ class AppLocalizations {
       );
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override

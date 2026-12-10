@@ -134,7 +134,8 @@ void main() {
     isDemoMode: true,
   );
 
-  test('POSTs only service_id and language, as a guest, for supported languages',
+  test(
+      'POSTs only service_id and language, as a guest, for supported languages',
       () async {
     for (final language in const ['en', 'si', 'ta']) {
       var tokenReaderCalled = false;
@@ -177,7 +178,8 @@ void main() {
     }
   });
 
-  test('maps nested response fields and preserves step order and statuses', () async {
+  test('maps nested response fields and preserves step order and statuses',
+      () async {
     final client = GovSaviApiClient(
       config: config,
       httpClient: MockClient((_) async => http.Response(
@@ -215,7 +217,8 @@ void main() {
     ]);
   });
 
-  test('maps the actual birth certificate preview without inventing documents', () {
+  test('maps the actual birth certificate preview without inventing documents',
+      () {
     final preview = JourneyPreview.fromJson(_birthCertificateResponse);
     expect(preview.service.serviceId, 'srv_birth_certificate_copy');
     expect(preview.service.departmentId, 'dept_registrar_general');
@@ -257,8 +260,7 @@ void main() {
 
   test('rejects missing or invalid required response fields', () {
     final service = _passportResponse['service']! as Map<String, Object?>;
-    final provenance =
-        _passportResponse['provenance']! as Map<String, Object?>;
+    final provenance = _passportResponse['provenance']! as Map<String, Object?>;
     final malformedResponses = <Map<String, Object?>>[
       {..._passportResponse}..remove('preview_id'),
       {..._passportResponse, 'persistent': true},
@@ -281,7 +283,11 @@ void main() {
         ..._passportResponse,
         'steps': [
           {'step_number': 1, 'title': 'First', 'description': 'First step'},
-          {'step_number': 1, 'title': 'Duplicate', 'description': 'Duplicate step'},
+          {
+            'step_number': 1,
+            'title': 'Duplicate',
+            'description': 'Duplicate step'
+          },
         ],
       },
       {
@@ -376,15 +382,17 @@ void main() {
           'service_id': 'srv_missing',
           'language': 'en',
         }),
-        throwsA(isA<AppException>().having(
-          (error) => error.statusCode,
-          'statusCode',
-          status,
-        ).having(
-          (error) => error.code,
-          'parsed error code',
-          ApiErrorCode.fromWire(code),
-        )),
+        throwsA(isA<AppException>()
+            .having(
+              (error) => error.statusCode,
+              'statusCode',
+              status,
+            )
+            .having(
+              (error) => error.code,
+              'parsed error code',
+              ApiErrorCode.fromWire(code),
+            )),
       );
     });
   }

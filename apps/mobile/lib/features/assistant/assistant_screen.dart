@@ -172,7 +172,8 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                 if (chatState.errorKind != null) ...[
                   _ErrorRetryCard(
                     message: switch (chatState.errorKind!) {
-                      AssistantErrorKind.connection => l10n.govAiConnectionError,
+                      AssistantErrorKind.connection =>
+                        l10n.govAiConnectionError,
                       AssistantErrorKind.request => l10n.govAiRequestError,
                     },
                     retryLabel: l10n.retry,
@@ -226,9 +227,8 @@ class _AssistantHeader extends StatelessWidget {
     final headerBg = isDark ? GovSaviColors.darkSurface : GovSaviColors.primary;
     final headerFg =
         isDark ? GovSaviColors.darkOnSurface : GovSaviColors.onPrimary;
-    final subFg = isDark
-        ? GovSaviColors.darkOnSurfaceVariant
-        : GovSaviColors.tintLight;
+    final subFg =
+        isDark ? GovSaviColors.darkOnSurfaceVariant : GovSaviColors.tintLight;
     final chipBg =
         isDark ? GovSaviColors.darkRaised : GovSaviColors.primaryDark;
 
@@ -267,7 +267,8 @@ class _AssistantHeader extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: theme.textTheme.titleLarge?.copyWith(color: headerFg),
+                    style:
+                        theme.textTheme.titleLarge?.copyWith(color: headerFg),
                   ),
                   Text(
                     subtitle,
@@ -327,7 +328,8 @@ class _QuickPromptsBar extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: prompts.length,
-        separatorBuilder: (_, __) => const SizedBox(width: AppConstants.spaceSm),
+        separatorBuilder: (_, __) =>
+            const SizedBox(width: AppConstants.spaceSm),
         itemBuilder: (context, index) {
           final prompt = prompts[index];
           return ActionChip(

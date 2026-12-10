@@ -220,7 +220,8 @@ void main() {
     expect(find.text('JourneyPlanner:srv_passport_ordinary'), findsOneWidget);
   });
 
-  testWidgets('LifeNavigatorScreen switches across EN, SI, TA and supports back',
+  testWidgets(
+      'LifeNavigatorScreen switches across EN, SI, TA and supports back',
       (tester) async {
     await tester.pumpWidget(
       _buildHarness(
@@ -287,7 +288,8 @@ void main() {
     }
   });
 
-  testWidgets('LifeNavigatorScreen displays loading state while fetching events',
+  testWidgets(
+      'LifeNavigatorScreen displays loading state while fetching events',
       (tester) async {
     final completer = Completer<List<LifeEventModel>>();
     await tester.pumpWidget(
@@ -310,7 +312,8 @@ void main() {
     );
   });
 
-  testWidgets('LifeNavigatorScreen rejects queries shorter than backend minimum',
+  testWidgets(
+      'LifeNavigatorScreen rejects queries shorter than backend minimum',
       (tester) async {
     final repo = _ControlledLifeNavigatorRepository();
     await tester.pumpWidget(_buildHarness(repository: repo));

@@ -88,7 +88,8 @@ class HomeScreen extends ConsumerWidget {
                         label: l10n.serverHealthOffline,
                       ),
                       data: (health) => GovSaviStatusBadge.verified(
-                        label: '${l10n.serverHealthOnline} (v${health.version})',
+                        label:
+                            '${l10n.serverHealthOnline} (v${health.version})',
                       ),
                     ),
                   ],
@@ -265,8 +266,8 @@ class HomeScreen extends ConsumerWidget {
                                       item.isFree
                                           ? l10n.servicesFree
                                           : l10n.servicesFeeApplied,
-                                      style: theme.textTheme.labelMedium
-                                          ?.copyWith(
+                                      style:
+                                          theme.textTheme.labelMedium?.copyWith(
                                         color: GovSaviColors.primary,
                                       ),
                                     ),

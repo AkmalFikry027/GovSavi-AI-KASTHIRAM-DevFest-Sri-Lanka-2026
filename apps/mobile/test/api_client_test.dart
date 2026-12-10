@@ -66,7 +66,10 @@ void main() {
                 'message': 'The request is invalid.',
                 'details': [
                   {'location': 'body.service_id', 'code': 'INVALID_VALUE'},
-                  {'location': ['body', 0, 'service_id'], 'code': 'INVALID_VALUE'},
+                  {
+                    'location': ['body', 0, 'service_id'],
+                    'code': 'INVALID_VALUE'
+                  },
                 ],
               },
               'request_id': 'req-safe',
@@ -91,7 +94,15 @@ void main() {
   });
 
   test('malformed or absent error details do not mask HTTP errors', () async {
-    for (final details in [null, 'malformed', [null, 4, {'location': null}]]) {
+    for (final details in [
+      null,
+      'malformed',
+      [
+        null,
+        4,
+        {'location': null}
+      ]
+    ]) {
       final client = GovSaviApiClient(
         config: config,
         httpClient: MockClient((request) async => http.Response(
@@ -109,7 +120,8 @@ void main() {
         client.postJson('/journeys/preview', body: const {}),
         throwsA(isA<AppException>()
             .having((error) => error.statusCode, 'statusCode', 422)
-            .having((error) => error.code, 'code', ApiErrorCode.invalidRequest)),
+            .having(
+                (error) => error.code, 'code', ApiErrorCode.invalidRequest)),
       );
     }
 

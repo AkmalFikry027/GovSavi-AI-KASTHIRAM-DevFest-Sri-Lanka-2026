@@ -24,7 +24,8 @@ class MockJourneyPlannerRepository implements JourneyPlannerRepository {
       serviceId: 'srv_passport_ordinary',
       titles: {
         'en': 'Application for an All-Countries Sri Lankan Passport',
-        'si': 'සියලු රටවල් සඳහා වලංගු ශ්‍රී ලාංකික විදේශ ගමන් බලපත්‍රය අයදුම් කිරීම',
+        'si':
+            'සියලු රටවල් සඳහා වලංගු ශ්‍රී ලාංකික විදේශ ගමන් බලපත්‍රය අයදුම් කිරීම',
         'ta': 'அனைத்து நாடுகளுக்குமான இலங்கை கடவுச்சீட்டு விண்ணப்பம்',
       },
       departments: {
@@ -32,7 +33,8 @@ class MockJourneyPlannerRepository implements JourneyPlannerRepository {
         'si': 'ආගමන හා විගමන දෙපාර්තමේන්තුව',
         'ta': 'குடிவரவு மற்றும் குடியகல்வு திணைக்களம்',
       },
-      sourceName: 'Department of Immigration and Emigration — Issue of Passports',
+      sourceName:
+          'Department of Immigration and Emigration — Issue of Passports',
       sourceUrl: 'https://www.immigration.gov.lk/pages_e.php?id=8',
       lastReviewedDate: '2026-12-08',
       verificationStatus: JourneySourceVerificationStatus.verifiedOfficial,

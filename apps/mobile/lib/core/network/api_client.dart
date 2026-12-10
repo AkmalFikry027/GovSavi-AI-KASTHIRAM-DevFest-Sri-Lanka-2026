@@ -183,7 +183,8 @@ class GovSaviApiClient {
       );
     }
 
-    final errorValue = decoded is Map<String, dynamic> ? decoded['error'] : null;
+    final errorValue =
+        decoded is Map<String, dynamic> ? decoded['error'] : null;
     if (errorValue is Map) {
       final errorMap = Map<String, dynamic>.fromEntries(
         errorValue.entries
@@ -205,9 +206,8 @@ class GovSaviApiClient {
       ];
       final rawCode = errorMap['code'];
       final rawMessage = errorMap['message'];
-      final rawRequestId = decoded is Map<String, dynamic>
-          ? decoded['request_id']
-          : null;
+      final rawRequestId =
+          decoded is Map<String, dynamic> ? decoded['request_id'] : null;
       throw AppException(
         code: ApiErrorCode.fromWire(rawCode is String ? rawCode : null),
         message: rawMessage is String ? rawMessage : 'Request failed.',

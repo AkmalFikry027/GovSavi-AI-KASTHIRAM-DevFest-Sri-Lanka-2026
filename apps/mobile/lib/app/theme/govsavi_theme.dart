@@ -5,7 +5,8 @@ import 'package:govsavi_mobile/core/constants/app_constants.dart';
 /// Builds GovSavi Material 3 themes aligned with `design_system.md` ("Bold Header").
 abstract final class GovSaviTheme {
   /// Strict 0 letter-spacing preserves connected Sinhala and Tamil ligatures.
-  static TextTheme _buildTextTheme({required Color primaryColor, required Color secondaryColor}) {
+  static TextTheme _buildTextTheme(
+      {required Color primaryColor, required Color secondaryColor}) {
     return TextTheme(
       displayLarge: TextStyle(
         fontSize: 32,
@@ -81,9 +82,12 @@ abstract final class GovSaviTheme {
   }
 
   static ThemeData light({bool highContrast = false}) {
-    final borderColor = highContrast ? GovSaviColors.onSurface : GovSaviColors.border;
-    final surfaceColor = highContrast ? GovSaviColors.surface : GovSaviColors.surface;
-    final scaffoldColor = highContrast ? GovSaviColors.surface : GovSaviColors.background;
+    final borderColor =
+        highContrast ? GovSaviColors.onSurface : GovSaviColors.border;
+    final surfaceColor =
+        highContrast ? GovSaviColors.surface : GovSaviColors.surface;
+    final scaffoldColor =
+        highContrast ? GovSaviColors.surface : GovSaviColors.background;
 
     const colorScheme = ColorScheme.light(
       primary: GovSaviColors.primary,
@@ -110,7 +114,9 @@ abstract final class GovSaviTheme {
       scaffoldBackgroundColor: scaffoldColor,
       textTheme: _buildTextTheme(
         primaryColor: GovSaviColors.onSurface,
-        secondaryColor: highContrast ? GovSaviColors.onSurface : GovSaviColors.onSurfaceVariant,
+        secondaryColor: highContrast
+            ? GovSaviColors.onSurface
+            : GovSaviColors.onSurfaceVariant,
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: GovSaviColors.primary,
@@ -131,7 +137,8 @@ abstract final class GovSaviTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: GovSaviColors.primary,
           foregroundColor: GovSaviColors.onPrimary,
-          minimumSize: const Size(AppConstants.minTouchTarget, AppConstants.buttonHeight),
+          minimumSize: const Size(
+              AppConstants.minTouchTarget, AppConstants.buttonHeight),
           shape: const StadiumBorder(),
           elevation: 0,
           textStyle: const TextStyle(
@@ -144,7 +151,8 @@ abstract final class GovSaviTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: GovSaviColors.primary,
-          minimumSize: const Size(AppConstants.minTouchTarget, AppConstants.buttonHeight),
+          minimumSize: const Size(
+              AppConstants.minTouchTarget, AppConstants.buttonHeight),
           side: const BorderSide(color: GovSaviColors.primary, width: 1.5),
           shape: const StadiumBorder(),
           textStyle: const TextStyle(
@@ -157,7 +165,8 @@ abstract final class GovSaviTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: GovSaviColors.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppConstants.radiusMd),
           borderSide: BorderSide(color: borderColor),
@@ -202,8 +211,9 @@ abstract final class GovSaviTheme {
       scaffoldBackgroundColor: GovSaviColors.darkBackground,
       textTheme: _buildTextTheme(
         primaryColor: GovSaviColors.darkOnSurface,
-        secondaryColor:
-            highContrast ? GovSaviColors.darkOnSurface : GovSaviColors.darkOnSurfaceVariant,
+        secondaryColor: highContrast
+            ? GovSaviColors.darkOnSurface
+            : GovSaviColors.darkOnSurfaceVariant,
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: GovSaviColors.darkSurface,
@@ -224,7 +234,8 @@ abstract final class GovSaviTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: GovSaviColors.darkPrimary,
           foregroundColor: GovSaviColors.darkOnPrimary,
-          minimumSize: const Size(AppConstants.minTouchTarget, AppConstants.buttonHeight),
+          minimumSize: const Size(
+              AppConstants.minTouchTarget, AppConstants.buttonHeight),
           shape: const StadiumBorder(),
           elevation: 0,
           textStyle: const TextStyle(
@@ -237,7 +248,8 @@ abstract final class GovSaviTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: GovSaviColors.darkOnSurface,
-          minimumSize: const Size(AppConstants.minTouchTarget, AppConstants.buttonHeight),
+          minimumSize: const Size(
+              AppConstants.minTouchTarget, AppConstants.buttonHeight),
           side: BorderSide(color: borderColor, width: 1.5),
           shape: const StadiumBorder(),
           textStyle: const TextStyle(
@@ -250,7 +262,8 @@ abstract final class GovSaviTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: GovSaviColors.darkSurface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppConstants.radiusMd),
           borderSide: BorderSide(color: borderColor),
@@ -261,7 +274,8 @@ abstract final class GovSaviTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-          borderSide: const BorderSide(color: GovSaviColors.darkPrimary, width: 2),
+          borderSide:
+              const BorderSide(color: GovSaviColors.darkPrimary, width: 2),
         ),
       ),
       dividerTheme: DividerThemeData(color: borderColor, thickness: 1),

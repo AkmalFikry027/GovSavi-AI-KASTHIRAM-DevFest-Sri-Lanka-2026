@@ -103,7 +103,8 @@ class _ServiceDetailBody extends StatelessWidget {
                       style: theme.textTheme.labelMedium,
                     ),
                     const SizedBox(height: 2),
-                    Text(detail.processingTime, style: theme.textTheme.bodyMedium),
+                    Text(detail.processingTime,
+                        style: theme.textTheme.bodyMedium),
                   ],
                 ),
               ),
@@ -128,7 +129,8 @@ class _ServiceDetailBody extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.check_circle_outline_rounded, size: 20),
+                        const Icon(Icons.check_circle_outline_rounded,
+                            size: 20),
                         const SizedBox(width: 10),
                         Expanded(child: Text(crit.description)),
                       ],
@@ -154,7 +156,8 @@ class _ServiceDetailBody extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(doc.name, style: theme.textTheme.titleMedium),
+                        child:
+                            Text(doc.name, style: theme.textTheme.titleMedium),
                       ),
                       GovSaviStatusBadge.verified(
                         label: doc.isMandatory
@@ -197,7 +200,8 @@ class _ServiceDetailBody extends StatelessWidget {
                       children: [
                         Text(step.title, style: theme.textTheme.titleMedium),
                         const SizedBox(height: 4),
-                        Text(step.description, style: theme.textTheme.bodySmall),
+                        Text(step.description,
+                            style: theme.textTheme.bodySmall),
                       ],
                     ),
                   ),

@@ -91,7 +91,8 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
               scrollDirection: Axis.horizontal,
               itemBuilder: (context, index) {
                 final cat = _categories[index];
-                final label = cat.id == null ? l10n.servicesAllCategories : cat.label;
+                final label =
+                    cat.id == null ? l10n.servicesAllCategories : cat.label;
                 return ChoiceChip(
                   label: Text(label),
                   selected: _selectedCategory == cat.id,
@@ -146,7 +147,8 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
                       AppConstants.pagePadding,
                       100,
                     ),
-                    itemCount: page.items.length + (page.fallbackApplied ? 1 : 0),
+                    itemCount:
+                        page.items.length + (page.fallbackApplied ? 1 : 0),
                     separatorBuilder: (_, __) =>
                         const SizedBox(height: AppConstants.spaceSm),
                     itemBuilder: (context, index) {
@@ -155,11 +157,13 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
                           label: l10n.servicesFallbackNotice,
                         );
                       }
-                      final itemIndex = page.fallbackApplied ? index - 1 : index;
+                      final itemIndex =
+                          page.fallbackApplied ? index - 1 : index;
                       final item = page.items[itemIndex];
                       return _ServiceSummaryCard(
                         item: item,
-                        onTap: () => context.push('/services/${item.serviceId}'),
+                        onTap: () =>
+                            context.push('/services/${item.serviceId}'),
                       );
                     },
                   ),
@@ -201,7 +205,8 @@ class _ServiceSummaryCard extends StatelessWidget {
                 ),
               ),
               GovSaviStatusBadge.verified(
-                label: item.isFree ? l10n.servicesFree : l10n.servicesFeeApplied,
+                label:
+                    item.isFree ? l10n.servicesFree : l10n.servicesFeeApplied,
               ),
             ],
           ),

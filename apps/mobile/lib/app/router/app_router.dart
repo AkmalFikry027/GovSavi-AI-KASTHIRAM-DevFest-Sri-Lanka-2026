@@ -65,8 +65,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/journey-planner',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) =>
-            const JourneyPlannerScreen(serviceId: ''),
+        builder: (context, state) => const JourneyPlannerScreen(serviceId: ''),
       ),
       GoRoute(
         path: '/journey-planner/:serviceId',

@@ -43,7 +43,8 @@ class SourceMetadata {
       sourceName: json['source_name'] as String? ?? '',
       sourceUrl: json['source_url'] as String?,
       lastReviewedDate: json['last_reviewed_date'] as String? ?? '',
-      verificationStatus: json['verification_status'] as String? ?? 'unverified',
+      verificationStatus:
+          json['verification_status'] as String? ?? 'unverified',
       effectiveDate: json['effective_date'] as String?,
       reviewDueDate: json['review_due_date'] as String?,
       disclaimer: json['disclaimer'] as String? ?? '',
@@ -93,7 +94,8 @@ class Department {
       officeAddress: json['office_address'] as String?,
       sourceName: json['source_name'] as String? ?? '',
       sourceUrl: json['source_url'] as String?,
-      verificationStatus: json['verification_status'] as String? ?? 'unverified',
+      verificationStatus:
+          json['verification_status'] as String? ?? 'unverified',
       lastReviewedDate: json['last_reviewed_date'] as String? ?? '',
       reviewDueDate: json['review_due_date'] as String?,
       selectedLanguage: json['selected_language'] as String? ?? 'en',
@@ -150,11 +152,13 @@ class ServiceSummary {
       processingTime: json['processing_time'] as String? ?? '',
       isFree: json['is_free'] as bool? ?? false,
       isDemo: json['is_demo'] as bool? ?? true,
-      applicationMethods: (json['application_methods'] as List<dynamic>? ?? const [])
-          .map((e) => e.toString())
-          .toList(growable: false),
+      applicationMethods:
+          (json['application_methods'] as List<dynamic>? ?? const [])
+              .map((e) => e.toString())
+              .toList(growable: false),
       sourceName: json['source_name'] as String? ?? '',
-      verificationStatus: json['verification_status'] as String? ?? 'unverified',
+      verificationStatus:
+          json['verification_status'] as String? ?? 'unverified',
       lastReviewedDate: json['last_reviewed_date'] as String? ?? '',
       reviewDueDate: json['review_due_date'] as String?,
       selectedLanguage: json['selected_language'] as String? ?? 'en',
@@ -327,7 +331,8 @@ class FeeStructure {
           .whereType<Map<String, dynamic>>()
           .map(FeeItem.fromJson)
           .toList(growable: false),
-      verificationStatus: json['verification_status'] as String? ?? 'unverified',
+      verificationStatus:
+          json['verification_status'] as String? ?? 'unverified',
       paymentMethods: (json['payment_methods'] as List<dynamic>? ?? const [])
           .map((e) => e.toString())
           .toList(growable: false),

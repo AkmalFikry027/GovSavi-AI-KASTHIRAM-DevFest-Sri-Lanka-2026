@@ -109,8 +109,7 @@ Widget _buildHarness({
       ),
       GoRoute(
         path: '/journey-planner',
-        builder: (context, state) =>
-            const JourneyPlannerScreen(serviceId: ''),
+        builder: (context, state) => const JourneyPlannerScreen(serviceId: ''),
       ),
       GoRoute(
         path: '/journey-planner/:serviceId',
@@ -250,7 +249,8 @@ void main() {
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 
-    expect(find.text('National Identity Card (NIC) Application'), findsOneWidget);
+    expect(
+        find.text('National Identity Card (NIC) Application'), findsOneWidget);
     expect(
       find.textContaining('does not provide a document list'),
       findsOneWidget,
@@ -258,9 +258,21 @@ void main() {
   });
 
   for (final (status, code, expected) in [
-    (404, ApiErrorCode.resourceNotFound, 'A preview is not available for this service.'),
-    (422, ApiErrorCode.invalidRequest, 'This service preview request is invalid. Check the selected service and try again.'),
-    (503, ApiErrorCode.serviceUnavailable, 'The service catalogue is temporarily unavailable. Please try again.'),
+    (
+      404,
+      ApiErrorCode.resourceNotFound,
+      'A preview is not available for this service.'
+    ),
+    (
+      422,
+      ApiErrorCode.invalidRequest,
+      'This service preview request is invalid. Check the selected service and try again.'
+    ),
+    (
+      503,
+      ApiErrorCode.serviceUnavailable,
+      'The service catalogue is temporarily unavailable. Please try again.'
+    ),
   ]) {
     testWidgets('localizes HTTP $status as a safe journey message', (
       tester,
@@ -328,7 +340,8 @@ void main() {
     expect(find.text('Journey Planner'), findsOneWidget);
   });
 
-  testWidgets('renders explicit empty-data messages without implying completion',
+  testWidgets(
+      'renders explicit empty-data messages without implying completion',
       (tester) async {
     await tester.pumpWidget(
       _buildHarness(
@@ -338,7 +351,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('No steps are available in this preview.'), findsOneWidget);
+    expect(
+        find.text('No steps are available in this preview.'), findsOneWidget);
     expect(
       find.textContaining('does not provide a document list'),
       findsOneWidget,

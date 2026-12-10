@@ -90,7 +90,8 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Revoke All Sessions', style: theme.textTheme.titleMedium),
+                  Text('Revoke All Sessions',
+                      style: theme.textTheme.titleMedium),
                   const SizedBox(height: 6),
                   Text(
                     'Signs out all active devices by revoking Firebase refresh tokens.',

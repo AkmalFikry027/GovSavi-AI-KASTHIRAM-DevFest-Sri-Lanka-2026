@@ -27,7 +27,8 @@ class JourneyPlannerScreen extends ConsumerWidget {
         error: (error, _) => _JourneyErrorState(
           message: switch (error) {
             AppException(:final statusCode, :final code)
-                when statusCode == 404 || code == ApiErrorCode.resourceNotFound =>
+                when statusCode == 404 ||
+                    code == ApiErrorCode.resourceNotFound =>
               l10n.journeyPlannerUnavailableService,
             AppException(:final statusCode, :final code)
                 when statusCode == 422 || code == ApiErrorCode.invalidRequest =>
@@ -303,8 +304,7 @@ class _JourneyPreviewBody extends StatelessWidget {
               ],
               if (preview.provenance?.sourceReferences.isNotEmpty == true) ...[
                 const SizedBox(height: AppConstants.spaceSm),
-                for (final reference
-                    in preview.provenance!.sourceReferences)
+                for (final reference in preview.provenance!.sourceReferences)
                   SelectableText('${reference.title} · ${reference.url}'),
               ],
               if (preview.missingInformation

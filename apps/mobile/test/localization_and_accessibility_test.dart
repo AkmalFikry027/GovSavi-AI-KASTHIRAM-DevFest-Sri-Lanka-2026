@@ -5,7 +5,8 @@ import 'package:govsavi_mobile/features/accessibility/accessibility_settings.dar
 import 'package:govsavi_mobile/l10n/app_localizations.dart';
 
 void main() {
-  test('AppLocalizations returns English, Sinhala, and Tamil Unicode strings', () {
+  test('AppLocalizations returns English, Sinhala, and Tamil Unicode strings',
+      () {
     final en = AppLocalizations(const Locale('en'));
     final si = AppLocalizations(const Locale('si'));
     final ta = AppLocalizations(const Locale('ta'));
@@ -58,20 +59,24 @@ void main() {
     expect(si.lifeNavigatorClearSearch, 'මකන්න');
     expect(ta.lifeNavigatorClearSearch, 'அழி');
 
-    expect(en.lifeNavigatorQueryTooShort, 'Please enter at least 2 characters.');
-    expect(si.lifeNavigatorQueryTooShort, 'කරුණාකර අවම වශයෙන් අක්ෂර 2ක් ඇතුළත් කරන්න.');
+    expect(
+        en.lifeNavigatorQueryTooShort, 'Please enter at least 2 characters.');
+    expect(si.lifeNavigatorQueryTooShort,
+        'කරුණාකර අවම වශයෙන් අක්ෂර 2ක් ඇතුළත් කරන්න.');
     expect(ta.lifeNavigatorQueryTooShort, 'குறைந்தது 2 எழுத்துகளை உள்ளிடவும்.');
 
     expect(en.lifeNavigatorLoadError, 'Unable to load life events right now.');
     expect(si.lifeNavigatorLoadError, 'දැනට ජීවිත අවස්ථා පූරණය කළ නොහැක.');
-    expect(ta.lifeNavigatorLoadError, 'தற்போது வாழ்க்கை நிகழ்வுகளை ஏற்ற முடியவில்லை.');
+    expect(ta.lifeNavigatorLoadError,
+        'தற்போது வாழ்க்கை நிகழ்வுகளை ஏற்ற முடியவில்லை.');
 
     expect(en.journeyPlannerTitle, 'Journey Planner');
     expect(si.journeyPlannerTitle, 'ගමන් සැලසුම්කරු');
     expect(ta.journeyPlannerTitle, 'பயணத் திட்டமிடல்');
     expect(en.journeyPlannerPlanService, 'Plan this service');
     expect(si.journeyPlannerPlanService, 'මෙම සේවාව සැලසුම් කරන්න');
-    expect(ta.journeyPlannerPlanService, 'இந்தச் சேவைக்கான திட்டத்தைப் பாருங்கள்');
+    expect(
+        ta.journeyPlannerPlanService, 'இந்தச் சேவைக்கான திட்டத்தைப் பாருங்கள்');
     expect(
       en.serviceDetailFeeStatus('not_listed'),
       'Fee information status: not listed',
@@ -102,7 +107,9 @@ void main() {
     );
   });
 
-  test('AccessibilitySettingsNotifier cycles languages and maps backend payload', () async {
+  test(
+      'AccessibilitySettingsNotifier cycles languages and maps backend payload',
+      () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
 

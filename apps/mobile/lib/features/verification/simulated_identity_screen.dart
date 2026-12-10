@@ -128,8 +128,9 @@ class _SimulatedIdentityScreenState
             const SizedBox(height: AppConstants.spaceSm),
             GovSaviPrimaryButton(
               label: 'Run Demo Success (demo_success_v1)',
-              onPressed:
-                  (_confirmSimulation && !_busy) ? () => _runScenario('demo_success_v1') : null,
+              onPressed: (_confirmSimulation && !_busy)
+                  ? () => _runScenario('demo_success_v1')
+                  : null,
             ),
             const SizedBox(height: AppConstants.spaceSm),
             OutlinedButton(

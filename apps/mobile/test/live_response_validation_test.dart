@@ -54,7 +54,8 @@ void main() {
       final assistant = ApiAssistantRepository(client, isAuthenticated: false);
       final navigator = ApiLifeNavigatorRepository(client);
       await expectLater(
-        assistant.askQuestion(question: 'passport guidance', preferredLanguage: 'en'),
+        assistant.askQuestion(
+            question: 'passport guidance', preferredLanguage: 'en'),
         throwsA(isA<AppException>()),
       );
       await expectLater(

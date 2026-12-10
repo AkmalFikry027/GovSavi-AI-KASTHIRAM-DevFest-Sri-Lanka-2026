@@ -181,7 +181,8 @@ class ApiLifeNavigatorRepository implements LifeNavigatorRepository {
           (service['application_step_count'] as int) < 0) {
         _invalidResponse();
       }
-      if ((service['required_document_ids'] as List).any((id) => !_validId(id))) {
+      if ((service['required_document_ids'] as List)
+          .any((id) => !_validId(id))) {
         _invalidResponse();
       }
     }
@@ -192,7 +193,8 @@ class ApiLifeNavigatorRepository implements LifeNavigatorRepository {
       value is String && RegExp(r'^[a-z0-9_-]{1,100}$').hasMatch(value);
 
   static void _validateEnvelope(Map<String, dynamic> json, String lang) {
-    if (json['selected_language'] != lang || json['fallback_applied'] is! bool) {
+    if (json['selected_language'] != lang ||
+        json['fallback_applied'] is! bool) {
       _invalidResponse();
     }
   }
@@ -231,7 +233,8 @@ class MockLifeNavigatorRepository implements LifeNavigatorRepository {
   @override
   bool get isLiveBackend => false;
 
-  String _normLang(String lang) => LifeNavigatorPrivacyGuard._normalizeLang(lang);
+  String _normLang(String lang) =>
+      LifeNavigatorPrivacyGuard._normalizeLang(lang);
 
   String _pick(String lang, String en, String si, String ta) {
     return switch (lang) {
@@ -325,8 +328,8 @@ class MockLifeNavigatorRepository implements LifeNavigatorRepository {
     final recommendations = <LifeNavigatorRecommendedService>[];
     final seenServiceIds = <String>{};
     for (final ev in matched) {
-      for (final rec
-          in _recommendationsForEvent(ev.eventId, l, const <String, String>{})) {
+      for (final rec in _recommendationsForEvent(
+          ev.eventId, l, const <String, String>{})) {
         if (seenServiceIds.add(rec.serviceId)) {
           recommendations.add(rec);
         }
@@ -445,7 +448,8 @@ class MockLifeNavigatorRepository implements LifeNavigatorRepository {
             options: [
               LifeEventQuestionOption(
                 optionId: 'has_nic',
-                label: _pick(l, 'Yes, NIC ready', 'ඔව්, NIC ඇත', 'ஆம், NIC உள்ளது'),
+                label: _pick(
+                    l, 'Yes, NIC ready', 'ඔව්, NIC ඇත', 'ஆம், NIC உள்ளது'),
               ),
               LifeEventQuestionOption(
                 optionId: 'needs_nic',
