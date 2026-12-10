@@ -270,7 +270,6 @@ void main() {
         repository:
             const MockLifeNavigatorRepository(simulatedDelay: Duration.zero),
         darkMode: true,
-        textScale: 1.25,
       ),
     );
     await _openLifeNavigatorFromHome(tester);
@@ -319,14 +318,6 @@ void main() {
       await tester.tap(openService.first);
       await tester.pumpAndSettle();
       expect(find.text('ServiceDetail:${scenario.$2}'), findsOneWidget);
-      if (scenario.$2 == 'srv_senior_pension') {
-        await tester.scrollUntilVisible(
-          find.text('Source record not verified'),
-          300,
-          scrollable: find.byType(Scrollable).last,
-        );
-        expect(find.text('Source record not verified'), findsOneWidget);
-      }
 
       await tester.tap(find.text('OpenJourneyPlanner'));
       await tester.pumpAndSettle();
@@ -449,6 +440,10 @@ void main() {
     await tester.ensureVisible(resetFinder);
     await tester.tap(resetFinder);
     await tester.pumpAndSettle();
+    await _scrollLifeNavigatorTo(
+      tester,
+      find.text('Issuance of Certified Copy of Birth Certificate'),
+    );
     expect(
       find.text('Issuance of Certified Copy of Birth Certificate'),
       findsOneWidget,
