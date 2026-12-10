@@ -42,7 +42,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Quick cockpit'), findsOneWidget);
+    expect(find.text('Life Navigator'), findsOneWidget);
     expect(find.text('Popular services'), findsOneWidget);
     expect(find.text('SL emergency numbers'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Life Navigator'));
+    await tester.tap(find.text('Life Navigator'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Select a life event'), findsOneWidget);
   });
 }

@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:govsavi_mobile/app/router/govsavi_nav_shell.dart';
 import 'package:govsavi_mobile/features/accessibility/accessibility_settings_screen.dart';
 import 'package:govsavi_mobile/features/applications/activity_placeholder_screen.dart';
-import 'package:govsavi_mobile/features/assistant/assistant_placeholder_screen.dart';
+import 'package:govsavi_mobile/features/assistant/assistant_screen.dart';
 import 'package:govsavi_mobile/features/authentication/auth_state.dart';
 import 'package:govsavi_mobile/features/authentication/sign_in_screen.dart';
 import 'package:govsavi_mobile/features/home/home_screen.dart';
+import 'package:govsavi_mobile/features/journey_planner/journey_planner_screen.dart';
+import 'package:govsavi_mobile/features/life_navigator/life_navigator_screen.dart';
 import 'package:govsavi_mobile/features/onboarding/welcome_screen.dart';
 import 'package:govsavi_mobile/features/profile/account_security_screen.dart';
 import 'package:govsavi_mobile/features/profile/profile_screen.dart';
@@ -56,6 +58,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const DepartmentsScreen(),
       ),
       GoRoute(
+        path: '/life-navigator',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const LifeNavigatorScreen(),
+      ),
+      GoRoute(
+        path: '/journey-planner',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            const JourneyPlannerScreen(serviceId: ''),
+      ),
+      GoRoute(
+        path: '/journey-planner/:serviceId',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => JourneyPlannerScreen(
+          serviceId: state.pathParameters['serviceId'] ?? '',
+        ),
+      ),
+      GoRoute(
         path: '/identity-assurance',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SimulatedIdentityScreen(),
@@ -98,7 +118,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/assistant',
-                builder: (context, state) => const AssistantPlaceholderScreen(),
+                builder: (context, state) => const AssistantScreen(),
               ),
             ],
           ),

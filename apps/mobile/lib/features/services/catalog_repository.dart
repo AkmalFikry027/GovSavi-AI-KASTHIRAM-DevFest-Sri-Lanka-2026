@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:govsavi_mobile/core/errors/app_exception.dart';
 import 'package:govsavi_mobile/core/network/api_client.dart';
 import 'package:govsavi_mobile/features/accessibility/accessibility_settings.dart';
 import 'package:govsavi_mobile/features/services/catalog_models.dart';
@@ -59,7 +60,14 @@ class CatalogRepository {
       '/services/$serviceId',
       queryParameters: {'lang': lang},
     );
-    return ServiceDetail.fromJson(json);
+    final detail = ServiceDetail.fromJson(json);
+    if (detail.serviceId != serviceId) {
+      throw const AppException(
+        code: ApiErrorCode.httpError,
+        message: 'The server returned an invalid service detail.',
+      );
+    }
+    return detail;
   }
 
   Future<List<Department>> listDepartments({

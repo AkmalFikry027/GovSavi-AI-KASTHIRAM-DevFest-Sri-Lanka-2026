@@ -140,6 +140,25 @@ class AppLocalizations {
       _pick('Application Steps', 'අයදුම් කිරීමේ පියවර', 'விண்ணப்பப் படிகள்');
   String get serviceDetailFees =>
       _pick('Fee Structure', 'ගාස්තු විස්තර', 'கட்டண விவரம்');
+  String serviceDetailFeeStatus(String status) {
+    final localizedStatus = switch (status) {
+      'verified' => _pick('verified', 'තහවුරු කර ඇත', 'சரிபார்க்கப்பட்டது'),
+      'not_listed' => _pick('not listed', 'ලැයිස්තුගත කර නැත', 'பட்டியலிடப்படவில்லை'),
+      'unverified' => _pick('unverified', 'තහවුරු කර නැත', 'சரிபார்க்கப்படவில்லை'),
+      _ => _pick('unavailable', 'ලබා ගත නොහැක', 'கிடைக்கவில்லை'),
+    };
+    return _pick(
+      'Fee information status: {status}',
+      'ගාස්තු තොරතුරු තත්ත්වය: {status}',
+      'கட்டணத் தகவல் நிலை: {status}',
+    ).replaceAll('{status}', localizedStatus);
+  }
+  String serviceDetailSourceReviewSummary(String status, String date) =>
+      _pick(
+        '{status} · Last reviewed: {date}',
+        '{status} · අවසන් වරට සමාලෝචනය කළේ: {date}',
+        '{status} · கடைசியாக மதிப்பாய்வு செய்தது: {date}',
+      ).replaceAll('{status}', status).replaceAll('{date}', date);
   String get serviceDetailProcessingTime =>
       _pick('Processing Time', 'සැකසුම් කාලය', 'செயலாக்க நேரம்');
   String get serviceDetailSource => _pick(
@@ -187,6 +206,294 @@ class AppLocalizations {
         'Grounded AI Q&A will connect once the backend assistant endpoint is released.',
         'සේවාදායක API සක්‍රිය කළ පසු AI ප්‍රශ්න හා පිළිතුරු සම්බන්ධ වනු ඇත.',
         'பின்தள API வெளியிடப்பட்டவுடன் AI கேள்வி-பதில் இணைக்கப்படும்.',
+      );
+  String get govAiSubtitle => _pick(
+        'Sinhala · Tamil · English',
+        'සිංහල · දෙමළ · ඉංග්‍රීසි',
+        'சிங்களம் · தமிழ் · ஆங்கிலம்',
+      );
+  String get govAiSimulatedBadge => _pick(
+        'Simulated local guidance · Backend AI API not connected',
+        'ආදර්ශ මඟපෙන්වීම · සේවාදායක AI API සම්බන්ධ කර නොමැත',
+        'மாதிரி வழிகாட்டல் · பின்தள AI API இணைக்கப்படவில்லை',
+      );
+  String get govAiPrivacyReminder => _pick(
+        'Do not share NIC numbers, passwords, OTPs, or personal records here.',
+        'NIC අංක, මුරපද, OTP හෝ පෞද්ගලික විස්තර මෙහි ඇතුළත් නොකරන්න.',
+        'NIC எண்கள், கடவுச்சொற்கள், OTP அல்லது தனிப்பட்ட விவரங்களை இங்கே பகிர வேண்டாம்.',
+      );
+  String get govAiWelcomeCardTitle => _pick(
+        'How can GovAI help you today?',
+        'අද GovAI ඔබට කෙසේ උදව් කළ හැකිද?',
+        'இன்று GovAI உங்களுக்கு எவ்வாறு உதவ முடியும்?',
+      );
+  String get govAiWelcomeCardBody => _pick(
+        'Tap a quick topic below or type a question about Sri Lankan public services.',
+        'පහත ඉක්මන් මාතෘකාවක් තෝරන්න හෝ රාජ්‍ය සේවා පිළිබඳ ප්‍රශ්නයක් ටයිප් කරන්න.',
+        'கீழே உள்ள விரைவு தலைப்பைத் தட்டவும் அல்லது அரசு சேவைகள் பற்றி கேள்வி கேட்கவும்.',
+      );
+  String get govAiInputHint => _pick(
+        'Ask a question...',
+        'ප්‍රශ්නයක් අසන්න...',
+        'கேள்வி கேளுங்கள்...',
+      );
+  String get govAiSendLabel => _pick('Send', 'යවන්න', 'அனுப்பு');
+  String get govAiClearChat => _pick('Clear chat', 'සංවාදය මකන්න', 'உரையாடலை அழி');
+  String get govAiQuickBirth =>
+      _pick('Birth certificate', 'උප්පැන්න සහතිකය', 'பிறப்புச் சான்றிதழ்');
+  String get govAiQuickPassport =>
+      _pick('Passport renewal', 'ගමන් බලපත්‍රය', 'கடவுச்சீட்டு');
+  String get govAiQuickPension =>
+      _pick('Senior pension', 'විශ්‍රාම වැටුප', 'ஓய்வூதியம்');
+  String get govAiQuickTin =>
+      _pick('TIN registration', 'TIN ලියාපදිංචිය', 'TIN பதிவு');
+  String get govAiSourcesLabel =>
+      _pick('Sources', 'මූලාශ්‍ර', 'ஆதாரங்கள்');
+  String get govAiOpenService =>
+      _pick('Open service guide', 'සේවා විස්තර බලන්න', 'சேவை வழிகாட்டியைத் திற');
+  String get govAiConnectionError => _pick(
+        'GovAI is temporarily unavailable. Check your connection and retry.',
+        'GovAI සේවාව තාවකාලිකව ලබාගත නොහැක. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+        'GovAI சேவை தற்காலிகமாக கிடைக்கவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+      );
+  String get govAiRequestError => _pick(
+        'GovAI could not complete that request. Please retry.',
+        'GovAI හට එම ඉල්ලීම සම්පූර්ණ කළ නොහැකි විය. නැවත උත්සාහ කරන්න.',
+        'GovAI அந்தக் கோரிக்கையை நிறைவேற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+      );
+  String get govAiExplainSimply =>
+      _pick('Explain simply', 'සරලව පහදන්න', 'எளிமையாக விளக்குக');
+  String get govAiGuidingDisclaimer => _pick(
+        'Reviewed public guidance · Not an official government decision.',
+        'පොදු මඟපෙන්වීමක් පමණි · නිල රාජ්‍ය තීරණයක් නොවේ.',
+        'பொது வழிகாட்டுதல் மட்டுமே · அதிகாரப்பூர்வ அரசு முடிவு அல்ல.',
+      );
+  String get govAiThinking =>
+      _pick('Preparing guidance...', 'පිළිතුර සකසමින්...', 'பதிலைத் தயாரிக்கிறது...');
+  String get govAiPrivacyBlockedLabel => _pick(
+        'Privacy protection active',
+        'පෞද්ගලිකත්ව ආරක්ෂාව සක්‍රියයි',
+        'தனியுரிமை பாதுகாப்பு செயலில் உள்ளது',
+      );
+  String get govAiDemoAnswerBadge => _pick(
+        'Demonstration information · Not an official government decision',
+        'නිරූපණ තොරතුරු · නිල රාජ්‍ය තීරණයක් නොවේ',
+        'செயல்விளக்கத் தகவல் · அதிகாரப்பூர்வ அரசு முடிவு அல்ல',
+      );
+  String get govAiSyntheticCitationBadge => _pick(
+        'Synthetic demonstration source',
+        'කෘත්‍රිම නිරූපණ මූලාශ්‍රය',
+        'செயற்கைச் செயல்விளக்க ஆதாரம்',
+      );
+  String get lifeNavigatorTitle => _pick(
+        'Life Navigator',
+        'ජීවිත මඟපෙන්වන්නා',
+        'வாழ்க்கை வழிகாட்டி',
+      );
+  String get lifeNavigatorHomeSubtitle => _pick(
+        'Newborn, travel, or retirement? Get guided government service recommendations.',
+        'නව උපතක්, විදේශ ගමන්, හෝ විශ්‍රාම ගැනීම? ඔබට අවශ්‍ය රාජ්‍ය සේවා සොයාගන්න.',
+        'குழந்தை பிறப்பு, வெளிநாட்டுப் பயணம் அல்லது ஓய்வு? தேவையான அரசு சேவைகளைக் கண்டறியுங்கள்.',
+      );
+  String get lifeNavigatorHeroHeadline => _pick(
+        'What is happening in your life?',
+        'ඔබගේ ජීවිතයේ සිදුවන්නේ කුමක්ද?',
+        'உங்கள் வாழ்க்கையில் என்ன நடக்கிறது?',
+      );
+  String get lifeNavigatorHeroBody => _pick(
+        'Pick a life event or describe your situation to see recommended Sri Lankan services and documents.',
+        'ජීවිත අවස්ථාවක් තෝරන්න හෝ විස්තර කර නිර්දේශිත ශ්‍රී ලංකා රාජ්‍ය සේවා සහ ලේඛන බලන්න.',
+        'ஒரு வாழ்க்கை நிகழ்வைத் தேர்ந்தெடுக்கவும் அல்லது விவரிக்கவும்; பரிந்துரைக்கப்படும் இலங்கை அரசு சேவைகள் மற்றும் ஆவணங்களைப் பாருங்கள்.',
+      );
+  String get lifeNavigatorSimulatedBadge => _pick(
+        'Simulated guidance · Backend Life Navigator API not connected',
+        'ආදර්ශ මඟපෙන්වීම · සේවාදායක Life Navigator API සම්බන්ධ කර නොමැත',
+        'மாதிரி வழிகாட்டல் · பின்தள Life Navigator API இணைக்கப்படவில்லை',
+      );
+  String get lifeNavigatorSelectEvent => _pick(
+        'Select a life event',
+        'ජීවිත අවස්ථාවක් තෝරන්න',
+        'வாழ்க்கை நிகழ்வைத் தேர்ந்தெடுக்கவும்',
+      );
+  String get lifeNavigatorDescribePrompt => _pick(
+        'Or describe your situation',
+        'නැතහොත් ඔබේ තත්ත්වය විස්තර කරන්න',
+        'அல்லது உங்கள் சூழ்நிலையை விவரிக்கவும்',
+      );
+  String get lifeNavigatorDescribeHint => _pick(
+        'e.g. newborn baby, passport travel, retiring',
+        'උදා: නව උපතක්, විදේශ ගමන්, විශ්‍රාම ගැනීම',
+        'எ.கா: குழந்தை பிறப்பு, கடவுச்சீட்டு பயணம், ஓய்வு',
+      );
+  String get lifeNavigatorFindServices =>
+      _pick('Find services', 'සේවා සොයන්න', 'சேவைகளைக் கண்டறி');
+  String get lifeNavigatorQueryTooShort => _pick(
+        'Please enter at least 2 characters.',
+        'කරුණාකර අවම වශයෙන් අක්ෂර 2ක් ඇතුළත් කරන්න.',
+        'குறைந்தது 2 எழுத்துகளை உள்ளிடவும்.',
+      );
+  String get lifeNavigatorQuestionsTitle =>
+      _pick('Quick questions', 'ඉක්මන් ප්‍රශ්න', 'விரைவுக் கேள்விகள்');
+  String get lifeNavigatorRecommendedTitle => _pick(
+        'Recommended for you',
+        'ඔබට නිර්දේශිත සේවා',
+        'உங்களுக்கான பரிந்துரைகள்',
+      );
+  String get lifeNavigatorRequiredDocs =>
+      _pick('Required documents', 'අවශ්‍ය ලේඛන', 'தேவையான ஆவணங்கள்');
+  String get lifeNavigatorNextActions => _pick(
+        'Recommended next steps',
+        'ඊළඟ පියවර',
+        'பரிந்துரைக்கப்பட்ட அடுத்த படிகள்',
+      );
+  String get lifeNavigatorOpenService => _pick(
+        'Open service details',
+        'සේවා විස්තර විවෘත කරන්න',
+        'சேவை விவரங்களைத் திற',
+      );
+  String get lifeNavigatorEmptyTitle => _pick(
+        'No matching life event found',
+        'ගැළපෙන ජීවිත අවස්ථාවක් හමු නොවීය',
+        'பொருந்தும் வாழ்க்கை நிகழ்வு கிடைக்கவில்லை',
+      );
+  String get lifeNavigatorEmptyBody => _pick(
+        'Try selecting one of the life events above, or ask using words like birth, passport, or retirement.',
+        'ඉහත ජීවිත අවස්ථාවක් තෝරන්න, නැතහොත් උපත, ගමන් බලපත්‍රය, හෝ විශ්‍රාම යන වචන භාවිතා කරන්න.',
+        'மேலே உள்ள வாழ்க்கை நிகழ்வுகளில் ஒன்றைத் தேர்ந்தெடுக்கவும், அல்லது பிறப்பு, கடவுச்சீட்டு, ஓய்வு போன்ற சொற்களைப் பயன்படுத்தவும்.',
+      );
+  String get lifeNavigatorResetButton => _pick(
+        'Show life events',
+        'ජීවිත අවස්ථා පෙන්වන්න',
+        'வாழ்க்கை நிகழ்வுகளைக் காட்டு',
+      );
+  String get lifeNavigatorStepsCount => _pick('steps', 'පියවර', 'படிகள்');
+  String get lifeNavigatorDemoTag =>
+      _pick('Simulated guide', 'ආදර්ශ මඟපෙන්වීම', 'மாதிரி வழிகாட்டி');
+  String get lifeNavigatorBackLabel => _pick('Back', 'ආපසු', 'பின்');
+  String get lifeNavigatorClearSearch => _pick('Clear', 'මකන්න', 'அழி');
+  String get lifeNavigatorDocsConfirmNote => _pick(
+        'Confirm the current document checklist with the responsible department in the service guide.',
+        'සේවා විස්තර පිටුවෙන් සහ අදාළ දෙපාර්තමේන්තුවෙන් වත්මන් ලේඛන ලැයිස්තුව තහවුරු කරගන්න.',
+        'சேவை வழிகாட்டியில் மற்றும் சம்பந்தப்பட்ட திணைக்களத்தில் தற்போதைய ஆவணப் பட்டியலை உறுதிப்படுத்தவும்.',
+      );
+  String get lifeNavigatorLoadError => _pick(
+        'Unable to load life events right now.',
+        'දැනට ජීවිත අවස්ථා පූරණය කළ නොහැක.',
+        'தற்போது வாழ்க்கை நிகழ்வுகளை ஏற்ற முடியவில்லை.',
+      );
+  String get lifeNavigatorGuidanceError => _pick(
+        'Unable to load service recommendations right now.',
+        'දැනට නිර්දේශිත සේවා පූරණය කළ නොහැක.',
+        'தற்போது பரிந்துரைக்கப்பட்ட சேவைகளை ஏற்ற முடியவில்லை.',
+      );
+  String get journeyPlannerTitle =>
+      _pick('Journey Planner', 'ගමන් සැලසුම්කරු', 'பயணத் திட்டமிடல்');
+  String get journeyPlannerPlanService => _pick(
+        'Plan this service',
+        'මෙම සේවාව සැලසුම් කරන්න',
+        'இந்தச் சேவைக்கான திட்டத்தைப் பாருங்கள்',
+      );
+  String get journeyPlannerPreviewBadge => _pick(
+        'Informational preview · Not saved · Nothing is submitted',
+        'තොරතුරු පෙරදසුන · සුරැකෙන්නේ නැත · කිසිදු අයදුම්පතක් ඉදිරිපත් නොවේ',
+        'தகவல் முன்னோட்டம் · சேமிக்கப்படாது · விண்ணப்பம் சமர்ப்பிக்கப்படாது',
+      );
+  String get journeyPlannerDemoBadge => _pick(
+        'Prototype catalogue data · Confirm current details with the responsible department',
+        'මූලාකෘති නාමාවලි දත්ත · වත්මන් විස්තර අදාළ දෙපාර්තමේන්තුවෙන් තහවුරු කරන්න',
+        'முன்மாதிரி சேவைப் பட்டியல் தரவு · தற்போதைய விவரங்களைத் தொடர்புடைய திணைக்களத்தில் உறுதிப்படுத்தவும்',
+      );
+  String get journeyPlannerDisclaimer => _pick(
+        'This preview is for information only. It does not confirm eligibility or submit an application.',
+        'මෙම පෙරදසුන තොරතුරු සඳහා පමණි. එය සුදුසුකම් තහවුරු කිරීමක් හෝ අයදුම්පතක් ඉදිරිපත් කිරීමක් නොවේ.',
+        'இந்த முன்னோட்டம் தகவலுக்காக மட்டுமே. இது தகுதியை உறுதிப்படுத்தவோ விண்ணப்பத்தைச் சமர்ப்பிக்கவோ இல்லை.',
+      );
+  String get journeyPlannerServiceId =>
+      _pick('Service ID', 'සේවා හැඳුනුම් අංකය', 'சேவை அடையாள எண்');
+  String get journeyPlannerSteps =>
+      _pick('Steps', 'පියවර', 'படிகள்');
+  String get journeyPlannerStepLabel =>
+      _pick('Step', 'පියවර', 'படி');
+  String get journeyPlannerDocuments =>
+      _pick('Required documents', 'අවශ්‍ය ලේඛන', 'தேவையான ஆவணங்கள்');
+  String get journeyPlannerNoSteps => _pick(
+        'No steps are available in this preview.',
+        'මෙම පෙරදසුනේ පියවර තොරතුරු නොමැත.',
+        'இந்த முன்னோட்டத்தில் படிகள் எதுவும் இல்லை.',
+      );
+  String get journeyPlannerNoDocuments => _pick(
+        'The catalogue does not provide a document list for this service. Confirm requirements with the responsible department.',
+        'මෙම සේවාව සඳහා නාමාවලිය ලේඛන ලැයිස්තුවක් සපයන්නේ නැත. අවශ්‍යතා අදාළ දෙපාර්තමේන්තුවෙන් තහවුරු කරන්න.',
+        'இந்தச் சேவைப் பட்டியலில் ஆவணப் பட்டியல் வழங்கப்படவில்லை. தேவைகளைத் தொடர்புடைய திணைக்களத்தில் உறுதிப்படுத்தவும்.',
+      );
+  String get journeyPlannerSource =>
+      _pick('Source and verification', 'මූලාශ්‍රය සහ සත්‍යාපනය', 'ஆதாரம் மற்றும் சரிபார்ப்பு');
+  String get journeyPlannerSourceVerified => _pick(
+        'Source record marked verified',
+        'මූලාශ්‍ර වාර්තාව තහවුරු කර ඇත',
+        'ஆதாரப் பதிவு சரிபார்க்கப்பட்டதாகக் குறிக்கப்பட்டுள்ளது',
+      );
+  String get journeyPlannerSourceSyntheticDemo => _pick(
+        'Source marked as synthetic demo',
+        'මූලාශ්‍රය කෘත්‍රිම ආදර්ශයක් ලෙස සලකුණු කර ඇත',
+        'ஆதாரம் செயற்கை மாதிரியாகக் குறிக்கப்பட்டுள்ளது',
+      );
+  String get journeyPlannerSourceUnverified => _pick(
+        'Source record not verified',
+        'මූලාශ්‍ර වාර්තාව තහවුරු කර නැත',
+        'ஆதாரப் பதிவு சரிபார்க்கப்படவில்லை',
+      );
+  String get journeyPlannerSourceUnknown => _pick(
+        'Verification status unavailable',
+        'සත්‍යාපන තත්ත්වය ලබාගත නොහැක',
+        'சரிபார்ப்பு நிலை கிடைக்கவில்லை',
+      );
+  String get journeyPlannerSourceStatusNote => _pick(
+        'This describes the catalogue source only. It does not mean GovSavi is an official government channel or determine eligibility.',
+        'මෙය නාමාවලි මූලාශ්‍රය පමණක් විස්තර කරයි. GovSavi නිල රාජ්‍ය නාලිකාවක් බව හෝ ඔබේ සුදුසුකම් තීරණය කරන බව මෙයින් අදහස් නොවේ.',
+        'இது சேவைப் பட்டியல் ஆதாரத்தை மட்டுமே குறிக்கிறது. GovSavi அதிகாரப்பூர்வ அரசு சேனல் என்பதையோ உங்கள் தகுதியையோ இது தீர்மானிக்காது.',
+      );
+  String get journeyPlannerLastReviewed =>
+      _pick('Last reviewed', 'අවසන් වරට සමාලෝචනය කළේ', 'கடைசியாக மதிப்பாய்வு செய்தது');
+  String get journeyPlannerFallbackNotice => _pick(
+        'Some catalogue information is shown in English because a translation is unavailable.',
+        'පරිවර්තනයක් නොමැති නිසා සමහර නාමාවලි තොරතුරු ඉංග්‍රීසියෙන් පෙන්විය හැක.',
+        'மொழிபெயர்ப்பு இல்லாததால் சில சேவைப் பட்டியல் தகவல்கள் ஆங்கிலத்தில் காட்டப்படலாம்.',
+      );
+  String get journeyPlannerUnavailableService => _pick(
+        'A preview is not available for this service.',
+        'මෙම සේවාව සඳහා පෙරදසුනක් නොමැත.',
+        'இந்தச் சேவைக்கான முன்னோட்டம் கிடைக்கவில்லை.',
+      );
+  String get journeyPlannerLoadError => _pick(
+        'Unable to load this journey preview. Please try again.',
+        'මෙම ගමන් පෙරදසුන පූරණය කළ නොහැක. නැවත උත්සාහ කරන්න.',
+        'இந்த பயண முன்னோட்டத்தை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+      );
+  String get journeyPlannerInvalidRequest => _pick(
+        'This service preview request is invalid. Check the selected service and try again.',
+        'මෙම සේවා පෙරදසුන් ඉල්ලීම වලංගු නොවේ. තෝරාගත් සේවාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+        'இந்தச் சேவை முன்னோட்டக் கோரிக்கை தவறானது. தேர்ந்தெடுத்த சேவையைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+      );
+  String get journeyPlannerServiceUnavailable => _pick(
+        'The service catalogue is temporarily unavailable. Please try again.',
+        'සේවා නාමාවලිය තාවකாலිකව ලබාගත නොහැක. නැවත උත්සාහ කරන්න.',
+        'சேவைப் பட்டியல் தற்காலிகமாக கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.',
+      );
+  String get journeyPlannerPreviewOnly => _pick(
+        'Preview only. This does not create or submit a government application.',
+        'පෙරදසුනක් පමණි. මෙය රාජ්‍ය අයදුම්පතක් සාදන්නේ හෝ ඉදිරිපත් කරන්නේ නැත.',
+        'முன்னோட்டம் மட்டுமே. இது அரசு விண்ணப்பத்தை உருவாக்கவோ சமர்ப்பிக்கவோ செய்யாது.',
+      );
+  String get journeyPlannerNoSources => _pick(
+        'Source references are not available in this catalogue preview.',
+        'මෙම නාමාවලි පෙරදසුනේ මූලාශ්‍ර යොමු නොමැත.',
+        'இந்தச் சேவைப் பட்டியல் முன்னோட்டத்தில் ஆதாரக் குறிப்புகள் இல்லை.',
+      );
+  String get journeyPlannerReviewDue => _pick(
+        'Review due',
+        'නැවත සමාලෝචනය කළ යුතු දිනය',
+        'மதிப்பாய்வு செய்ய வேண்டிய தேதி',
       );
   String get activityPlaceholderTitle => _pick(
         'Application Activity',

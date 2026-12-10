@@ -35,9 +35,19 @@ class ApiErrorDetail {
   const ApiErrorDetail({this.location, this.code});
 
   factory ApiErrorDetail.fromJson(Map<String, dynamic> json) {
+    final rawLocation = json['location'];
+    final location = switch (rawLocation) {
+      String value => value,
+      List values => values
+          .where((value) => value is String || value is int)
+          .map((value) => value.toString())
+          .join('.'),
+      _ => null,
+    };
+    final rawCode = json['code'];
     return ApiErrorDetail(
-      location: json['location'] as String?,
-      code: json['code'] as String?,
+      location: location == null || location.isEmpty ? null : location,
+      code: rawCode is String ? rawCode : null,
     );
   }
 
