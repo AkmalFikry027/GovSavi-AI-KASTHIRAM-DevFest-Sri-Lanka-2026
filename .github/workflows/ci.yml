@@ -62,6 +62,30 @@ jobs:
         working-directory: apps/mobile
         run: flutter test
 
+      - name: Diagnose Android embedding manifest
+        working-directory: apps/mobile
+        run: |
+          printf 'Working directory: '
+          pwd
+          printf 'Android project files:\n'
+          find android -maxdepth 6 -type f \( -name 'settings.gradle' -o -name 'settings.gradle.kts' -o -name 'build.gradle' -o -name 'build.gradle.kts' -o -name 'AndroidManifest.xml' \) -print | sort
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml").resolve()
+          print(f"Flutter expected app manifest: {manifest}")
+          print(f"Manifest exists: {manifest.is_file()}")
+          root = ET.parse(manifest).getroot()
+          android = "{http://schemas.android.com/apk/res/android}"
+          print("Application android:name:", next((node.get(android + "name") for node in root.iter("application")), None))
+          print("Flutter embedding metadata:", [
+              (node.get(android + "name"), node.get(android + "value"))
+              for node in root.iter("meta-data")
+              if node.get(android + "name") == "flutterEmbedding"
+          ])
+          PY
+
       - name: Build Android debug APK
         working-directory: apps/mobile
         run: flutter build apk --debug --verbose
