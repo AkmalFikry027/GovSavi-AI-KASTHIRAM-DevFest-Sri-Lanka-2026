@@ -2,6 +2,9 @@ name: Temporary mobile formatting patch
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/govai-assistant-api
 
 permissions:
   contents: read
