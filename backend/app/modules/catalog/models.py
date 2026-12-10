@@ -4,12 +4,34 @@ All models are immutable and support Sinhala, Tamil, and English representations
 along with explicit source verification and demonstration safety metadata.
 """
 
+from datetime import date
 from enum import StrEnum
 from typing import Self
+from urllib.parse import urlsplit
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
+from app.modules.catalog.search import build_service_search_keywords
 from app.shared.schemas.domain import DomainModel, SupportedLanguage
+
+
+def _valid_iso_date(value: str | None) -> str | None:
+    if value is None:
+        return None
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        raise ValueError("date must be a valid ISO 8601 calendar date") from None
+    return value
+
+
+def _https_url(value: str | None) -> str | None:
+    if value is None:
+        return None
+    parsed = urlsplit(value)
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise ValueError("source URLs must be absolute HTTPS URLs")
+    return value
 
 
 class ServiceCategory(StrEnum):
@@ -46,6 +68,16 @@ class SourceReference(DomainModel):
     title: str = Field(..., min_length=1)
     url: str = Field(..., min_length=1)
     accessed_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+    @field_validator("url")
+    @classmethod
+    def validate_url(cls, value: str) -> str:
+        return _https_url(value) or value
+
+    @field_validator("accessed_date")
+    @classmethod
+    def validate_accessed_date(cls, value: str) -> str:
+        return _valid_iso_date(value) or value
 
 
 class MultilingualText(DomainModel):
@@ -96,6 +128,16 @@ class SourceMetadata(DomainModel):
         ),
         description="Public notice clarifying source authority or demonstration status",
     )
+
+    @field_validator("source_url")
+    @classmethod
+    def validate_source_url(cls, value: str | None) -> str | None:
+        return _https_url(value)
+
+    @field_validator("last_reviewed_date", "effective_date", "review_due_date")
+    @classmethod
+    def validate_metadata_dates(cls, value: str | None) -> str | None:
+        return _valid_iso_date(value)
 
 
 class FeeItem(DomainModel):
@@ -172,6 +214,25 @@ class Department(DomainModel):
     )
     source_metadata: SourceMetadata
 
+    @field_validator("official_website")
+    @classmethod
+    def validate_official_website(cls, value: str | None) -> str | None:
+        return _https_url(value)
+
+    @field_validator("record_updated_date")
+    @classmethod
+    def validate_record_updated_date(cls, value: str | None) -> str | None:
+        return _valid_iso_date(value)
+
+    @model_validator(mode="after")
+    def require_provenance_for_official_status(self) -> Self:
+        if (
+            self.source_metadata.verification_status is VerificationStatus.VERIFIED_OFFICIAL
+            and not self.source_metadata.source_references
+        ):
+            raise ValueError("Officially verified departments must include source references")
+        return self
+
 
 class GovernmentService(DomainModel):
     """Complete representation of a government service published in the catalogue."""
@@ -202,9 +263,48 @@ class GovernmentService(DomainModel):
     )
     source_metadata: SourceMetadata
 
+    @model_validator(mode="before")
+    @classmethod
+    def derive_search_keywords(cls, value: object) -> object:
+        """Persist searchable Unicode terms from every localized title and summary."""
+        if not isinstance(value, dict):
+            return value
+        data = dict(value)
+
+        def localized(field: str) -> dict[str, object]:
+            text = data.get(field)
+            if isinstance(text, MultilingualText):
+                return text.model_dump()
+            return text if isinstance(text, dict) else {}
+
+        curated = data.get("search_keywords", [])
+        data["search_keywords"] = build_service_search_keywords(
+            service_id=str(data.get("service_id", "")),
+            department_id=str(data.get("department_id", "")),
+            title=localized("title"),
+            description=localized("description"),
+            curated_keywords=curated if isinstance(curated, list | tuple) else [],
+        )
+        return data
+
+    @field_validator("official_url")
+    @classmethod
+    def validate_official_url(cls, value: str | None) -> str | None:
+        return _https_url(value)
+
+    @field_validator("record_updated_date")
+    @classmethod
+    def validate_record_updated_date(cls, value: str | None) -> str | None:
+        return _valid_iso_date(value)
+
     @model_validator(mode="after")
     def validate_application_step_order(self) -> Self:
         step_numbers = [step.step_number for step in self.application_steps]
         if step_numbers != sorted(set(step_numbers)):
             raise ValueError("Application steps must have unique, increasing step numbers")
+        if (
+            self.source_metadata.verification_status is VerificationStatus.VERIFIED_OFFICIAL
+            and not self.source_metadata.source_references
+        ):
+            raise ValueError("Officially verified services must include source references")
         return self

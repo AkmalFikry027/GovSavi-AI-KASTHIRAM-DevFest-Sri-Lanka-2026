@@ -9,6 +9,8 @@ services and departments in Cloud Firestore collections:
 import logging
 from typing import Any
 
+from google.cloud.firestore_v1.base_query import FieldFilter
+
 from app.db.firestore import FirestoreClientProvider
 from app.modules.catalog.models import (
     Department,
@@ -16,11 +18,13 @@ from app.modules.catalog.models import (
     ServiceCategory,
 )
 from app.modules.catalog.repository import CatalogRepository
+from app.modules.catalog.search import expand_search_terms
 
 logger = logging.getLogger(__name__)
 
 SERVICES_COLLECTION = "government_services"
 DEPARTMENTS_COLLECTION = "government_departments"
+MAX_PAGE_SIZE = 50
 
 
 class FirestoreCatalogRepository(CatalogRepository):
@@ -39,6 +43,31 @@ class FirestoreCatalogRepository(CatalogRepository):
             )
             raise RuntimeError("Database connection unavailable") from None
 
+    @staticmethod
+    def _count(query: Any) -> int:
+        """Return an exact filtered count without downloading matching documents."""
+        results = query.count(alias="total").get()
+        if not results:
+            return 0
+        result = results[0]
+        if isinstance(result, list | tuple):
+            if not result:
+                return 0
+            result = result[0]
+        return int(result.value)
+
+    @staticmethod
+    def _where(query: Any, field: str, operator: str, value: Any) -> Any:
+        """Build a Firestore filter without the deprecated positional where API."""
+        return query.where(filter=FieldFilter(field, operator, value))
+
+    @staticmethod
+    def _page_query(query: Any, *, id_field: str, limit: int, offset: int) -> Any:
+        """Apply stable ordering and enforce a hard document-read limit."""
+        safe_limit = min(max(limit, 1), MAX_PAGE_SIZE)
+        safe_offset = max(offset, 0)
+        return query.order_by(id_field).offset(safe_offset).limit(safe_limit)
+
     async def list_services(
         self,
         category: ServiceCategory | None = None,
@@ -51,19 +80,17 @@ class FirestoreCatalogRepository(CatalogRepository):
         try:
             query = client.collection(SERVICES_COLLECTION)
             if published_only:
-                query = query.where("is_published", "==", True)
+                query = self._where(query, "is_published", "==", True)
             if category:
-                query = query.where("category", "==", category.value)
+                query = self._where(query, "category", "==", category.value)
             if department_id:
-                query = query.where("department_id", "==", department_id)
+                query = self._where(query, "department_id", "==", department_id)
 
-            # Firestore queries return documents; order by service_id for consistency
-            docs = list(query.stream())
-            total = len(docs)
-            paged_docs = docs[offset : offset + limit]
+            total = self._count(query)
+            paged_query = self._page_query(query, id_field="service_id", limit=limit, offset=offset)
 
             services: list[GovernmentService] = []
-            for doc in paged_docs:
+            for doc in paged_query.stream():
                 data = doc.to_dict()
                 if data:
                     services.append(GovernmentService.model_validate(data))
@@ -100,42 +127,38 @@ class FirestoreCatalogRepository(CatalogRepository):
         offset: int = 0,
         published_only: bool = True,
     ) -> tuple[list[GovernmentService], int]:
-        """Search services using keyword matching across cached or streamed records.
-
-        Note: Cloud Firestore lacks native arbitrary full-text search. We filter candidates
-        matching keyword tokens or text matches across multilingual fields in Python.
-        """
-        # Retrieve candidate services with base filters
-        candidates, _ = await self.list_services(
-            category=category,
-            department_id=department_id,
-            limit=100,  # Bounded retrieval for in-memory token matching
-            offset=0,
-            published_only=published_only,
-        )
-
-        query_terms = [t.strip().lower() for t in query.split() if t.strip()]
+        """Use indexed normalized catalogue terms instead of scanning the collection."""
+        query_terms = expand_search_terms(query)
         if not query_terms:
             return [], 0
 
-        matched: list[GovernmentService] = []
-        for srv in candidates:
-            haystack: list[str] = [
-                srv.service_id.lower(),
-                srv.title.en.lower(),
-                (srv.title.si or "").lower(),
-                (srv.title.ta or "").lower(),
-                srv.description.en.lower(),
-                (srv.description.si or "").lower(),
-                (srv.description.ta or "").lower(),
+        client = self._get_client()
+        try:
+            query_ref = client.collection(SERVICES_COLLECTION)
+            if published_only:
+                query_ref = self._where(query_ref, "is_published", "==", True)
+            if category:
+                query_ref = self._where(query_ref, "category", "==", category.value)
+            if department_id:
+                query_ref = self._where(query_ref, "department_id", "==", department_id)
+            query_ref = self._where(query_ref, "search_keywords", "array_contains_any", query_terms)
+
+            total = self._count(query_ref)
+            paged_query = self._page_query(
+                query_ref, id_field="service_id", limit=limit, offset=offset
+            )
+            services = [
+                GovernmentService.model_validate(data)
+                for doc in paged_query.stream()
+                if (data := doc.to_dict())
             ]
-            haystack.extend(k.lower() for k in srv.search_keywords)
-
-            if any(term in text for term in query_terms for text in haystack):
-                matched.append(srv)
-
-        total = len(matched)
-        return matched[offset : offset + limit], total
+            return services, total
+        except Exception as exc:
+            logger.error(
+                "Catalogue service search failed (error_type=%s)",
+                type(exc).__name__,
+            )
+            raise RuntimeError("Failed to search catalogue services") from None
 
     async def list_departments(
         self,
@@ -147,14 +170,15 @@ class FirestoreCatalogRepository(CatalogRepository):
         try:
             query = client.collection(DEPARTMENTS_COLLECTION)
             if active_only:
-                query = query.where("is_active", "==", True)
+                query = self._where(query, "is_active", "==", True)
 
-            docs = list(query.stream())
-            total = len(docs)
-            paged_docs = docs[offset : offset + limit]
+            total = self._count(query)
+            paged_query = self._page_query(
+                query, id_field="department_id", limit=limit, offset=offset
+            )
 
             departments: list[Department] = []
-            for doc in paged_docs:
+            for doc in paged_query.stream():
                 data = doc.to_dict()
                 if data:
                     departments.append(Department.model_validate(data))

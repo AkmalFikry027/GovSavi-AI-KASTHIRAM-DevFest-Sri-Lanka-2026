@@ -1,0 +1,125 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "government_services",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "service_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "government_services",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "service_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "government_services",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "department_id", "order": "ASCENDING" },
+        { "fieldPath": "service_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "government_services",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "department_id", "order": "ASCENDING" },
+        { "fieldPath": "service_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "government_departments",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_active", "order": "ASCENDING" },
+        { "fieldPath": "department_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "government_services",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "search_keywords", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "service_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "government_services",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "search_keywords", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "service_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "government_services",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "department_id", "order": "ASCENDING" },
+        { "fieldPath": "search_keywords", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "service_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "government_services",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "department_id", "order": "ASCENDING" },
+        { "fieldPath": "search_keywords", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "service_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "government_services",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "search_keywords", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "service_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "government_services",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "search_keywords", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "service_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "government_services",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "department_id", "order": "ASCENDING" },
+        { "fieldPath": "search_keywords", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "service_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "government_services",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "is_published", "order": "ASCENDING" },
+        { "fieldPath": "category", "order": "ASCENDING" },
+        { "fieldPath": "department_id", "order": "ASCENDING" },
+        { "fieldPath": "search_keywords", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "service_id", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

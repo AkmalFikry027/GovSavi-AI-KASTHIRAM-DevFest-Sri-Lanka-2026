@@ -1,7 +1,11 @@
 """Tests for catalog data models and localization logic."""
 
+import pytest
+from pydantic import ValidationError
+
 from app.modules.catalog.fixtures import get_demo_departments, get_demo_services
 from app.modules.catalog.models import (
+    Department,
     GovernmentService,
     MultilingualText,
     ServiceCategory,
@@ -78,3 +82,65 @@ def test_service_model_validation():
     assert srv.service_id == "srv_test_01"
     assert srv.is_published is True
     assert srv.is_demo is True
+
+
+def test_service_search_keywords_include_localized_titles_and_descriptions():
+    service = next(
+        item for item in get_demo_services() if item.service_id == "srv_birth_certificate_copy"
+    )
+
+    assert "birth" in service.search_keywords
+    assert "birth certificate" in service.search_keywords
+    assert "උප්පැන්න" in service.search_keywords
+    assert "கடவுச்சீட்டு" not in service.search_keywords
+
+
+def test_verified_official_service_requires_source_references():
+    with pytest.raises(ValidationError, match="must include source references"):
+        GovernmentService(
+            service_id="srv_missing_provenance",
+            department_id="dept_test",
+            category=ServiceCategory.IDENTITY_AND_TRAVEL,
+            title={"en": "Test Service"},
+            description={"en": "Test description"},
+            fee_structure={"is_free": False},
+            processing_time={"en": "Unknown"},
+            source_metadata={
+                "source_name": "Official source",
+                "source_url": "https://example.gov.lk",
+                "last_reviewed_date": "2026-12-10",
+                "verification_status": "verified_official",
+            },
+        )
+
+
+def test_verified_official_department_requires_source_references():
+    with pytest.raises(ValidationError, match="must include source references"):
+        Department(
+            department_id="dept_missing_provenance",
+            code="DMP",
+            name={"en": "Test Department"},
+            description={"en": "Test department description"},
+            source_metadata={
+                "source_name": "Official source",
+                "last_reviewed_date": "2026-12-10",
+                "verification_status": "verified_official",
+            },
+        )
+
+
+def test_source_dates_must_be_valid_calendar_dates():
+    with pytest.raises(ValidationError, match="valid ISO 8601 calendar date"):
+        GovernmentService(
+            service_id="srv_invalid_date",
+            department_id="dept_test",
+            category=ServiceCategory.IDENTITY_AND_TRAVEL,
+            title={"en": "Test Service"},
+            description={"en": "Test description"},
+            fee_structure={"is_free": False},
+            processing_time={"en": "Unknown"},
+            source_metadata={
+                "source_name": "Test source",
+                "last_reviewed_date": "2026-13-40",
+            },
+        )
