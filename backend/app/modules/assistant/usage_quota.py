@@ -69,7 +69,7 @@ class AssistantUsageQuota:
             transaction = client.transaction()
 
             @firestore.transactional
-            def update(tx):  # type: ignore[no-untyped-def]
+            def update(tx):
                 snapshots = [document.get(transaction=tx) for document in documents]
                 counts = [
                     int((snapshot.to_dict() or {}).get("count", 0)) if snapshot.exists else 0

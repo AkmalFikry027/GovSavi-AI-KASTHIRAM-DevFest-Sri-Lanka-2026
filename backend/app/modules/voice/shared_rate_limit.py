@@ -25,7 +25,7 @@ def _consume(provider: FirestoreClientProvider, firebase_uid: str) -> None:
         transaction = client.transaction()
 
         @firestore.transactional
-        def update(tx):  # type: ignore[no-untyped-def]
+        def update(tx):
             snapshot = document.get(transaction=tx)
             count = int((snapshot.to_dict() or {}).get("count", 0)) if snapshot.exists else 0
             if count >= 5:

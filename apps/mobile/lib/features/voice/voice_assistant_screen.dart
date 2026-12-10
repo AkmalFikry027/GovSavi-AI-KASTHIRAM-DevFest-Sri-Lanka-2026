@@ -16,7 +16,8 @@ class VoiceAssistantScreen extends ConsumerStatefulWidget {
   const VoiceAssistantScreen({super.key});
 
   @override
-  ConsumerState<VoiceAssistantScreen> createState() => _VoiceAssistantScreenState();
+  ConsumerState<VoiceAssistantScreen> createState() =>
+      _VoiceAssistantScreenState();
 }
 
 class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
@@ -97,25 +98,41 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
     await _deleteRecording();
     _transcript.clear();
     final dir = await getTemporaryDirectory();
-    final path = '${dir.path}/govsavi-voice-${DateTime.now().microsecondsSinceEpoch}.wav';
+    final path =
+        '${dir.path}/govsavi-voice-${DateTime.now().microsecondsSinceEpoch}.wav';
     try {
       await _recorder.start(
-        const RecordConfig(encoder: AudioEncoder.wav, sampleRate: 16000, numChannels: 1),
+        const RecordConfig(
+            encoder: AudioEncoder.wav, sampleRate: 16000, numChannels: 1),
         path: path,
       );
-      if (!mounted) { await _recorder.stop(); await _removeFile(path); return; }
-      setState(() { _filePath = path; _recording = true; _error = null; _answer = null; _sources = const []; });
+      if (!mounted) {
+        await _recorder.stop();
+        await _removeFile(path);
+        return;
+      }
+      setState(() {
+        _filePath = path;
+        _recording = true;
+        _error = null;
+        _answer = null;
+        _sources = const [];
+      });
       _timer = Timer(const Duration(seconds: 30), _stopAndTranscribe);
     } catch (_) {
       await _removeFile(path);
-      if (mounted) setState(() => _error = 'Could not start recording. Please try again.');
+      if (mounted)
+        setState(() => _error = 'Could not start recording. Please try again.');
     }
   }
 
   Future<void> _stopAndTranscribe() async {
     if (!_recording || _busy) return;
     _timer?.cancel();
-    setState(() { _recording = false; _busy = true; });
+    setState(() {
+      _recording = false;
+      _busy = true;
+    });
     try {
       final path = await _recorder.stop();
       if (path == null) throw StateError('no recording');
@@ -125,24 +142,38 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
       if (token == null || token.isEmpty) throw StateError('sign in');
       final config = ref.read(appConfigProvider);
       final language = ref.read(accessibilitySettingsProvider).language.code;
-      final request = http.MultipartRequest('POST', Uri.parse('${config.apiBaseUrl}/voice/transcriptions'))
+      final request = http.MultipartRequest(
+          'POST', Uri.parse('${config.apiBaseUrl}/voice/transcriptions'))
         ..headers['Authorization'] = 'Bearer $token'
         ..fields['consent_to_google_processing'] = 'true'
         ..fields['language'] = language
-        ..files.add(await http.MultipartFile.fromPath('file', path, filename: 'recording.wav'));
-      final streamed = await _uploadClient.send(request).timeout(const Duration(seconds: 60));
+        ..files.add(await http.MultipartFile.fromPath('file', path,
+            filename: 'recording.wav'));
+      final streamed = await _uploadClient
+          .send(request)
+          .timeout(const Duration(seconds: 60));
       final response = await http.Response.fromStream(streamed);
       if (response.statusCode != 200) throw StateError('transcription failed');
       final decoded = _decode(response.body);
       final text = decoded['transcript'];
-      if (text is! String || text.trim().isEmpty) throw StateError('empty transcript');
+      if (text is! String || text.trim().isEmpty)
+        throw StateError('empty transcript');
       if (!mounted) return;
-      setState(() { _transcript.text = text; _error = null; });
+      setState(() {
+        _transcript.text = text;
+        _error = null;
+      });
     } catch (_) {
-      if (mounted) setState(() => _error = 'Transcription failed. Try again or type your question.');
+      if (mounted)
+        setState(() =>
+            _error = 'Transcription failed. Try again or type your question.');
     } finally {
       await _deleteRecording();
-      if (mounted) setState(() { _busy = false; _consent = false; });
+      if (mounted)
+        setState(() {
+          _busy = false;
+          _consent = false;
+        });
     }
   }
 
@@ -153,25 +184,34 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
   Future<void> _confirm() async {
     final question = _transcript.text.trim();
     if (question.isEmpty || _busy) return;
-    setState(() { _busy = true; _error = null; });
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
       final language = ref.read(accessibilitySettingsProvider).language.code;
       final result = await ref.read(apiClientProvider).postJson(
-        '/assistant/answers',
-        body: {'question': question, 'preferred_language': language},
-        authenticated: true,
-      );
+            '/assistant/answers',
+            body: {'question': question, 'preferred_language': language},
+            authenticated: true,
+          );
       if (!mounted) return;
       final citations = result['citations'];
       setState(() {
         _answer = result['answer'] as String? ?? '';
         _sources = citations is List
-            ? citations.whereType<Map>().map((c) => '${c['source_title'] ?? ''}: ${c['source_url'] ?? ''}')
-                .where((s) => s != ': ').toList()
+            ? citations
+                .whereType<Map>()
+                .map((c) =>
+                    '${c['source_title'] ?? ''}: ${c['source_url'] ?? ''}')
+                .where((s) => s != ': ')
+                .toList()
             : const [];
       });
     } catch (_) {
-      if (mounted) setState(() => _error = 'GovAI could not answer. Your transcript remains editable.');
+      if (mounted)
+        setState(() => _error =
+            'GovAI could not answer. Your transcript remains editable.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -182,52 +222,75 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
     final authenticated = ref.watch(authSessionProvider).isAuthenticated;
     final enabled = ref.watch(appConfigProvider).voiceInputEnabled;
     return Scaffold(
-      appBar: AppBar(title: Text(_label('GovAI voice', 'GovAI හඬ', 'GovAI குரல்'))),
+      appBar:
+          AppBar(title: Text(_label('GovAI voice', 'GovAI හඬ', 'GovAI குரல்'))),
       body: ListView(padding: const EdgeInsets.all(20), children: [
         Text(_label(
           'Audio is sent to Google for transcription after you consent. Do not record identity numbers or secrets.',
           'ඔබ එකඟ වූ පසු හඬ පටිගත කිරීම Google වෙත පිටපත් කිරීම සඳහා යවනු ලැබේ. හැඳුනුම් අංක හෝ රහස් පටිගත නොකරන්න.',
           'நீங்கள் ஒப்புக்கொண்ட பிறகு ஒலி எழுத்தாக்கத்திற்காக Google-க்கு அனுப்பப்படும். அடையாள எண்கள் அல்லது ரகசியங்களைப் பதிவு செய்ய வேண்டாம்.',
         )),
-        if (!enabled) Text(_label('Voice recording is disabled in this build.',
-          'මෙම අනුවාදයේ හඬ පටිගත කිරීම අක්‍රියයි.',
-          'இந்தப் பதிப்பில் குரல் பதிவு முடக்கப்பட்டுள்ளது.')),
+        if (!enabled)
+          Text(_label(
+              'Voice recording is disabled in this build.',
+              'මෙම අනුවාදයේ හඬ පටිගත කිරීම අක්‍රියයි.',
+              'இந்தப் பதிப்பில் குரல் பதிவு முடக்கப்பட்டுள்ளது.')),
         CheckboxListTile(
           value: _consent,
-          title: Text(_label('I agree to send this recording to Google for transcription.',
-            'මෙම පටිගත කිරීම පිටපත් කිරීම සඳහා Google වෙත යැවීමට මම එකඟ වෙමි.',
-            'இந்தப் பதிவை எழுத்தாக்கத்திற்காக Google-க்கு அனுப்ப ஒப்புக்கொள்கிறேன்.')),
-          onChanged: _recording || _busy ? null : (value) => setState(() => _consent = value ?? false),
+          title: Text(_label(
+              'I agree to send this recording to Google for transcription.',
+              'මෙම පටිගත කිරීම පිටපත් කිරීම සඳහා Google වෙත යැවීමට මම එකඟ වෙමි.',
+              'இந்தப் பதிவை எழுத்தாக்கத்திற்காக Google-க்கு அனுப்ப ஒப்புக்கொள்கிறேன்.')),
+          onChanged: _recording || _busy
+              ? null
+              : (value) => setState(() => _consent = value ?? false),
         ),
-        if (!authenticated) Text(_label('Sign in to use the microphone.',
-          'මයික්‍රෆෝනය භාවිත කිරීමට පිවිසෙන්න.',
-          'ஒலிவாங்கியைப் பயன்படுத்த உள்நுழையவும்.')),
+        if (!authenticated)
+          Text(_label(
+              'Sign in to use the microphone.',
+              'මයික්‍රෆෝනය භාවිත කිරීමට පිවිසෙන්න.',
+              'ஒலிவாங்கியைப் பயன்படுத்த உள்நுழையவும்.')),
         FilledButton.icon(
-          onPressed: !enabled || !authenticated || !_consent || _busy ? null : (_recording ? _stopAndTranscribe : _start),
+          onPressed: !enabled || !authenticated || !_consent || _busy
+              ? null
+              : (_recording ? _stopAndTranscribe : _start),
           icon: Icon(_recording ? Icons.stop : Icons.mic),
           label: Text(_recording
-            ? _label('Stop recording', 'පටිගත කිරීම නවත්වන්න', 'பதிவை நிறுத்து')
-            : _label('Record up to 30 seconds', 'තත්පර 30ක් දක්වා පටිගත කරන්න', '30 வினாடிகள் வரை பதிவு செய்')),
+              ? _label(
+                  'Stop recording', 'පටිගත කිරීම නවත්වන්න', 'பதிவை நிறுத்து')
+              : _label(
+                  'Record up to 30 seconds',
+                  'තත්පර 30ක් දක්වා පටිගත කරන්න',
+                  '30 வினாடிகள் வரை பதிவு செய்')),
         ),
         const SizedBox(height: 20),
         TextField(
           controller: _transcript,
           maxLines: 4,
           maxLength: 2000,
-          decoration: InputDecoration(labelText: _label('Review or edit your transcript',
-            'පිටපත පරීක්ෂා කර සංස්කරණය කරන්න',
-            'எழுத்தாக்கத்தைச் சரிபார்க்கவும் அல்லது திருத்தவும்'),
-            border: const OutlineInputBorder()),
+          decoration: InputDecoration(
+              labelText: _label(
+                  'Review or edit your transcript',
+                  'පිටපත පරීක්ෂා කර සංස්කරණය කරන්න',
+                  'எழுத்தாக்கத்தைச் சரிபார்க்கவும் அல்லது திருத்தவும்'),
+              border: const OutlineInputBorder()),
         ),
-        Text(_label('Your question is sent to GovAI only when you press Confirm and ask.',
-          'ඔබ තහවුරු කර අසන්න ඔබන විට පමණක් ප්‍රශ්නය GovAI වෙත යැවේ.',
-          'உறுதிசெய்து கேள் என்பதை அழுத்தினால் மட்டுமே உங்கள் கேள்வி GovAI-க்கு அனுப்பப்படும்.')),
-        FilledButton(onPressed: _busy ? null : _confirm,
-          child: Text(_label('Confirm and ask GovAI', 'තහවුරු කර GovAI වෙතින් අසන්න',
-            'உறுதிசெய்து GovAI-யிடம் கேள்'))),
+        Text(_label(
+            'Your question is sent to GovAI only when you press Confirm and ask.',
+            'ඔබ තහවුරු කර අසන්න ඔබන විට පමණක් ප්‍රශ්නය GovAI වෙත යැවේ.',
+            'உறுதிசெய்து கேள் என்பதை அழுத்தினால் மட்டுமே உங்கள் கேள்வி GovAI-க்கு அனுப்பப்படும்.')),
+        FilledButton(
+            onPressed: _busy ? null : _confirm,
+            child: Text(_label(
+                'Confirm and ask GovAI',
+                'තහවුරු කර GovAI වෙතින් අසන්න',
+                'உறுதிசெய்து GovAI-யிடம் கேள்'))),
         if (_busy) const Center(child: CircularProgressIndicator()),
-        if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-        if (_answer != null) Semantics(label: 'GovAI answer', child: Text(_answer!)),
+        if (_error != null)
+          Text(_error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        if (_answer != null)
+          Semantics(label: 'GovAI answer', child: Text(_answer!)),
         for (final source in _sources) SelectableText('Source: $source'),
       ]),
     );
