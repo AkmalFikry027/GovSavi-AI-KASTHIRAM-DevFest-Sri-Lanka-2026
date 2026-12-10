@@ -339,80 +339,81 @@ class _LifeNavigatorHeader extends StatelessWidget {
             ? constraints.maxWidth
             : MediaQuery.of(context).size.width;
         return Container(
-      width: width,
-      padding: const EdgeInsets.fromLTRB(
-        AppConstants.pagePadding,
-        AppConstants.spaceMd,
-        AppConstants.pagePadding,
-        AppConstants.spaceLg,
-      ),
-      decoration: BoxDecoration(
-        color: headerBg,
-        borderRadius: const BorderRadius.vertical(
-          bottom: Radius.circular(AppConstants.radiusXl),
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+          width: width,
+          padding: const EdgeInsets.fromLTRB(
+            AppConstants.pagePadding,
+            AppConstants.spaceMd,
+            AppConstants.pagePadding,
+            AppConstants.spaceLg,
+          ),
+          decoration: BoxDecoration(
+            color: headerBg,
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(AppConstants.radiusXl),
+            ),
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                IconButton(
-                  tooltip: backLabel,
-                  constraints: const BoxConstraints(
-                    minWidth: AppConstants.minTouchTarget,
-                    minHeight: AppConstants.minTouchTarget,
-                  ),
-                  style: IconButton.styleFrom(backgroundColor: chipBg),
-                  onPressed: onBack,
-                  icon: Icon(Icons.arrow_back_rounded, color: headerFg),
+                Row(
+                  children: [
+                    IconButton(
+                      tooltip: backLabel,
+                      constraints: const BoxConstraints(
+                        minWidth: AppConstants.minTouchTarget,
+                        minHeight: AppConstants.minTouchTarget,
+                      ),
+                      style: IconButton.styleFrom(backgroundColor: chipBg),
+                      onPressed: onBack,
+                      icon: Icon(Icons.arrow_back_rounded, color: headerFg),
+                    ),
+                    const SizedBox(width: AppConstants.spaceSm),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: headerFg,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppConstants.spaceSm),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: headerFg,
+                const SizedBox(height: AppConstants.spaceMd),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Semantics(
+                    button: true,
+                    label: languageLabel,
+                    child: ActionChip(
+                      backgroundColor: chipBg,
+                      side: const BorderSide(color: GovSaviColors.goldAccent),
+                      label: Text(
+                        languageBadge,
+                        style: TextStyle(
+                          color: headerFg,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      onPressed: onCycleLanguage,
                     ),
                   ),
+                ),
+                const SizedBox(height: AppConstants.spaceSm),
+                Text(
+                  headline,
+                  style:
+                      theme.textTheme.headlineMedium?.copyWith(color: headerFg),
+                ),
+                const SizedBox(height: AppConstants.spaceXs),
+                Text(
+                  body,
+                  style: theme.textTheme.bodySmall?.copyWith(color: subFg),
                 ),
               ],
             ),
-            const SizedBox(height: AppConstants.spaceMd),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Semantics(
-                button: true,
-                label: languageLabel,
-                child: ActionChip(
-                  backgroundColor: chipBg,
-                  side: const BorderSide(color: GovSaviColors.goldAccent),
-                  label: Text(
-                    languageBadge,
-                    style: TextStyle(
-                      color: headerFg,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  onPressed: onCycleLanguage,
-                ),
-              ),
-            ),
-            const SizedBox(height: AppConstants.spaceSm),
-            Text(
-              headline,
-              style: theme.textTheme.headlineMedium?.copyWith(color: headerFg),
-            ),
-            const SizedBox(height: AppConstants.spaceXs),
-            Text(
-              body,
-              style: theme.textTheme.bodySmall?.copyWith(color: subFg),
-            ),
-          ],
-        ),
-      ),
+          ),
         );
       },
     );
