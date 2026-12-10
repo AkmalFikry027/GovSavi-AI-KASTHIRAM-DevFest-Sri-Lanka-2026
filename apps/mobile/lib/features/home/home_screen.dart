@@ -88,7 +88,8 @@ class HomeScreen extends ConsumerWidget {
                         label: l10n.serverHealthOffline,
                       ),
                       data: (health) => GovSaviStatusBadge.verified(
-                        label: '${l10n.serverHealthOnline} (v${health.version})',
+                        label:
+                            '${l10n.serverHealthOnline} (v${health.version})',
                       ),
                     ),
                   ],
@@ -105,6 +106,46 @@ class HomeScreen extends ConsumerWidget {
             ),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                GovSaviCard(
+                  borderColor: theme.colorScheme.outline,
+                  onTap: () => context.push('/life-navigator'),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: GovSaviColors.primary,
+                          borderRadius:
+                              BorderRadius.circular(AppConstants.radiusMd),
+                        ),
+                        child: const Icon(
+                          Icons.explore_outlined,
+                          color: GovSaviColors.onPrimary,
+                        ),
+                      ),
+                      const SizedBox(width: AppConstants.spaceMd),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.lifeNavigatorTitle,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              l10n.lifeNavigatorHomeSubtitle,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.arrow_forward_rounded),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppConstants.spaceLg),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -225,8 +266,8 @@ class HomeScreen extends ConsumerWidget {
                                       item.isFree
                                           ? l10n.servicesFree
                                           : l10n.servicesFeeApplied,
-                                      style: theme.textTheme.labelMedium
-                                          ?.copyWith(
+                                      style:
+                                          theme.textTheme.labelMedium?.copyWith(
                                         color: GovSaviColors.primary,
                                       ),
                                     ),

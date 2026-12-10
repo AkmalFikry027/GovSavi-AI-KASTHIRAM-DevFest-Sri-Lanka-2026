@@ -79,7 +79,8 @@ void main() {
     );
     await expectLater(
       repo.updateProfile(expectedVersion: 1, preferredLanguage: 'ta'),
-      throwsA(isA<AppException>().having((e) => e.isConflict, 'isConflict', true)),
+      throwsA(
+          isA<AppException>().having((e) => e.isConflict, 'isConflict', true)),
     );
   });
 

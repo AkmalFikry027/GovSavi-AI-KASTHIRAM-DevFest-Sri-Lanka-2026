@@ -7,6 +7,7 @@ import 'package:govsavi_mobile/core/widgets/govsavi_widgets.dart';
 import 'package:govsavi_mobile/features/authentication/auth_state.dart';
 import 'package:govsavi_mobile/features/profile/account_models.dart';
 import 'package:govsavi_mobile/features/profile/account_repository.dart';
+import 'package:govsavi_mobile/l10n/app_localizations.dart';
 
 /// Step 11 Account Security screen: session revocation & deletion request.
 class AccountSecurityScreen extends ConsumerStatefulWidget {
@@ -68,16 +69,17 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
   Widget build(BuildContext context) {
     final session = ref.watch(authSessionProvider);
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Account Security & Privacy')),
+      appBar: AppBar(title: Text(l10n.profileAccountSecurity)),
       body: ListView(
         padding: const EdgeInsets.all(AppConstants.pagePadding),
         children: [
           if (!session.isAuthenticated)
             GovSaviCard(
               child: Text(
-                'Sign in with a Firebase account to manage active sessions or request account deletion.',
+                l10n.accountSecuritySignInRequired,
                 style: theme.textTheme.bodyMedium,
               ),
             )
@@ -90,16 +92,17 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Revoke All Sessions', style: theme.textTheme.titleMedium),
+                  Text(l10n.accountSecurityRevokeTitle,
+                      style: theme.textTheme.titleMedium),
                   const SizedBox(height: 6),
                   Text(
-                    'Signs out all active devices by revoking Firebase refresh tokens.',
+                    l10n.accountSecurityRevokeBody,
                     style: theme.textTheme.bodySmall,
                   ),
                   const SizedBox(height: AppConstants.spaceMd),
                   OutlinedButton(
                     onPressed: _busy ? null : _revokeSessions,
-                    child: const Text('Revoke all sessions'),
+                    child: Text(l10n.accountSecurityRevokeAction),
                   ),
                 ],
               ),
@@ -109,11 +112,11 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Request Account Deletion',
+                  Text(l10n.accountSecurityDeleteTitle,
                       style: theme.textTheme.titleMedium),
                   const SizedBox(height: 6),
                   Text(
-                    'Submits a deletion request and immediately restricts ordinary account access.',
+                    l10n.accountSecurityDeleteBody,
                     style: theme.textTheme.bodySmall,
                   ),
                   CheckboxListTile(
@@ -121,10 +124,10 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
                     value: _confirmDeletion,
                     onChanged: (v) =>
                         setState(() => _confirmDeletion = v ?? false),
-                    title: const Text('Confirm account deletion request'),
+                    title: Text(l10n.accountSecurityDeleteConfirm),
                   ),
                   GovSaviPrimaryButton(
-                    label: 'Submit deletion request',
+                    label: l10n.accountSecurityDeleteAction,
                     onPressed:
                         (_confirmDeletion && !_busy) ? _requestDeletion : null,
                   ),

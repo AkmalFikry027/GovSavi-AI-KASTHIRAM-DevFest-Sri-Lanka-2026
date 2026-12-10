@@ -19,14 +19,6 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
   String _query = '';
   String? _selectedCategory;
 
-  static const _categories = <({String? id, String label})>[
-    (id: null, label: 'All'),
-    (id: 'identity_and_travel', label: 'Identity & Travel'),
-    (id: 'civil_registration', label: 'Civil Registration'),
-    (id: 'tax_and_revenue', label: 'Tax & Revenue'),
-    (id: 'social_welfare_and_pensions', label: 'Pensions & Welfare'),
-  ];
-
   @override
   void dispose() {
     _searchController.dispose();
@@ -36,6 +28,16 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final categories = <({String? id, String label})>[
+      (id: null, label: l10n.servicesAllCategories),
+      (id: 'identity_and_travel', label: l10n.servicesCategoryIdentityTravel),
+      (id: 'civil_registration', label: l10n.servicesCategoryCivilRegistration),
+      (id: 'tax_and_revenue', label: l10n.servicesCategoryTaxRevenue),
+      (
+        id: 'social_welfare_and_pensions',
+        label: l10n.servicesCategoryPensionsWelfare
+      ),
+    ];
     final filter = ServiceQueryFilter(
       query: _query,
       category: _selectedCategory,
@@ -90,16 +92,15 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
               ),
               scrollDirection: Axis.horizontal,
               itemBuilder: (context, index) {
-                final cat = _categories[index];
-                final label = cat.id == null ? l10n.servicesAllCategories : cat.label;
+                final cat = categories[index];
                 return ChoiceChip(
-                  label: Text(label),
+                  label: Text(cat.label),
                   selected: _selectedCategory == cat.id,
                   onSelected: (_) => setState(() => _selectedCategory = cat.id),
                 );
               },
               separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemCount: _categories.length,
+              itemCount: categories.length,
             ),
           ),
           Expanded(
@@ -146,7 +147,8 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
                       AppConstants.pagePadding,
                       100,
                     ),
-                    itemCount: page.items.length + (page.fallbackApplied ? 1 : 0),
+                    itemCount:
+                        page.items.length + (page.fallbackApplied ? 1 : 0),
                     separatorBuilder: (_, __) =>
                         const SizedBox(height: AppConstants.spaceSm),
                     itemBuilder: (context, index) {
@@ -155,11 +157,13 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
                           label: l10n.servicesFallbackNotice,
                         );
                       }
-                      final itemIndex = page.fallbackApplied ? index - 1 : index;
+                      final itemIndex =
+                          page.fallbackApplied ? index - 1 : index;
                       final item = page.items[itemIndex];
                       return _ServiceSummaryCard(
                         item: item,
-                        onTap: () => context.push('/services/${item.serviceId}'),
+                        onTap: () =>
+                            context.push('/services/${item.serviceId}'),
                       );
                     },
                   ),
@@ -201,7 +205,8 @@ class _ServiceSummaryCard extends StatelessWidget {
                 ),
               ),
               GovSaviStatusBadge.verified(
-                label: item.isFree ? l10n.servicesFree : l10n.servicesFeeApplied,
+                label:
+                    item.isFree ? l10n.servicesFree : l10n.servicesFeeApplied,
               ),
             ],
           ),
