@@ -20,8 +20,8 @@ dependencies:
   record: ^6.0.0
   path_provider: ^2.1.5
 
-  material_ui: any
-  cupertino_ui: any
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
   connectivity_plus: ^7.3.2
