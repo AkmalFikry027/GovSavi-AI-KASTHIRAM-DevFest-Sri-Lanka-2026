@@ -11,8 +11,11 @@ from app.modules.auth.revocation import SessionRevocationService
 from app.modules.auth.schemas import SessionRevocationRequest
 from app.shared.dependencies.authentication import get_session_revocation_service
 from app.shared.dependencies.authorization import require_permission
+from app.shared.dependencies.rate_limiting import rate_limit
 
-router = APIRouter(tags=["authentication"])
+router = APIRouter(
+    tags=["authentication"], dependencies=[Depends(rate_limit("authentication", "sensitive"))]
+)
 
 
 @router.post("/auth/sessions/revoke", status_code=status.HTTP_204_NO_CONTENT)

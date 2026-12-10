@@ -23,7 +23,7 @@ spec:
               containerPort: 8000
           env:
             - name: APP_ENV
-              value: production
+              value: staging
             - name: APP_HOST
               value: 0.0.0.0
             - name: APP_PORT
@@ -37,6 +37,10 @@ spec:
             - name: JOURNEY_STORAGE_BACKEND
               value: firestore
             - name: DRAFT_STORAGE_BACKEND
+              value: firestore
+            - name: AI_RATE_LIMIT_BACKEND
+              value: firestore
+            - name: API_RATE_LIMIT_BACKEND
               value: firestore
             - name: DEMO_MODE
               value: "true"

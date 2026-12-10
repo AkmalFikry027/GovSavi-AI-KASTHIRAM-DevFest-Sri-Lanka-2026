@@ -24,6 +24,8 @@ from app.modules.applications.models import (
     ReviewConfirmation,
 )
 from app.modules.applications.repository import ApplicationDraftRepository
+from app.modules.notifications.models import NotificationKind
+from app.modules.notifications.outbox import firestore_event_data, make_outbox_event
 from app.modules.submission.models import (
     SimulatedReceipt,
     SimulatedSubmissionStatus,
@@ -34,6 +36,7 @@ from app.shared.schemas.domain import CitizenID
 
 COLLECTION = "application_drafts"
 PAGE_LIMIT = 100
+OUTBOX_COLLECTION = "notification_outbox"
 
 
 class FirestoreApplicationDraftRepository(ApplicationDraftRepository):
@@ -48,7 +51,25 @@ class FirestoreApplicationDraftRepository(ApplicationDraftRepository):
 
     def create(self, draft: ApplicationDraft) -> ApplicationDraft:
         try:
-            self._collection().document(draft.draft_id).create(draft.model_dump(mode="json"))
+            client = self._provider.get_client()
+            reference = client.collection(COLLECTION).document(draft.draft_id)
+            event = make_outbox_event(
+                draft.owner_id,
+                draft.draft_id,
+                NotificationKind.DRAFT_CREATED,
+                draft.language,
+                str(draft.version),
+                now=draft.created_at,
+            )
+            outbox_reference = client.collection(OUTBOX_COLLECTION).document(event.event_id)
+            transaction = client.transaction()
+
+            @transactional
+            def apply(tx: Any) -> None:
+                tx.create(reference, draft.model_dump(mode="json"))
+                tx.create(outbox_reference, firestore_event_data(event))
+
+            apply(transaction)
             return draft
         except db_errors.AlreadyExists:
             raise ResourceConflictError() from None
@@ -130,6 +151,9 @@ class FirestoreApplicationDraftRepository(ApplicationDraftRepository):
                     }
                 )
                 tx.set(reference, updated.model_dump(mode="json"))
+                self._enqueue_event(
+                    tx, client, updated, NotificationKind.DRAFT_UPDATED, str(version), now
+                )
                 return updated
 
             return cast(ApplicationDraft, apply(transaction))
@@ -182,6 +206,9 @@ class FirestoreApplicationDraftRepository(ApplicationDraftRepository):
                     }
                 )
                 tx.set(reference, updated.model_dump(mode="json"))
+                self._enqueue_event(
+                    tx, client, updated, NotificationKind.DOCUMENTS_UPDATED, str(version), now
+                )
                 return updated
 
             return cast(ApplicationDraft, apply(transaction))
@@ -238,6 +265,9 @@ class FirestoreApplicationDraftRepository(ApplicationDraftRepository):
                     }
                 )
                 tx.set(reference, updated.model_dump(mode="json"))
+                self._enqueue_event(
+                    tx, client, updated, NotificationKind.REVIEW_CONFIRMED, str(version), now
+                )
                 return updated
 
             return cast(ApplicationDraft, apply(transaction))
@@ -323,6 +353,14 @@ class FirestoreApplicationDraftRepository(ApplicationDraftRepository):
                 )
                 tx.set(reference, updated.model_dump(mode="json"))
                 tx.create(submission_reference, receipt.model_dump(mode="json"))
+                self._enqueue_event(
+                    tx,
+                    client,
+                    updated,
+                    NotificationKind.SUBMISSION_RECEIVED,
+                    receipt.receipt_id,
+                    now,
+                )
                 return receipt
 
             return cast(SimulatedReceipt, apply(transaction))
@@ -408,6 +446,19 @@ class FirestoreApplicationDraftRepository(ApplicationDraftRepository):
                     }
                 )
                 tx.set(reference, updated.model_dump(mode="json"))
+                if status is SimulatedSubmissionStatus.CANCELLED:
+                    event = make_outbox_event(
+                        CitizenID(item.owner_id),
+                        item.draft_id,
+                        NotificationKind.SUBMISSION_CANCELLED,
+                        item.language,
+                        updated.updated_at.isoformat(),
+                        now=now,
+                    )
+                    tx.create(
+                        client.collection(OUTBOX_COLLECTION).document(event.event_id),
+                        firestore_event_data(event),
+                    )
                 return updated
 
             return cast(SimulatedReceipt, apply(transaction))
@@ -433,6 +484,18 @@ class FirestoreApplicationDraftRepository(ApplicationDraftRepository):
                     raise ResourceConflictError()
                 if item.status is not DraftStatus.DRAFT:
                     raise InvalidRequestError()
+                event = make_outbox_event(
+                    item.owner_id,
+                    item.draft_id,
+                    NotificationKind.DRAFT_DELETED,
+                    item.language,
+                    f"deleted:{expected_version}",
+                    now=item.updated_at,
+                )
+                tx.create(
+                    client.collection(OUTBOX_COLLECTION).document(event.event_id),
+                    firestore_event_data(event),
+                )
                 tx.delete(reference)
 
             apply(transaction)
@@ -440,3 +503,25 @@ class FirestoreApplicationDraftRepository(ApplicationDraftRepository):
             raise
         except Exception:
             raise ServiceUnavailableError() from None
+
+    @staticmethod
+    def _enqueue_event(
+        tx: Any,
+        client: Any,
+        draft: ApplicationDraft,
+        kind: NotificationKind,
+        version_key: str,
+        occurred_at: datetime,
+    ) -> None:
+        event = make_outbox_event(
+            draft.owner_id,
+            draft.draft_id,
+            kind,
+            draft.language,
+            version_key,
+            now=occurred_at,
+        )
+        tx.create(
+            client.collection(OUTBOX_COLLECTION).document(event.event_id),
+            firestore_event_data(event),
+        )

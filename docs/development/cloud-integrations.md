@@ -1,13 +1,23 @@
-# Cloud Integration Provider Foundations
+# Cloud Integration Providers and Runtime Use
 
 ## Status and scope
 
-GovSavi provides lazy client foundations for Firebase Admin, Cloud Firestore,
-and Google GenAI. This step does not implement Firebase Authentication flows,
-Firestore reads or writes, Gemini requests, or any citizen-facing workflow.
-The application factory creates provider objects only. It does not initialize
-SDK clients, validate cloud access, or contact cloud services. The health
-endpoint remains independent of cloud configuration and availability.
+GovSavi retains lazy client foundations for Firebase Admin, Cloud Firestore,
+and Google GenAI. Current API modules now implement Firebase token
+verification, owner-authorized workflows, and selected Firestore repositories
+for accounts, catalogue, journeys, application drafts, submissions, receipts,
+notifications, outbox events, and rate-limit counters. Other prototype
+capabilities use synthetic or in-memory repositories. The app factory creates
+provider objects without initializing SDK clients; an operation contacts a
+provider only when its service requests it. The health endpoint remains
+independent of cloud configuration and availability.
+
+No production Firebase project, Firestore IAM grant/index, Secret Manager
+reference, Cloud Run service, or outbox Job has been verified or provisioned.
+Use the local Firebase Emulator Suite for persistence tests. See [Notification
+Outbox](../architecture/notification-outbox.md), [Cloud Run service template](../../infrastructure/cloud-run/service.template.yaml),
+and [notification Job template](../../infrastructure/cloud-run/notification-outbox-job.template.yaml)
+for deployment boundaries.
 
 Provider construction and configuration validation do not grant identity,
 authentication, authorization, consent, or access to citizen data. A future
@@ -21,8 +31,8 @@ The app factory stores one `FirebaseAppProvider`, `FirestoreClientProvider`,
 and `GeminiProvider` on the FastAPI application's state. The dependency
 functions `get_firebase_provider`, `get_firestore_provider`, and
 `get_gemini_provider` return those app-scoped providers without initializing
-clients. A future service explicitly calls a provider method only when it needs
-that integration.
+clients. Service dependencies and repositories call a provider method only
+when they need that integration.
 
 Firestore and Gemini clients are cached within their provider and closed during
 application shutdown. Firebase Admin applications are reused by a stable
@@ -89,10 +99,10 @@ emulator configuration in testing, and Gemini is not available in testing.
 Staging and production reject emulator use. Production settings also require
 the configured cloud projects and a supported Gemini authentication mode.
 
-## Dependency injection and future service requirements
+## Dependency injection and service requirements
 
-Future handlers or services should depend on the relevant app-scoped provider
-through its FastAPI dependency function. Dependency overrides and injected
+Handlers and services depend on the relevant app-scoped provider through its
+FastAPI dependency function. Dependency overrides and injected
 client factories should be used in tests. Do not construct SDK clients in
 module scope, during `create_app()`, or in health checks.
 
@@ -103,12 +113,13 @@ performing any side effect, a future service must explicitly:
    government submission, payments, and unauthorized citizen data transfer
    remain prohibited.
 2. Authenticate the caller and authorize the requested action and resource
-   ownership independently.
+ownership independently.
 3. Apply data minimization, consent, validation, safe error handling, and
    privacy-safe logging.
 4. Use only a specifically authorized integration and validate its outputs.
 
-No public endpoints or cloud operations are added by these providers.
+Provider construction does not add endpoints or perform cloud operations.
+The versioned API uses the modules and routes in `backend/app/api/v1/`.
 
 ## Testing strategy
 
@@ -137,6 +148,13 @@ override this safety boundary to enable live SDK clients.
 - Firebase Admin apps are managed by its process-level registry and are reused
   only when their configured project matches. The provider does not delete
   those app registrations during shutdown.
-- No authentication, authorization, Firestore schema, repository, data
-  retention, Gemini prompt handling, monitoring, or persistent audit trail is
-  implemented.
+- Production authentication/revocation checks, Firestore permissions and
+  indexes, TTL policies, and Cloud Run workload identity remain unverified.
+- General API rate limits use Firestore in staging/production configurations;
+  assistant and voice retain their specialized quotas. Production enforcement
+  has not been exercised against a deployed multi-instance service.
+- Gemini is disabled by default. Synthetic document assistance accepts no
+  real files and does not send document material to Gemini.
+- Synthetic application submissions never contact government systems or
+  perform payments. The outbox worker requires an approved Cloud Run Job and
+  schedule for durable periodic delivery in a deployed environment.

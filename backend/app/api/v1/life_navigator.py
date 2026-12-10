@@ -15,12 +15,16 @@ from app.modules.life_navigator.schemas import (
 from app.modules.life_navigator.service import LifeNavigatorService
 from app.shared.dependencies.authorization import require_permission
 from app.shared.dependencies.life_navigator import get_life_navigator_service
+from app.shared.dependencies.rate_limiting import rate_limit
 from app.shared.schemas.domain import SupportedLanguage
 
 router = APIRouter(
     prefix="/life-navigator",
     tags=["Life Navigator"],
-    dependencies=[Depends(require_permission(Permission.PUBLIC_SERVICE_DISCOVERY))],
+    dependencies=[
+        Depends(require_permission(Permission.PUBLIC_SERVICE_DISCOVERY)),
+        Depends(rate_limit("life_navigator", "public")),
+    ],
 )
 
 

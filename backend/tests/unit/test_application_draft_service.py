@@ -96,3 +96,34 @@ def test_in_progress_draft_cannot_be_deleted_or_reverted() -> None:
             answers={},
             status=DraftStatus.DRAFT,
         )
+
+
+def test_draft_mutations_enqueue_deterministic_notification_events_atomically() -> None:
+    repository = InMemoryApplicationDraftRepository()
+    service = ApplicationDraftService(repository, FormService())
+    owner = uuid4()
+    draft = service.create(owner, "passport_demo", 1, SupportedLanguage.TAMIL, {})
+    assert [event.kind.value for event in repository.outbox_events()] == ["draft_created"]
+
+    service.update(
+        owner,
+        draft.draft_id,
+        expected_version=1,
+        answers={"application_type": "first"},
+        status=DraftStatus.IN_PROGRESS,
+    )
+    event_ids_before_conflict = {event.event_id for event in repository.outbox_events()}
+    with pytest.raises(ResourceConflictError):
+        service.update(
+            owner,
+            draft.draft_id,
+            expected_version=1,
+            answers={},
+            status=None,
+        )
+
+    events = repository.outbox_events()
+    assert [event.kind.value for event in events] == ["draft_created", "draft_updated"]
+    assert len({event.event_id for event in events}) == 2
+    assert {event.event_id for event in events} == event_ids_before_conflict
+    assert all(event.draft_id == draft.draft_id for event in events)

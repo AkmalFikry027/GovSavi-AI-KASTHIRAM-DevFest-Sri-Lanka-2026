@@ -18,9 +18,14 @@ from app.shared.dependencies.authorization import (
     require_active_citizen,
 )
 from app.shared.dependencies.notifications import get_notification_service
+from app.shared.dependencies.rate_limiting import rate_limit
 from app.shared.schemas.domain import CitizenID, SupportedLanguage
 
-router = APIRouter(prefix="/notifications", tags=["Notifications"])
+router = APIRouter(
+    prefix="/notifications",
+    tags=["Notifications"],
+    dependencies=[Depends(rate_limit("notifications", "public"))],
+)
 
 
 def _owner(context: AuthorizationContext) -> CitizenID:
@@ -53,7 +58,11 @@ def get_notification_preferences(
     return service.get_preferences(_owner(context))
 
 
-@router.patch("/preferences", response_model=NotificationPreferencesResponse)
+@router.patch(
+    "/preferences",
+    response_model=NotificationPreferencesResponse,
+    dependencies=[Depends(rate_limit("notification_updates", "write"))],
+)
 def update_notification_preferences(
     payload: NotificationPreferencesUpdate,
     response: Response,
@@ -64,7 +73,11 @@ def update_notification_preferences(
     return service.update_preferences(_owner(context), payload)
 
 
-@router.post("/{notification_id}/read", response_model=NotificationReadResponse)
+@router.post(
+    "/{notification_id}/read",
+    response_model=NotificationReadResponse,
+    dependencies=[Depends(rate_limit("notification_updates", "write"))],
+)
 def mark_notification_read(
     notification_id: str,
     response: Response,

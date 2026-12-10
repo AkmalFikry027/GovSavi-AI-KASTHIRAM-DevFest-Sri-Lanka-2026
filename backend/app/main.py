@@ -10,6 +10,7 @@ from app.api.v1.router import api_router as api_v1_router
 from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
+from app.core.security.rate_limiting import ApiRateLimiter
 from app.db import FirestoreClientProvider
 from app.integrations.firebase import FirebaseAppProvider
 from app.integrations.gemini import GeminiProvider
@@ -52,6 +53,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.state.firestore_provider = firestore_provider
     application.state.gemini_provider = gemini_provider
     application.state.assistant_usage_quota = AssistantUsageQuota(settings)
+    application.state.api_rate_limiter = ApiRateLimiter(settings, firestore_provider)
     application.dependency_overrides[get_settings] = lambda: settings
     application.add_middleware(VoiceBodyLimitMiddleware, settings=settings)
     application.add_middleware(RequestCorrelationMiddleware, logger=logger)

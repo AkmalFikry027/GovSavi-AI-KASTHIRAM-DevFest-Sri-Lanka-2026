@@ -1,8 +1,11 @@
 """Transactional persistence contract for application drafts."""
 
+from datetime import datetime
 from typing import Protocol
 
 from app.modules.applications.models import ApplicationDraft, DraftDocumentProgress
+from app.modules.notifications.models import NotificationKind
+from app.modules.notifications.outbox import NotificationOutboxEvent, make_outbox_event
 from app.modules.submission.models import SimulatedReceipt, SimulatedSubmissionStatus
 from app.shared.schemas.domain import CitizenID
 
@@ -64,6 +67,7 @@ class InMemoryApplicationDraftRepository:
 
         self._records: dict[str, ApplicationDraft] = {}
         self._submissions: dict[str, SimulatedReceipt] = {}
+        self._outbox: dict[str, NotificationOutboxEvent] = {}
         self._lock = RLock()
 
     def create(self, draft: ApplicationDraft) -> ApplicationDraft:
@@ -73,7 +77,32 @@ class InMemoryApplicationDraftRepository:
             if draft.draft_id in self._records:
                 raise ResourceConflictError()
             self._records[draft.draft_id] = draft
+            self._enqueue_event(
+                draft, NotificationKind.DRAFT_CREATED, str(draft.version), draft.created_at
+            )
         return draft
+
+    def _enqueue_event(
+        self,
+        draft: ApplicationDraft,
+        kind: NotificationKind,
+        version_key: str,
+        occurred_at: datetime,
+    ) -> None:
+        event = make_outbox_event(
+            draft.owner_id,
+            draft.draft_id,
+            kind,
+            draft.language,
+            version_key,
+            now=occurred_at,
+        )
+        self._outbox.setdefault(event.event_id, event)
+
+    def outbox_events(self) -> tuple[NotificationOutboxEvent, ...]:
+        """Expose a snapshot for tests and local operational inspection."""
+        with self._lock:
+            return tuple(self._outbox.values())
 
     def get(self, owner_id: CitizenID, draft_id: str) -> ApplicationDraft | None:
         with self._lock:
@@ -143,6 +172,9 @@ class InMemoryApplicationDraftRepository:
                 }
             )
             self._records[draft_id] = updated
+            self._enqueue_event(
+                updated, NotificationKind.DRAFT_UPDATED, str(next_version), occurred_at
+            )
             return updated
 
     def update_document_progress(
@@ -193,6 +225,7 @@ class InMemoryApplicationDraftRepository:
                 }
             )
             self._records[draft_id] = updated
+            self._enqueue_event(updated, NotificationKind.DOCUMENTS_UPDATED, str(version), now)
             return updated
 
     def confirm_review(
@@ -248,6 +281,7 @@ class InMemoryApplicationDraftRepository:
                 }
             )
             self._records[draft_id] = updated
+            self._enqueue_event(updated, NotificationKind.REVIEW_CONFIRMED, str(version), now)
             return updated
 
     def delete(self, owner_id: CitizenID, draft_id: str, *, expected_version: int) -> None:
@@ -264,6 +298,9 @@ class InMemoryApplicationDraftRepository:
                 from app.core.exceptions import InvalidRequestError
 
                 raise InvalidRequestError()
+            self._enqueue_event(
+                item, NotificationKind.DRAFT_DELETED, f"deleted:{expected_version}", item.updated_at
+            )
             del self._records[draft_id]
 
     def submit_simulated(
@@ -352,6 +389,12 @@ class InMemoryApplicationDraftRepository:
             )
             self._records[draft_id] = submitted
             self._submissions[draft_id] = receipt
+            self._enqueue_event(
+                submitted,
+                NotificationKind.SUBMISSION_RECEIVED,
+                receipt.receipt_id,
+                now,
+            )
             return receipt
 
     def get_submission(self, owner_id: CitizenID, draft_id: str) -> SimulatedReceipt | None:
@@ -416,4 +459,21 @@ class InMemoryApplicationDraftRepository:
                 }
             )
             self._submissions[draft_id] = updated
+            if status is SimulatedSubmissionStatus.CANCELLED:
+                self._outbox_event_for_receipt(
+                    updated, NotificationKind.SUBMISSION_CANCELLED, updated.updated_at.isoformat()
+                )
             return updated
+
+    def _outbox_event_for_receipt(
+        self, receipt: SimulatedReceipt, kind: NotificationKind, version_key: str
+    ) -> None:
+        event = make_outbox_event(
+            CitizenID(receipt.owner_id),
+            receipt.draft_id,
+            kind,
+            receipt.language,
+            version_key,
+            now=receipt.updated_at,
+        )
+        self._outbox.setdefault(event.event_id, event)

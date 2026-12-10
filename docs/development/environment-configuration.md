@@ -1,6 +1,6 @@
 # Environment Configuration and Isolation
 
-> **Implementation Status:** Typed configuration, environment-safety validation, and lazy Firebase/Firestore/Gemini client providers are implemented. Validation and application startup do not authenticate, authorize, or connect to Firebase, Firestore, Google Cloud, or Gemini. See [Cloud Integrations](./cloud-integrations.md).
+> **Implementation Status:** Typed configuration, environment-safety validation, Firebase Authentication, Firestore-backed workflows, local and shared API rate-limit backends, and lazy Gemini clients are implemented. Staging/production Firebase and Firestore permissions, indexes, and deployment are not verified. See [Cloud Integrations](./cloud-integrations.md).
 
 ## 1. Environment Tiers
 
@@ -29,6 +29,14 @@ The intended environment separation is:
 ## 4. Configuration Validation
 
 `Settings` validates the environment name, application port, API prefix, logging level, upload limit (1–100 MiB), CORS origin syntax, trusted-host syntax, emulator endpoint syntax, and project ID consistency. Development and testing do not require cloud credentials. Production configuration additionally requires matching Firebase and Google Cloud project IDs, explicit CORS origins and trusted hosts, and either a Gemini API key or Vertex AI mode.
+
+Staging and production require Firestore-backed AI and general API rate limiting. The
+process-local rate limiter is bounded and intended for development/test only; it
+does not enforce a quota across Cloud Run instances. The Firestore limiter stores
+hashed subject/category/window keys with a TTL timestamp. Public unauthenticated
+routes use the ASGI peer address; arbitrary `X-Forwarded-For` values are ignored.
+Voice and GovAI keep their existing specialized quota controls in addition to the
+general route guard.
 
 Environment validation also rejects:
 
