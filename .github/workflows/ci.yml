@@ -66,6 +66,35 @@ jobs:
         working-directory: apps/mobile
         run: flutter build apk --debug
 
+  mobile-format-patch:
+    name: Temporary mobile formatting patch export
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Resolve dependencies and format Dart source
+        working-directory: apps/mobile
+        run: |
+          flutter pub get
+          dart format lib test
+
+      - name: Export formatting patch
+        run: git diff --binary -- apps/mobile > "$RUNNER_TEMP/mobile-format.patch"
+
+      - name: Upload formatting patch
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-format-patch
+          path: ${{ runner.temp }}/mobile-format.patch
+          if-no-files-found: error
+          retention-days: 1
+
   backend-container:
     name: Backend container build, test, and security verification (AMD64)
     runs-on: ubuntu-latest
