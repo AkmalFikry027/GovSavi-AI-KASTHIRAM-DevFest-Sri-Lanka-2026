@@ -440,12 +440,9 @@ void main() {
     await tester.ensureVisible(resetFinder);
     await tester.tap(resetFinder);
     await tester.pumpAndSettle();
-    await _scrollLifeNavigatorTo(
-      tester,
-      find.text('Issuance of Certified Copy of Birth Certificate'),
-    );
+    await _scrollLifeNavigatorTo(tester, find.text('Birth of a child'));
     expect(
-      find.text('Issuance of Certified Copy of Birth Certificate'),
+      find.text('Birth of a child'),
       findsOneWidget,
     );
   });

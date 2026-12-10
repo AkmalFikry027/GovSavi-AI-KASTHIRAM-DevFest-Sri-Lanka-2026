@@ -333,8 +333,13 @@ class _LifeNavigatorHeader extends StatelessWidget {
     final chipBg =
         isDark ? GovSaviColors.darkRaised : GovSaviColors.primaryDark;
 
-    return Container(
-      width: MediaQuery.of(context).size.width,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.of(context).size.width;
+        return Container(
+      width: width,
       padding: const EdgeInsets.fromLTRB(
         AppConstants.pagePadding,
         AppConstants.spaceMd,
@@ -408,6 +413,8 @@ class _LifeNavigatorHeader extends StatelessWidget {
           ],
         ),
       ),
+        );
+      },
     );
   }
 }
