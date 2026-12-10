@@ -235,6 +235,11 @@ void main() {
 
       await tester.pageBack();
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Passport service'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text('Passport service'), findsOneWidget);
     },
   );

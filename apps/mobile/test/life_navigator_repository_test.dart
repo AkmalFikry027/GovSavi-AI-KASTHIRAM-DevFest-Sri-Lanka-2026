@@ -189,6 +189,9 @@ void main() {
       final requestedUris = <Uri>[];
       var eventListRequests = 0;
       final mockClient = MockClient((request) async {
+        // Retain a request trace in hosted output if this fixture fails.
+        // ignore: avoid_print
+        print('Life Navigator mock request: ${request.method} ${request.url}');
         requestedUris.add(request.url);
         if (request.method == 'GET' && eventListRequests++ == 0) {
           return http.Response(

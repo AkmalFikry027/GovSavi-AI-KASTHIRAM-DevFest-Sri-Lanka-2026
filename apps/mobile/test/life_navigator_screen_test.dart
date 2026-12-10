@@ -261,6 +261,10 @@ void main() {
   testWidgets(
       'LifeNavigatorScreen switches across EN, SI, TA and supports back',
       (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       _buildHarness(
         repository:
@@ -316,6 +320,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('ServiceDetail:${scenario.$2}'), findsOneWidget);
       if (scenario.$2 == 'srv_senior_pension') {
+        await tester.scrollUntilVisible(
+          find.text('Source record not verified'),
+          300,
+          scrollable: find.byType(Scrollable).last,
+        );
         expect(find.text('Source record not verified'), findsOneWidget);
       }
 
