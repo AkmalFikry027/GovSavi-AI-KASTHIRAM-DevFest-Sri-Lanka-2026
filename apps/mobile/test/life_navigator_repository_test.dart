@@ -260,10 +260,15 @@ void main() {
       expect(events.single.category, LifeEventCategory.civilRegistration);
       expect(requestedUris.single.queryParameters['lang'], 'si');
 
-      final guidance = await repo.getGuidanceForEvent(
-        eventId: 'new_birth',
-        lang: 'en',
-      );
+      late LifeNavigatorGuidanceResult guidance;
+      try {
+        guidance = await repo.getGuidanceForEvent(
+          eventId: 'new_birth',
+          lang: 'en',
+        );
+      } on AppException catch (error) {
+        fail('Guidance request failed for $requestedUris: $error');
+      }
       expect(guidance.matchedEvents.single.eventId, 'new_birth');
       expect(
         guidance.recommendedServices.single.serviceId,

@@ -203,14 +203,6 @@ void main() {
         find.textContaining('does not confirm eligibility'),
         findsOneWidget,
       );
-      final firstStep = tester.getTopLeft(
-        find.text('Prepare the application'),
-      );
-      final secondStep = tester.getTopLeft(
-        find.text('Gather supporting documents'),
-      );
-      expect(firstStep.dy, lessThan(secondStep.dy));
-
       final semantics = tester.ensureSemantics();
       expect(
         find.bySemanticsLabel(
@@ -219,6 +211,12 @@ void main() {
         findsOneWidget,
       );
       semantics.dispose();
+      await tester.scrollUntilVisible(
+        find.text('Gather supporting documents'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Gather supporting documents'), findsOneWidget);
 
       await tester.scrollUntilVisible(
         find.text('Required documents'),

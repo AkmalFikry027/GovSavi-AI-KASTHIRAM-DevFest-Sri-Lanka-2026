@@ -161,9 +161,10 @@ Widget _buildHarness({
 }
 
 Future<void> _openLifeNavigatorFromHome(WidgetTester tester) async {
-  await tester.pumpAndSettle();
+  await tester.pump();
   await tester.tap(find.text('GoLifeNavigator'));
-  await tester.pumpAndSettle();
+  await tester.pump(const Duration(milliseconds: 350));
+  await tester.pump();
 }
 
 Future<void> _scrollLifeNavigatorTo(WidgetTester tester, Finder target) async {
@@ -230,13 +231,21 @@ void main() {
     await tester.tap(find.text('International travel'));
     await tester.pumpAndSettle();
 
+    await _scrollLifeNavigatorTo(
+      tester,
+      find.text('Ordinary Passport Application'),
+    );
     expect(find.text('Ordinary Passport Application'), findsOneWidget);
+    await _scrollLifeNavigatorTo(
+      tester,
+      find.text('National Identity Card (Original and clear copy)'),
+    );
     expect(
       find.text('National Identity Card (Original and clear copy)'),
       findsOneWidget,
     );
 
-    final openServiceFinder = find.text('Open service details').first;
+    final openServiceFinder = find.text('Open service details');
     await _scrollLifeNavigatorTo(
       tester,
       openServiceFinder,
@@ -295,7 +304,7 @@ void main() {
       ('Birth of a child', 'srv_birth_certificate_copy'),
       ('Retirement', 'srv_senior_pension'),
     ]) {
-      await tester.ensureVisible(find.text(scenario.$1));
+      await _scrollLifeNavigatorTo(tester, find.text(scenario.$1));
       await tester.tap(find.text(scenario.$1));
       await tester.pumpAndSettle();
       final openService = find.text('Open service details');
