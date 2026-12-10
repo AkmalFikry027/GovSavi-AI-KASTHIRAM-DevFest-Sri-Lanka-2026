@@ -15,8 +15,10 @@ from app.modules.assistant.models import AssistantRequest, AssistantStatus
 from app.modules.assistant.prompts import build_prompt
 from app.modules.assistant.provider import TransientProviderError
 from app.modules.assistant.service import AssistantExecutionContext, AssistantService
+from app.modules.catalog.repository import CatalogRepository, InMemoryCatalogRepository
 from app.modules.knowledge.enums import RetrievalMode
 from app.modules.knowledge.fixtures import get_demo_knowledge_documents
+from app.modules.knowledge.models import KnowledgeCatalogReference
 from app.modules.knowledge.repository import InMemoryKnowledgeRepository
 from app.modules.knowledge.retrieval import MultilingualRetrievalEngine
 from app.modules.knowledge.review_registry import InMemoryReviewRegistry, ReviewEvidenceEntry
@@ -121,8 +123,17 @@ def _response(
     )
 
 
-def _service(record, provider, *, settings=None, registry=None, retrieval=None):  # type: ignore[no-untyped-def]
-    repository = InMemoryKnowledgeRepository([record])
+def _service(
+    record,
+    provider,
+    *,
+    settings=None,
+    registry=None,
+    retrieval=None,
+    catalogue: CatalogRepository | None = None,
+    knowledge_records=None,
+):  # type: ignore[no-untyped-def]
+    repository = InMemoryKnowledgeRepository(knowledge_records or [record])
     selected_registry = registry or _registry(record)
     safety = SafetyPolicy(settings or _settings())
     engine = retrieval or _engine(record, selected_registry)
@@ -132,6 +143,7 @@ def _service(record, provider, *, settings=None, registry=None, retrieval=None):
         authorization_policy=AuthorizationPolicy(safety),
         retrieval=engine,
         repository=repository,
+        catalogue=catalogue or InMemoryCatalogRepository(),
         review_registry=selected_registry,
         provider=provider,
         clock=lambda: NOW,
@@ -157,6 +169,120 @@ async def test_approved_factual_answer_has_server_resolved_citations() -> None:
     assert result.citations[0].source_url == record.sources[0].url
     assert result.citations[0].content_version == record.content_version
     assert result.is_demonstration is False
+
+
+@pytest.mark.asyncio
+async def test_assistant_suggests_only_service_linked_by_its_cited_knowledge() -> None:
+    record = official_record(
+        responsible_department_id="dept_registrar_general",
+        catalogue_reference=KnowledgeCatalogReference(
+            service_id="srv_birth_certificate_copy",
+            department_id="dept_registrar_general",
+        ),
+    )
+    provider = FakeProvider(_response(record.knowledge_id, record.segments[0].segment_id))
+    service = _service(record, provider)
+
+    result = await service.answer(
+        _request(), context=AssistantExecutionContext(AuthorizationContext.guest())
+    )
+
+    assert result.suggested_service_id == "srv_birth_certificate_copy"
+
+
+@pytest.mark.asyncio
+async def test_service_link_requires_one_catalogue_reference_on_every_citation() -> None:
+    from app.modules.assistant.models import Citation
+
+    first = official_record(
+        responsible_department_id="dept_registrar_general",
+        catalogue_reference=KnowledgeCatalogReference(
+            service_id="srv_birth_certificate_copy",
+            department_id="dept_registrar_general",
+        ),
+    )
+    second = official_record(
+        knowledge_id="knowledge_example_02",
+        responsible_department_id="dept_pensions",
+        catalogue_reference=KnowledgeCatalogReference(
+            service_id="srv_senior_pension",
+            department_id="dept_pensions",
+        ),
+    )
+    service = _service(first, FakeProvider(), knowledge_records=[first, second])
+    citations = (
+        Citation(
+            citation_id="c1",
+            segment_id="segment_example_en",
+            knowledge_id=first.knowledge_id,
+            content_version=1,
+            source_id="source_official_01",
+            source_title="Source",
+            source_url="https://example.invalid/source",
+            verification_date="2026-06-01",
+            content_language=SupportedLanguage.ENGLISH,
+            requested_language=SupportedLanguage.ENGLISH,
+            language_fallback=False,
+            classification=first.classification,
+            is_synthetic_demo=False,
+        ),
+        Citation(
+            citation_id="c2",
+            segment_id="segment_example_en",
+            knowledge_id=second.knowledge_id,
+            content_version=1,
+            source_id="source_official_01",
+            source_title="Source",
+            source_url="https://example.invalid/source",
+            verification_date="2026-06-01",
+            content_language=SupportedLanguage.ENGLISH,
+            requested_language=SupportedLanguage.ENGLISH,
+            language_fallback=False,
+            classification=second.classification,
+            is_synthetic_demo=False,
+        ),
+    )
+
+    assert await service._suggested_service_id(citations) is None
+    assert await service._suggested_service_id(()) is None
+
+
+@pytest.mark.asyncio
+async def test_service_link_omitted_when_catalogue_record_is_unpublished_or_unavailable() -> None:
+    from app.modules.assistant.models import Citation
+
+    draft = official_record(
+        responsible_department_id="dept_example_01",
+        catalogue_reference=KnowledgeCatalogReference(
+            service_id="srv_draft_unreleased_scheme",
+            department_id="dept_example_01",
+        ),
+    )
+    service = _service(draft, FakeProvider())
+    citation = Citation(
+        citation_id="c1",
+        segment_id="segment_example_en",
+        knowledge_id=draft.knowledge_id,
+        content_version=1,
+        source_id="source_official_01",
+        source_title="Source",
+        source_url="https://example.invalid/source",
+        verification_date="2026-06-01",
+        content_language=SupportedLanguage.ENGLISH,
+        requested_language=SupportedLanguage.ENGLISH,
+        language_fallback=False,
+        classification=draft.classification,
+        is_synthetic_demo=False,
+    )
+    assert await service._suggested_service_id((citation,)) is None
+
+    class UnavailableCatalog:
+        async def get_service(self, service_id: str):
+            del service_id
+            raise RuntimeError("private catalogue failure")
+
+    unavailable_service = _service(draft, FakeProvider(), catalogue=UnavailableCatalog())  # type: ignore[arg-type]
+    assert await unavailable_service._suggested_service_id((citation,)) is None
 
 
 @pytest.mark.asyncio

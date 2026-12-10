@@ -1,0 +1,79 @@
+--- a/apps/mobile/lib/features/assistant/assistant_controller.dart
++++ b/apps/mobile/lib/features/assistant/assistant_controller.dart
+@@ -47,0 +48 @@
++  int _conversationVersion = 0;
+@@ -116,0 +118 @@
++    final conversationVersion = _conversationVersion;
+@@ -123,0 +126 @@
++      if (conversationVersion != _conversationVersion) return;
+@@ -142,0 +146 @@
++      if (conversationVersion != _conversationVersion) return;
+@@ -151,0 +156 @@
++      if (conversationVersion != _conversationVersion) return;
+@@ -173,0 +179 @@
++    _conversationVersion += 1;
+--- a/apps/mobile/lib/features/journey_planner/journey_models.dart
++++ b/apps/mobile/lib/features/journey_planner/journey_models.dart
+@@ -290,3 +290,9 @@
+-  _requiredBool(json, 'is_demo');
+-  _requiredString(json, 'disclaimer');
+-  for (final code in _requiredList(json, 'missing_information')) {
++  final isDemo = _requiredBool(json, 'is_demo');
++  final synthetic = service['verification_status'] == 'synthetic_demo';
++  if (service['verification_status'] != provenance['verification_status'] ||
++      isDemo != (service['is_demo'] == true || synthetic)) {
++    _invalidJourneyResponse();
++  }
++  _requiredNonEmptyString(json, 'disclaimer');
++  final missingInformation = _requiredList(json, 'missing_information');
++  for (final code in missingInformation) {
+@@ -293,0 +300,5 @@
++  }
++  if ((documents.isEmpty &&
++          !missingInformation.contains('required_documents')) ||
++      (steps.isEmpty && !missingInformation.contains('application_steps'))) {
++    _invalidJourneyResponse();
+--- a/apps/mobile/test/assistant_screen_test.dart
++++ b/apps/mobile/test/assistant_screen_test.dart
+@@ -120,0 +121,22 @@
++  testWidgets('clearing chat discards an answer still in flight', (tester) async {
++    final completer = Completer<AssistantAnswer>();
++    await tester.pumpWidget(
++      _buildTestHarness(
++        repository: _ControlledAssistantRepository(completer: completer),
++      ),
++    );
++    await tester.pumpAndSettle();
++    await tester.tap(find.text('Passport renewal'));
++    await tester.pump();
++    await tester.tap(find.byTooltip('Clear chat'));
++    await tester.pump();
++    completer.complete(const AssistantAnswer(
++      answer: 'Stale synthetic answer',
++      language: 'en',
++      status: AssistantAnswerStatus.insufficientInformation,
++    ));
++    await tester.pumpAndSettle();
++    expect(find.text('Stale synthetic answer'), findsNothing);
++    expect(find.text('Preparing guidance...'), findsNothing);
++  });
++
+--- a/apps/mobile/test/journey_api_repository_test.dart
++++ b/apps/mobile/test/journey_api_repository_test.dart
+@@ -264,0 +265,7 @@
++      {..._passportResponse, 'is_demo': false},
++      {..._passportResponse, 'disclaimer': ''},
++      {..._passportResponse, 'required_documents': <Object?>[]},
++      {
++        ..._passportResponse,
++        'provenance': {...provenance, 'verification_status': 'unverified'},
++      },
+@@ -306 +313 @@
+-  test('models synthetic verification separately from the demo flag', () {
++  test('synthetic verification requires the demo disclosure', () {
+@@ -313 +320 @@
+-      'is_demo': false,
++      'is_demo': true,
+@@ -320 +327 @@
+-    expect(preview.isSyntheticDemo, isFalse);
++    expect(preview.isSyntheticDemo, isTrue);

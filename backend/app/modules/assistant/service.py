@@ -22,6 +22,7 @@ from app.modules.assistant.models import (
     AssistantRequest,
     AssistantResponse,
     AssistantStatus,
+    Citation,
     ProviderAnswer,
 )
 from app.modules.assistant.prompts import build_prompt
@@ -30,6 +31,7 @@ from app.modules.assistant.provider import (
     ProviderUnavailableError,
     TransientProviderError,
 )
+from app.modules.catalog.repository import CatalogRepository
 from app.modules.knowledge.enums import RetrievalMode
 from app.modules.knowledge.policy import Clock, utc_now
 from app.modules.knowledge.repository import KnowledgeRepository
@@ -134,6 +136,7 @@ class AssistantService:
         authorization_policy: AuthorizationPolicy,
         retrieval: MultilingualRetrievalEngine,
         repository: KnowledgeRepository,
+        catalogue: CatalogRepository,
         review_registry: ReviewRegistry,
         provider: GenerationProvider,
         clock: Clock = utc_now,
@@ -144,6 +147,7 @@ class AssistantService:
         self._authorization = authorization_policy
         self._retrieval = retrieval
         self._repository = repository
+        self._catalogue = catalogue
         self._reviews = review_registry
         self._provider = provider
         self._clock = clock
@@ -385,6 +389,7 @@ class AssistantService:
                 citations=citations,
                 limitations=(_GENERAL_LIMITATION[request.preferred_language],),
                 is_demonstration=is_demo,
+                suggested_service_id=await self._suggested_service_id(citations),
             )
         finally:
             log_ai_operation_completion(
@@ -402,6 +407,33 @@ class AssistantService:
             raise
         except Exception:
             raise ProviderUnavailableError() from None
+
+    async def _suggested_service_id(self, citations: tuple[Citation, ...]) -> str | None:
+        """Derive an optional service link only from cited, published catalogue references."""
+        service_ids: set[str] = set()
+        for citation in citations:
+            try:
+                document = await asyncio.to_thread(
+                    self._repository.get_by_id, citation.knowledge_id
+                )
+            except Exception:
+                return None
+            reference = document.catalogue_reference if document is not None else None
+            if reference is None or reference.service_id is None:
+                return None
+            service_ids.add(reference.service_id)
+
+        if len(service_ids) != 1:
+            return None
+        service_id = next(iter(service_ids))
+        try:
+            service = await self._catalogue.get_service(service_id)
+        except Exception:
+            # Service navigation is optional; a catalogue outage must not invalidate a safe answer.
+            return None
+        if service is None or not service.is_published:
+            return None
+        return service_id
 
 
 def _provider_failure(language: SupportedLanguage) -> AssistantResponse:
