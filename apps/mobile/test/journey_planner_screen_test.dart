@@ -233,7 +233,7 @@ void main() {
       );
       expect(find.text('Source and verification'), findsOneWidget);
 
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Passport service'),

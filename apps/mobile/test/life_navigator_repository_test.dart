@@ -194,6 +194,8 @@ void main() {
         print('Life Navigator mock request: ${request.method} ${request.url}');
         requestedUris.add(request.url);
         if (request.method == 'GET' && eventListRequests++ == 0) {
+          // ignore: avoid_print
+          print('Life Navigator mock selected event list response');
           return http.Response(
             jsonEncode({
               'items': [
@@ -258,7 +260,12 @@ void main() {
       final repo = ApiLifeNavigatorRepository(
         GovSaviApiClient(config: config, httpClient: mockClient),
       );
-      final events = await repo.listEvents(lang: 'si');
+      late List<LifeEventModel> events;
+      try {
+        events = await repo.listEvents(lang: 'si');
+      } on AppException catch (error) {
+        fail('Event list request failed for $requestedUris: $error');
+      }
       expect(events.single.eventId, 'new_birth');
       expect(events.single.category, LifeEventCategory.civilRegistration);
       expect(requestedUris.single.queryParameters['lang'], 'si');

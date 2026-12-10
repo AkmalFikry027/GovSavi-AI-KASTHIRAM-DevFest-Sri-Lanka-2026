@@ -334,7 +334,7 @@ class _LifeNavigatorHeader extends StatelessWidget {
         isDark ? GovSaviColors.darkRaised : GovSaviColors.primaryDark;
 
     return Container(
-      width: double.infinity,
+      width: MediaQuery.of(context).size.width,
       padding: const EdgeInsets.fromLTRB(
         AppConstants.pagePadding,
         AppConstants.spaceMd,
