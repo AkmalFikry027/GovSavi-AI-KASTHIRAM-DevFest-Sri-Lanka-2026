@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Runtime environment configuration for the GovSavi mobile client.
 class AppConfig {
   const AppConfig({
@@ -9,14 +11,16 @@ class AppConfig {
     this.voiceInputEnabled = false,
   });
 
-  /// Defaults to the Android emulator host loopback for local FastAPI testing.
-  /// Override with `--dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1`
-  /// when running on desktop/web or a physical device with `adb reverse`.
+  /// Defaults to the Android emulator host loopback on Android and localhost
+  /// elsewhere. Override with `--dart-define=API_BASE_URL=...` when needed.
   factory AppConfig.fromEnvironment() {
-    const rawBaseUrl = String.fromEnvironment(
-      'API_BASE_URL',
-      defaultValue: 'http://10.0.2.2:8000/api/v1',
-    );
+    const configuredBaseUrl = String.fromEnvironment('API_BASE_URL');
+    final defaultBaseUrl =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+            ? 'http://10.0.2.2:8000/api/v1'
+            : 'http://127.0.0.1:8000/api/v1';
+    final rawBaseUrl =
+        configuredBaseUrl.isEmpty ? defaultBaseUrl : configuredBaseUrl;
     const demoMode = bool.fromEnvironment(
       'DEMO_MODE',
       defaultValue: true,

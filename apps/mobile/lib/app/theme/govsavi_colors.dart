@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Approved GovSavi AI color palette from `design/ui-handover/stitch_govsavi_app/design_system.md`.
 abstract final class GovSaviColors {

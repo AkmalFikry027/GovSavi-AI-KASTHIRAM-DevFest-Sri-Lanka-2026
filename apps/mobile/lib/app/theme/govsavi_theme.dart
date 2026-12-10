@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:govsavi_mobile/app/theme/govsavi_colors.dart';
 import 'package:govsavi_mobile/core/constants/app_constants.dart';
 
@@ -12,6 +12,13 @@ abstract final class GovSaviTheme {
         fontSize: 32,
         fontWeight: FontWeight.w700,
         height: 40 / 32,
+        letterSpacing: 0,
+        color: primaryColor,
+      ),
+      headlineSmall: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        height: 28 / 22,
         letterSpacing: 0,
         color: primaryColor,
       ),
@@ -89,7 +96,7 @@ abstract final class GovSaviTheme {
     final scaffoldColor =
         highContrast ? GovSaviColors.surface : GovSaviColors.background;
 
-    const colorScheme = ColorScheme.light(
+    final colorScheme = const ColorScheme.light(
       primary: GovSaviColors.primary,
       onPrimary: GovSaviColors.onPrimary,
       primaryContainer: GovSaviColors.tintAlt,
@@ -105,6 +112,9 @@ abstract final class GovSaviTheme {
       onError: GovSaviColors.onError,
       outline: GovSaviColors.borderStrong,
       outlineVariant: GovSaviColors.border,
+    ).copyWith(
+      outline: borderColor,
+      outlineVariant: borderColor,
     );
 
     return ThemeData(
@@ -188,7 +198,7 @@ abstract final class GovSaviTheme {
     final borderColor =
         highContrast ? GovSaviColors.darkOnSurface : GovSaviColors.darkRaised;
 
-    const colorScheme = ColorScheme.dark(
+    final colorScheme = const ColorScheme.dark(
       primary: GovSaviColors.darkPrimary,
       onPrimary: GovSaviColors.darkOnPrimary,
       primaryContainer: GovSaviColors.darkRaised,
@@ -202,6 +212,9 @@ abstract final class GovSaviTheme {
       onError: Color(0xFF450A0A),
       outline: GovSaviColors.darkOnSurfaceVariant,
       outlineVariant: GovSaviColors.darkRaised,
+    ).copyWith(
+      outline: borderColor,
+      outlineVariant: borderColor,
     );
 
     return ThemeData(

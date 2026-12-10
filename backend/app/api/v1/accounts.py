@@ -22,8 +22,9 @@ from app.shared.dependencies.accounts import (
     get_citizen_repository,
 )
 from app.shared.dependencies.authorization import require_permission
+from app.shared.dependencies.rate_limiting import rate_limit
 
-router = APIRouter(tags=["accounts"])
+router = APIRouter(tags=["accounts"], dependencies=[Depends(rate_limit("accounts", "sensitive"))])
 
 
 def _no_store(response: Response) -> None:

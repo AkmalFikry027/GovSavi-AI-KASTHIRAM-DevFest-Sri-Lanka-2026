@@ -52,17 +52,11 @@ The Firestore client is acquired lazily through the app-scoped `FirestoreClientP
 
 Firestore failures are logged with the operation and exception type only. Raw SDK exception text is not logged or returned to API clients; clients receive generic database error messages.
 
-### Firestore integration validation status: pending
+### Firestore integration validation status
 
-The catalogue Firestore adapter has not yet been validated against a running Firestore emulator or a project database. Current automated checks cover backend selection and exception-message redaction with a fake provider; they do not prove Firestore query behavior, permissions, or stored-document compatibility. The existing Firebase emulator suite exercises account/authentication flows, not the catalogue adapter.
+The repository includes fake-provider unit coverage and Firestore Emulator integration coverage for service/department reads, filtering, bounded pagination, indexed keyword search, unpublished-record exclusion, and missing documents. Run the emulator checks from the repository root with `bash scripts/test_catalog_emulator.sh`.
 
-Before enabling Firestore for catalogue traffic, add and run emulator-backed tests for:
-1. Seeding and reading service and department documents, including source references, review metadata, record versions, and ordered application steps.
-2. Category/department filters, pagination, search, unpublished-record exclusion, and missing-document behavior.
-3. Loading pre-existing catalogue documents that omit the new optional fields.
-4. Firestore emulator connection configuration and failure handling without falling back to memory or live credentials.
-
-Production Firestore connectivity, IAM permissions, and live data migration remain unverified. Do not deploy the catalogue with Firestore until these validations pass; production settings require the Firestore backend.
+The repository does not seed or update production catalogue records. Before enabling Firestore search for an existing catalogue, reserialize each service through `GovernmentService` so its `search_keywords` array contains normalized Unicode terms derived from localized titles, descriptions, service IDs, department IDs, and curated synonyms. Deploy the indexes in `infrastructure/firebase/emulator/firestore.indexes.json` through the approved Firebase project workflow. Emulator coverage does not establish production IAM, index readiness, or live-data compatibility; those still require deployment-owner validation.
 
 When connecting to Google Cloud Firestore, the catalogue records are stored in two top-level collections:
 
@@ -71,9 +65,7 @@ When connecting to Google Cloud Firestore, the catalogue records are stored in t
 2. `government_services`: Keyed by `service_id` (e.g., `srv_passport_ordinary`, `srv_tin_registration`).
 
 ### Search Strategy
-Because Cloud Firestore does not provide native arbitrary multi-field full-text search, GovSavi implements a practical two-tier search strategy:
-1. **Keyword Pre-tokenization:** Each service record maintains a pre-tokenized `search_keywords` array containing keywords and acronyms across Sinhala, Tamil, and English (e.g., `["passport", "balapathraya", "බලපත්‍රය", "கடவுச்சீட்டு"]`).
-2. **Repository Token Matching:** The search protocol matches query tokens across titles, descriptions, and keywords. This design isolates search behind `CatalogRepository(Protocol)`, allowing clean drop-in replacement with Algolia, Elastic, or Google Cloud Vertex AI Search in future phases.
+Cloud Firestore does not provide arbitrary full-text search. `GovernmentService` derives a bounded Unicode-aware `search_keywords` array from localized English, Sinhala, and Tamil titles/descriptions and merges in curated synonyms. Queries expand to at most 30 normalized single words and short phrases, then use Firestore `array_contains_any`; results are ordered by `service_id` and paged at the repository boundary. `infrastructure/firebase/emulator/firestore.indexes.json` declares the composite indexes for public search filter combinations. Rebuild stored search arrays before using this query against existing Firestore records.
 
 ---
 
@@ -206,4 +198,4 @@ The API additions (`application_steps`, source references, verification and revi
 
 ### Priority record coverage
 
-The prototype currently contains five published service records under five departments, plus one unpublished test fixture. Passport and birth-copy guides have cited official pages; the birth-copy record deliberately leaves eligibility and required documents empty because those details were not verified in the reviewed sources. TIN registration, NIC, and pension entries are marked `unverified` where complete procedural requirements could not be confirmed. NIC and pension steps are navigation prompts, not official process claims. Confirm these records with the relevant departments before presenting them as authoritative.
+The prototype currently contains five published service records under five departments, plus one unpublished test fixture. Passport and birth-copy guides have cited official pages; the birth-copy record deliberately leaves eligibility and required documents empty because those details were not verified in the reviewed sources. TIN registration, NIC, and pension entries are marked `unverified` where complete procedural requirements could not be confirmed. NIC and pension steps are navigation prompts, not official process claims. Several records also lack Sinhala or Tamil text in some fields; those fields correctly fall back to English and remain incomplete localization work. Confirm these records with the relevant departments before presenting them as authoritative.

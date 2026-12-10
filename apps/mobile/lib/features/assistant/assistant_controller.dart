@@ -41,7 +41,7 @@ class AssistantChatState {
   }
 }
 
-enum AssistantErrorKind { connection, request }
+enum AssistantErrorKind { connection, rateLimited, request }
 
 class AssistantChatNotifier extends Notifier<AssistantChatState> {
   int _counter = 0;
@@ -146,9 +146,11 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
       if (conversationVersion != _conversationVersion) return;
       state = state.copyWith(
         isLoading: false,
-        errorKind: e.isOfflineOrUnavailable
-            ? AssistantErrorKind.connection
-            : AssistantErrorKind.request,
+        errorKind: e.isRateLimited
+            ? AssistantErrorKind.rateLimited
+            : e.isOfflineOrUnavailable
+                ? AssistantErrorKind.connection
+                : AssistantErrorKind.request,
         lastFailedQuestion: trimmed,
         lastFailedServiceId: serviceId,
       );

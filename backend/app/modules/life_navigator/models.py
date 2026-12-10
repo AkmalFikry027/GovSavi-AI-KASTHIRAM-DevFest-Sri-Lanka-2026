@@ -2,6 +2,8 @@
 
 from enum import StrEnum
 
+from pydantic import Field
+
 from app.shared.schemas.domain import DomainModel
 
 
@@ -24,3 +26,6 @@ class LifeEvent(DomainModel):
     keywords_si: tuple[str, ...]
     keywords_ta: tuple[str, ...]
     service_ids: tuple[str, ...]
+    record_version: int = Field(default=1, ge=1)
+    is_demo: bool = True
+    provenance: str = "GovSavi curated prototype; verify linked official services."

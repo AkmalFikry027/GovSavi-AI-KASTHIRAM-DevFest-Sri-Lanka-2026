@@ -1,6 +1,7 @@
 """Bound AI request bodies before multipart or JSON parsing."""
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+from typing import Any, cast
 
 from app.core.config import Settings
 from app.core.exceptions.codes import ErrorCode
@@ -51,7 +52,7 @@ class VoiceBodyLimitMiddleware:
             if not delivered:
                 delivered = True
                 return {"type": "http.request", "body": bytes(body), "more_body": False}
-            return await receive()
+            return cast(dict[str, Any], await receive())
 
         await self.app(scope, replay, send)
 

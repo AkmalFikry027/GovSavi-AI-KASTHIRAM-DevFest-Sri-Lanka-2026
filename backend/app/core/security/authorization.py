@@ -46,6 +46,7 @@ class Permission(StrEnum):
     PROFILE_UPDATE_SELF = "profile.update_self"
     APPLICATION_PREPARE_SELF = "application.prepare_self"
     APPLICATION_PERSIST_SELF = "application.persist_self"
+    APPLICATION_REVIEW_CONFIRM_SELF = "application.review_confirm_self"
     IDENTITY_VERIFY_SIMULATED = "identity.verify_simulated_self"
     IDENTITY_ASSURANCE_READ_SELF = "identity.assurance.read_self"
     APPLICATION_SUBMIT_SIMULATED = "application.submit_simulated_self"
@@ -181,6 +182,7 @@ _ROLE_PERMISSIONS: Final[Mapping[AccountRole, frozenset[Permission]]] = {
             Permission.PROFILE_UPDATE_SELF,
             Permission.APPLICATION_PREPARE_SELF,
             Permission.APPLICATION_PERSIST_SELF,
+            Permission.APPLICATION_REVIEW_CONFIRM_SELF,
             Permission.IDENTITY_VERIFY_SIMULATED,
             Permission.IDENTITY_ASSURANCE_READ_SELF,
             Permission.APPLICATION_SUBMIT_SIMULATED,
@@ -222,6 +224,12 @@ _RULES: Final[Mapping[Permission, _Rule]] = {
     ),
     Permission.APPLICATION_PERSIST_SELF: _Rule(
         safety_operation=Operation.APPLICATION_PREPARATION,
+        ownership_required=True,
+    ),
+    Permission.APPLICATION_REVIEW_CONFIRM_SELF: _Rule(
+        safety_operation=Operation.APPLICATION_PREPARATION,
+        recent_authentication=True,
+        assurance_required=True,
         ownership_required=True,
     ),
     Permission.IDENTITY_VERIFY_SIMULATED: _Rule(

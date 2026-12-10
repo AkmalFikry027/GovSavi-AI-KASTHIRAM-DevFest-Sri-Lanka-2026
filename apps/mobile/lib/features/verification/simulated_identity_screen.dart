@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:govsavi_mobile/core/constants/app_constants.dart';
 import 'package:govsavi_mobile/core/errors/app_exception.dart';
@@ -35,8 +35,11 @@ class _SimulatedIdentityScreenState
       final result =
           await ref.read(accountRepositoryProvider).getIdentityAssurance();
       setState(() => _assurance = result);
-    } on AppException catch (e) {
-      setState(() => _statusMessage = e.message);
+    } on AppException {
+      if (mounted) {
+        setState(
+            () => _statusMessage = AppLocalizations.of(context).offlineOrError);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -44,6 +47,7 @@ class _SimulatedIdentityScreenState
 
   Future<void> _runScenario(String scenarioId) async {
     if (!_confirmSimulation) return;
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _busy = true;
       _statusMessage = null;
@@ -57,8 +61,8 @@ class _SimulatedIdentityScreenState
     } on AppException catch (e) {
       setState(() {
         _statusMessage = e.isUnauthorized
-            ? 'Recent authentication (within 5 minutes) is required to run a simulation.'
-            : e.message;
+            ? l10n.identityRecentAuthenticationRequired
+            : l10n.offlineOrError;
       });
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -103,14 +107,16 @@ class _SimulatedIdentityScreenState
                     Text(l10n.identityRefreshPrompt,
                         style: theme.textTheme.bodySmall)
                   else ...[
-                    Text('${l10n.identityStateLabel}: ${_assurance!.state}'),
+                    Text(
+                      '${l10n.identityStateLabel}: '
+                      '${l10n.identityAssuranceState(_assurance!.state)}',
+                    ),
                     Text(
                         '${l10n.identityLevelLabel}: ${_assurance!.assuranceLevel}'),
                     Text(
-                        '${l10n.identityEffectiveLabel}: ${_assurance!.currentlyEffective}'),
-                    if (_assurance!.simulationNotice != null)
-                      Text(_assurance!.simulationNotice!,
-                          style: theme.textTheme.bodySmall),
+                      '${l10n.identityEffectiveLabel}: '
+                      '${l10n.identityEffectiveState(_assurance!.currentlyEffective)}',
+                    ),
                   ],
                   const SizedBox(height: AppConstants.spaceSm),
                   OutlinedButton(
@@ -148,9 +154,13 @@ class _SimulatedIdentityScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${l10n.identityLastOutcome}: ${_lastResult!.outcome}',
-                        style: theme.textTheme.titleMedium),
-                    Text('Operation ID: ${_lastResult!.operationId}',
+                    Text(
+                      '${l10n.identityLastOutcome}: '
+                      '${l10n.identityOutcome(_lastResult!.outcome)}',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    Text(
+                        '${l10n.identityOperationId}: ${_lastResult!.operationId}',
                         style: theme.textTheme.bodySmall),
                   ],
                 ),

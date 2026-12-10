@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:govsavi_mobile/app/theme/govsavi_colors.dart';
@@ -15,6 +15,7 @@ class WelcomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(accessibilitySettingsProvider);
+    final sessionExpired = ref.watch(authSessionProvider).sessionExpired;
 
     return Scaffold(
       body: Column(
@@ -96,6 +97,12 @@ class WelcomeScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: AppConstants.spaceMd),
+                  if (sessionExpired) ...[
+                    GovSaviStatusBadge.warning(
+                      label: l10n.authSessionExpired,
+                    ),
+                    const SizedBox(height: AppConstants.spaceMd),
+                  ],
                   Wrap(
                     spacing: AppConstants.spaceSm,
                     runSpacing: AppConstants.spaceSm,

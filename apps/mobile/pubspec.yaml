@@ -20,6 +20,11 @@ dependencies:
   record: ^6.0.0
   path_provider: ^2.1.5
 
+  material_ui: any
+  cupertino_ui: any
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  connectivity_plus: ^7.3.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

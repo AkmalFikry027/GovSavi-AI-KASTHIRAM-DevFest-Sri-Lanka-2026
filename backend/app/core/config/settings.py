@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     firebase_auth_emulator_host: str | None = None
     firestore_emulator_host: str | None = None
     catalog_storage_backend: Literal["memory", "firestore"] = "memory"
+    journey_storage_backend: Literal["memory", "firestore"] = "memory"
+    draft_storage_backend: Literal["memory", "firestore"] = "memory"
 
     gemini_api_key: SecretStr | None = None
     gemini_model: str | None = None
@@ -58,6 +60,17 @@ class Settings(BaseSettings):
     ai_requests_per_minute: int = Field(default=5, ge=1, le=60)
     ai_global_requests_per_minute: int = Field(default=30, ge=1, le=600)
     ai_daily_request_budget: int = Field(default=500, ge=1, le=10000)
+
+    api_rate_limit_backend: Literal["memory", "firestore"] = "memory"
+    api_rate_limit_window_seconds: int = Field(default=60, ge=10, le=3600)
+    api_rate_limit_burst_window_seconds: int = Field(default=10, ge=1, le=60)
+    api_rate_limit_public_requests: int = Field(default=120, ge=1, le=10000)
+    api_rate_limit_public_burst: int = Field(default=30, ge=1, le=1000)
+    api_rate_limit_write_requests: int = Field(default=30, ge=1, le=1000)
+    api_rate_limit_write_burst: int = Field(default=8, ge=1, le=500)
+    api_rate_limit_sensitive_requests: int = Field(default=10, ge=1, le=500)
+    api_rate_limit_sensitive_burst: int = Field(default=3, ge=1, le=100)
+    api_rate_limit_max_memory_keys: int = Field(default=10000, ge=100, le=100000)
 
     voice_input_enabled: bool = False
     voice_tts_enabled: bool = False
@@ -211,13 +224,6 @@ class Settings(BaseSettings):
 
         if (
             self.app_env in {"staging", "production"}
-            and self.ai_provider_enabled
-            and self.ai_rate_limit_backend != "firestore"
-        ):
-            raise ValueError("Assistant API requires shared rate limiting")
-
-        if (
-            self.app_env in {"staging", "production"}
             and self.voice_input_enabled
             and self.voice_rate_limit_backend != "firestore"
         ):
@@ -298,6 +304,12 @@ class Settings(BaseSettings):
 
             if self.gemini_auth_mode == "api_key" and self.gemini_api_key is None:
                 raise ValueError("Production requires GEMINI_API_KEY or GEMINI_AUTH_MODE=vertex_ai")
+
+        if self.app_env in {"staging", "production"} and self.ai_rate_limit_backend != "firestore":
+            raise ValueError("Assistant API requires shared rate limiting")
+
+        if self.app_env in {"staging", "production"} and self.api_rate_limit_backend != "firestore":
+            raise ValueError("API rate limiting requires the shared Firestore backend")
 
         return self
 

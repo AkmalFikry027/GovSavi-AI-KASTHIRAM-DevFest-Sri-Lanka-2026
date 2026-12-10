@@ -62,6 +62,7 @@ class AppException implements Exception {
     required this.message,
     this.statusCode,
     this.requestId,
+    this.retryAfter,
     this.details = const <ApiErrorDetail>[],
   });
 
@@ -69,6 +70,7 @@ class AppException implements Exception {
   final String message;
   final int? statusCode;
   final String? requestId;
+  final Duration? retryAfter;
   final List<ApiErrorDetail> details;
 
   bool get isUnauthorized =>
@@ -79,6 +81,9 @@ class AppException implements Exception {
 
   bool get isConflict =>
       statusCode == 409 || code == ApiErrorCode.resourceConflict;
+
+  bool get isRateLimited =>
+      statusCode == 429 || code == ApiErrorCode.rateLimitExceeded;
 
   bool get isOfflineOrUnavailable =>
       code == ApiErrorCode.networkError ||

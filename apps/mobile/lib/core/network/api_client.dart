@@ -31,6 +31,24 @@ class HealthStatus {
 }
 
 typedef TokenReader = Future<String?> Function();
+typedef UnauthorizedHandler = Future<void> Function();
+
+class ApiRequestCancellation {
+  final Completer<void> _cancelled = Completer<void>();
+
+  bool get isCancelled => _cancelled.isCompleted;
+  Future<void> get whenCancelled => _cancelled.future;
+
+  void cancel() {
+    if (!_cancelled.isCompleted) {
+      _cancelled.complete();
+    }
+  }
+}
+
+class ApiRequestCancelled implements Exception {
+  const ApiRequestCancelled();
+}
 
 /// Versioned REST API client aligned with GovSavi FastAPI `/api/v1` error contracts.
 class GovSaviApiClient {
@@ -38,12 +56,17 @@ class GovSaviApiClient {
     required this.config,
     http.Client? httpClient,
     TokenReader? readToken,
+    UnauthorizedHandler? onUnauthorized,
   })  : _client = httpClient ?? http.Client(),
-        _readToken = readToken;
+        _readToken = readToken,
+        _onUnauthorized = onUnauthorized;
 
   final AppConfig config;
   final http.Client _client;
   final TokenReader? _readToken;
+  final UnauthorizedHandler? _onUnauthorized;
+
+  void close() => _client.close();
 
   Uri _buildUri(String path, [Map<String, String>? queryParameters]) {
     final normalizedPath = path.startsWith('/') ? path : '/$path';
@@ -72,85 +95,99 @@ class GovSaviApiClient {
     String path, {
     Map<String, String>? queryParameters,
     bool authenticated = false,
+    ApiRequestCancellation? cancellation,
   }) async {
-    final uri = _buildUri(path, queryParameters);
-    try {
-      final response = await _client
-          .get(uri, headers: await _headers(authenticated: authenticated))
-          .timeout(AppConstants.apiTimeout);
-      return _decodeObjectResponse(response);
-    } on AppException {
-      rethrow;
-    } on TimeoutException {
-      throw const AppException(
-        code: ApiErrorCode.networkError,
-        message: 'Request timed out while contacting GovSavi.',
-      );
-    } on SocketException {
-      throw const AppException(
-        code: ApiErrorCode.networkError,
-        message: 'Network unavailable while contacting GovSavi.',
-      );
-    } catch (_) {
-      throw const AppException(
-        code: ApiErrorCode.networkError,
-        message: 'Unexpected connection error.',
-      );
-    }
+    return _sendJson(
+      'GET',
+      path,
+      queryParameters: queryParameters,
+      authenticated: authenticated,
+      cancellation: cancellation,
+    );
   }
 
   Future<Map<String, dynamic>> postJson(
     String path, {
     required Map<String, dynamic> body,
     bool authenticated = false,
+    ApiRequestCancellation? cancellation,
   }) async {
-    final uri = _buildUri(path);
-    try {
-      final response = await _client
-          .post(
-            uri,
-            headers: await _headers(authenticated: authenticated),
-            body: jsonEncode(body),
-          )
-          .timeout(AppConstants.apiTimeout);
-      return _decodeObjectResponse(response);
-    } on AppException {
-      rethrow;
-    } on TimeoutException {
-      throw const AppException(
-        code: ApiErrorCode.networkError,
-        message: 'Request timed out while contacting GovSavi.',
-      );
-    } on SocketException {
-      throw const AppException(
-        code: ApiErrorCode.networkError,
-        message: 'Network unavailable while contacting GovSavi.',
-      );
-    } catch (_) {
-      throw const AppException(
-        code: ApiErrorCode.networkError,
-        message: 'Unexpected connection error.',
-      );
-    }
+    return _sendJson(
+      'POST',
+      path,
+      body: body,
+      authenticated: authenticated,
+      cancellation: cancellation,
+    );
   }
 
   Future<Map<String, dynamic>> patchJson(
     String path, {
     required Map<String, dynamic> body,
     bool authenticated = false,
+    ApiRequestCancellation? cancellation,
   }) async {
-    final uri = _buildUri(path);
+    return _sendJson(
+      'PATCH',
+      path,
+      body: body,
+      authenticated: authenticated,
+      cancellation: cancellation,
+    );
+  }
+
+  Future<Map<String, dynamic>> deleteJson(
+    String path, {
+    bool authenticated = false,
+    ApiRequestCancellation? cancellation,
+  }) {
+    return _sendJson(
+      'DELETE',
+      path,
+      authenticated: authenticated,
+      cancellation: cancellation,
+    );
+  }
+
+  Future<Map<String, dynamic>> _sendJson(
+    String method,
+    String path, {
+    Map<String, String>? queryParameters,
+    Map<String, dynamic>? body,
+    bool authenticated = false,
+    ApiRequestCancellation? cancellation,
+  }) async {
     try {
-      final response = await _client
-          .patch(
-            uri,
-            headers: await _headers(authenticated: authenticated),
-            body: jsonEncode(body),
-          )
-          .timeout(AppConstants.apiTimeout);
+      final request = http.AbortableRequest(
+        method,
+        _buildUri(path, queryParameters),
+        abortTrigger: cancellation?.whenCancelled,
+      );
+      request.headers.addAll(await _headers(authenticated: authenticated));
+      if (body != null) {
+        request.body = jsonEncode(body);
+      }
+
+      final streamed = await _client.send(request).timeout(
+            AppConstants.apiTimeout,
+          );
+      final response = await http.Response.fromStream(streamed).timeout(
+        AppConstants.apiTimeout,
+      );
       return _decodeObjectResponse(response);
-    } on AppException {
+    } on AppException catch (error) {
+      if (error.isUnauthorized && authenticated) {
+        await _onUnauthorized?.call();
+      }
       rethrow;
+    } on http.RequestAbortedException {
+      if (cancellation?.isCancelled ?? false) {
+        throw const ApiRequestCancelled();
+      }
+      throw const AppException(
+        code: ApiErrorCode.networkError,
+        message: 'The request could not be completed.',
+      );
     } on TimeoutException {
       throw const AppException(
         code: ApiErrorCode.networkError,
@@ -161,10 +198,10 @@ class GovSaviApiClient {
         code: ApiErrorCode.networkError,
         message: 'Network unavailable while contacting GovSavi.',
       );
-    } catch (_) {
+    } on http.ClientException {
       throw const AppException(
         code: ApiErrorCode.networkError,
-        message: 'Unexpected connection error.',
+        message: 'Network unavailable while contacting GovSavi.',
       );
     }
   }
@@ -216,6 +253,7 @@ class GovSaviApiClient {
         message: rawMessage is String ? rawMessage : 'Request failed.',
         statusCode: response.statusCode,
         requestId: rawRequestId is String ? rawRequestId : requestId,
+        retryAfter: _parseRetryAfter(response.headers['retry-after']),
         details: details,
       );
     }
@@ -236,7 +274,23 @@ class GovSaviApiClient {
     }
     try {
       return jsonDecode(rawBody);
-    } catch (_) {
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Duration? _parseRetryAfter(String? value) {
+    if (value == null) {
+      return null;
+    }
+    final seconds = int.tryParse(value);
+    if (seconds != null) {
+      return Duration(seconds: seconds < 0 ? 0 : seconds);
+    }
+    try {
+      final wait = HttpDate.parse(value).difference(DateTime.now().toUtc());
+      return wait.isNegative ? Duration.zero : wait;
+    } on FormatException {
       return null;
     }
   }

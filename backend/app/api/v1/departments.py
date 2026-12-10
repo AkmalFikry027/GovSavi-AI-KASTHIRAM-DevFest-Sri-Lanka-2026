@@ -17,11 +17,15 @@ from app.modules.catalog.schemas import (
 from app.modules.catalog.service import CatalogService
 from app.shared.dependencies.authorization import require_permission
 from app.shared.dependencies.catalog import get_catalog_service
+from app.shared.dependencies.rate_limiting import rate_limit
 
 router = APIRouter(
     prefix="/departments",
     tags=["Government Departments"],
-    dependencies=[Depends(require_permission(Permission.PUBLIC_SERVICE_DISCOVERY))],
+    dependencies=[
+        Depends(require_permission(Permission.PUBLIC_SERVICE_DISCOVERY)),
+        Depends(rate_limit("catalogue", "public")),
+    ],
 )
 
 
