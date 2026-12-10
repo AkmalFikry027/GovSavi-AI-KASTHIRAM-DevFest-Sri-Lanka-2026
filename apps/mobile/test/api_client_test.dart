@@ -55,6 +55,130 @@ void main() {
     );
   });
 
+  test('shared error parser accepts string and list validation locations',
+      () async {
+    final client = GovSaviApiClient(
+      config: config,
+      httpClient: MockClient((request) async => http.Response(
+            jsonEncode({
+              'error': {
+                'code': 'INVALID_REQUEST',
+                'message': 'The request is invalid.',
+                'details': [
+                  {'location': 'body.service_id', 'code': 'INVALID_VALUE'},
+                  {
+                    'location': ['body', 0, 'service_id'],
+                    'code': 'INVALID_VALUE'
+                  },
+                ],
+              },
+              'request_id': 'req-safe',
+            }),
+            422,
+          )),
+    );
+
+    try {
+      await client.postJson('/journeys/preview', body: const {});
+      fail('Expected validation error');
+    } on AppException catch (error) {
+      expect(error.code, ApiErrorCode.invalidRequest);
+      expect(error.statusCode, 422);
+      expect(error.details.map((detail) => detail.location), [
+        'body.service_id',
+        'body.0.service_id',
+      ]);
+      expect(error.details.map((detail) => detail.code),
+          ['INVALID_VALUE', 'INVALID_VALUE']);
+    }
+  });
+
+  test('malformed or absent error details do not mask HTTP errors', () async {
+    for (final details in [
+      null,
+      'malformed',
+      [
+        null,
+        4,
+        {'location': null}
+      ]
+    ]) {
+      final client = GovSaviApiClient(
+        config: config,
+        httpClient: MockClient((request) async => http.Response(
+              jsonEncode({
+                'error': {
+                  'code': 'INVALID_REQUEST',
+                  'message': 'The request is invalid.',
+                  'details': details,
+                },
+              }),
+              422,
+            )),
+      );
+      await expectLater(
+        client.postJson('/journeys/preview', body: const {}),
+        throwsA(isA<AppException>()
+            .having((error) => error.statusCode, 'statusCode', 422)
+            .having(
+                (error) => error.code, 'code', ApiErrorCode.invalidRequest)),
+      );
+    }
+
+    final missingDetailsClient = GovSaviApiClient(
+      config: config,
+      httpClient: MockClient((request) async => http.Response(
+            jsonEncode({
+              'error': {
+                'code': 'INVALID_REQUEST',
+                'message': 'The request is invalid.',
+              },
+            }),
+            422,
+          )),
+    );
+    await expectLater(
+      missingDetailsClient.postJson('/journeys/preview', body: const {}),
+      throwsA(isA<AppException>()
+          .having((error) => error.statusCode, 'statusCode', 422)
+          .having((error) => error.code, 'code', ApiErrorCode.invalidRequest)),
+    );
+  });
+
+  test('rejects malformed and non-object successful responses on shared verbs',
+      () async {
+    for (final body in ['{malformed', '[]', 'null', '"text"']) {
+      final client = GovSaviApiClient(
+        config: config,
+        httpClient: MockClient((request) async => http.Response(body, 200)),
+      );
+      await expectLater(
+        client.getJson('/services'),
+        throwsA(isA<AppException>().having(
+          (error) => error.code,
+          'invalid success response',
+          ApiErrorCode.httpError,
+        )),
+      );
+      await expectLater(
+        client.postJson('/assistant/answers', body: const {}),
+        throwsA(isA<AppException>().having(
+          (error) => error.code,
+          'invalid success response',
+          ApiErrorCode.httpError,
+        )),
+      );
+      await expectLater(
+        client.patchJson('/accounts/me/profile', body: const {}),
+        throwsA(isA<AppException>().having(
+          (error) => error.code,
+          'invalid success response',
+          ApiErrorCode.httpError,
+        )),
+      );
+    }
+  });
+
   test('CatalogRepository parses ServiceListPage from /services', () async {
     final mockClient = MockClient((request) async {
       expect(request.url.queryParameters['lang'], 'si');

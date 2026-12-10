@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:govsavi_mobile/core/constants/app_constants.dart';
 import 'package:govsavi_mobile/core/widgets/govsavi_widgets.dart';
 import 'package:govsavi_mobile/features/services/catalog_models.dart';
@@ -73,6 +74,18 @@ class _ServiceDetailBody extends StatelessWidget {
         Text(detail.title, style: theme.textTheme.headlineMedium),
         const SizedBox(height: AppConstants.spaceSm),
         Text(detail.description, style: theme.textTheme.bodyLarge),
+        if (detail.serviceId.trim().isNotEmpty) ...[
+          const SizedBox(height: AppConstants.spaceMd),
+          FilledButton.icon(
+            onPressed: () {
+              context.push(
+                '/journey-planner/${Uri.encodeComponent(detail.serviceId)}',
+              );
+            },
+            icon: const Icon(Icons.route_outlined),
+            label: Text(l10n.journeyPlannerPlanService),
+          ),
+        ],
         const SizedBox(height: AppConstants.spaceLg),
 
         // Processing Time
@@ -90,7 +103,8 @@ class _ServiceDetailBody extends StatelessWidget {
                       style: theme.textTheme.labelMedium,
                     ),
                     const SizedBox(height: 2),
-                    Text(detail.processingTime, style: theme.textTheme.bodyMedium),
+                    Text(detail.processingTime,
+                        style: theme.textTheme.bodyMedium),
                   ],
                 ),
               ),
@@ -115,7 +129,8 @@ class _ServiceDetailBody extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.check_circle_outline_rounded, size: 20),
+                        const Icon(Icons.check_circle_outline_rounded,
+                            size: 20),
                         const SizedBox(width: 10),
                         Expanded(child: Text(crit.description)),
                       ],
@@ -141,7 +156,8 @@ class _ServiceDetailBody extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(doc.name, style: theme.textTheme.titleMedium),
+                        child:
+                            Text(doc.name, style: theme.textTheme.titleMedium),
                       ),
                       GovSaviStatusBadge.verified(
                         label: doc.isMandatory
@@ -184,7 +200,8 @@ class _ServiceDetailBody extends StatelessWidget {
                       children: [
                         Text(step.title, style: theme.textTheme.titleMedium),
                         const SizedBox(height: 4),
-                        Text(step.description, style: theme.textTheme.bodySmall),
+                        Text(step.description,
+                            style: theme.textTheme.bodySmall),
                       ],
                     ),
                   ),
@@ -206,7 +223,9 @@ class _ServiceDetailBody extends StatelessWidget {
                 Text(l10n.servicesFree, style: theme.textTheme.titleMedium)
               else if (detail.feeStructure.fees.isEmpty)
                 Text(
-                  'Fee status: ${detail.feeStructure.verificationStatus}',
+                  l10n.serviceDetailFeeStatus(
+                    detail.feeStructure.verificationStatus,
+                  ),
                   style: theme.textTheme.bodyMedium,
                 )
               else
@@ -239,7 +258,13 @@ class _ServiceDetailBody extends StatelessWidget {
                   style: theme.textTheme.titleMedium),
               const SizedBox(height: 4),
               Text(
-                'Status: ${detail.sourceMetadata.verificationStatus} · Reviewed: ${detail.sourceMetadata.lastReviewedDate}',
+                l10n.serviceDetailSourceReviewSummary(
+                  _localizedSourceStatus(
+                    l10n,
+                    detail.sourceMetadata.verificationStatus,
+                  ),
+                  detail.sourceMetadata.lastReviewedDate,
+                ),
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
@@ -251,5 +276,14 @@ class _ServiceDetailBody extends StatelessWidget {
         const SizedBox(height: AppConstants.spaceXl),
       ],
     );
+  }
+
+  String _localizedSourceStatus(AppLocalizations l10n, String status) {
+    return switch (status) {
+      'verified_official' => l10n.journeyPlannerSourceVerified,
+      'synthetic_demo' => l10n.journeyPlannerSourceSyntheticDemo,
+      'unverified' => l10n.journeyPlannerSourceUnverified,
+      _ => l10n.journeyPlannerSourceUnknown,
+    };
   }
 }

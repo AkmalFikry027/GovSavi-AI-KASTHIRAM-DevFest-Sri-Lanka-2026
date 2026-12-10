@@ -6,6 +6,7 @@ import 'package:govsavi_mobile/core/widgets/govsavi_widgets.dart';
 import 'package:govsavi_mobile/features/authentication/auth_state.dart';
 import 'package:govsavi_mobile/features/profile/account_models.dart';
 import 'package:govsavi_mobile/features/profile/account_repository.dart';
+import 'package:govsavi_mobile/l10n/app_localizations.dart';
 
 /// Step 11 synthetic identity assurance simulation screen.
 /// Strictly synthetic: never collects real NIC, passport, or biometric data.
@@ -68,21 +69,21 @@ class _SimulatedIdentityScreenState
   Widget build(BuildContext context) {
     final session = ref.watch(authSessionProvider);
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Simulated Identity Assurance')),
+      appBar: AppBar(title: Text(l10n.profileSimulatedIdentity)),
       body: ListView(
         padding: const EdgeInsets.all(AppConstants.pagePadding),
         children: [
           GovSaviStatusBadge.warning(
-            label:
-                'SIMULATION ONLY — Not authoritative government identity verification.',
+            label: l10n.identitySimulationOnly,
           ),
           const SizedBox(height: AppConstants.spaceMd),
           if (!session.isAuthenticated)
             GovSaviCard(
               child: Text(
-                'Sign in with a Firebase account to inspect or simulate identity assurance. Guest mode cannot access protected account endpoints.',
+                l10n.identitySignInRequired,
                 style: theme.textTheme.bodyMedium,
               ),
             )
@@ -95,16 +96,18 @@ class _SimulatedIdentityScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Current Assurance State',
+                  Text(l10n.identityCurrentState,
                       style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
                   if (_assurance == null)
-                    Text('Tap Refresh to load server assurance status.',
+                    Text(l10n.identityRefreshPrompt,
                         style: theme.textTheme.bodySmall)
                   else ...[
-                    Text('State: ${_assurance!.state}'),
-                    Text('Level: ${_assurance!.assuranceLevel}'),
-                    Text('Effective: ${_assurance!.currentlyEffective}'),
+                    Text('${l10n.identityStateLabel}: ${_assurance!.state}'),
+                    Text(
+                        '${l10n.identityLevelLabel}: ${_assurance!.assuranceLevel}'),
+                    Text(
+                        '${l10n.identityEffectiveLabel}: ${_assurance!.currentlyEffective}'),
                     if (_assurance!.simulationNotice != null)
                       Text(_assurance!.simulationNotice!,
                           style: theme.textTheme.bodySmall),
@@ -112,7 +115,7 @@ class _SimulatedIdentityScreenState
                   const SizedBox(height: AppConstants.spaceSm),
                   OutlinedButton(
                     onPressed: _busy ? null : _loadAssurance,
-                    child: const Text('Refresh status'),
+                    child: Text(l10n.identityRefreshAction),
                   ),
                 ],
               ),
@@ -121,22 +124,23 @@ class _SimulatedIdentityScreenState
             CheckboxListTile(
               value: _confirmSimulation,
               onChanged: (v) => setState(() => _confirmSimulation = v ?? false),
-              title: const Text(
-                'I understand this is a synthetic demonstration only and not real identity verification.',
+              title: Text(
+                l10n.identityConfirmation,
               ),
             ),
             const SizedBox(height: AppConstants.spaceSm),
             GovSaviPrimaryButton(
-              label: 'Run Demo Success (demo_success_v1)',
-              onPressed:
-                  (_confirmSimulation && !_busy) ? () => _runScenario('demo_success_v1') : null,
+              label: l10n.identityDemoSuccess,
+              onPressed: (_confirmSimulation && !_busy)
+                  ? () => _runScenario('demo_success_v1')
+                  : null,
             ),
             const SizedBox(height: AppConstants.spaceSm),
             OutlinedButton(
               onPressed: (_confirmSimulation && !_busy)
                   ? () => _runScenario('demo_rejection_v1')
                   : null,
-              child: const Text('Run Demo Rejection (demo_rejection_v1)'),
+              child: Text(l10n.identityDemoRejection),
             ),
             if (_lastResult != null) ...[
               const SizedBox(height: AppConstants.spaceMd),
@@ -144,7 +148,7 @@ class _SimulatedIdentityScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Last Simulation Outcome: ${_lastResult!.outcome}',
+                    Text('${l10n.identityLastOutcome}: ${_lastResult!.outcome}',
                         style: theme.textTheme.titleMedium),
                     Text('Operation ID: ${_lastResult!.operationId}',
                         style: theme.textTheme.bodySmall),

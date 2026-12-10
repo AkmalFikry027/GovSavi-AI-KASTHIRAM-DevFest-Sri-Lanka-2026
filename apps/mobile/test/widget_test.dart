@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:govsavi_mobile/core/network/api_client.dart';
@@ -42,7 +43,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Quick cockpit'), findsOneWidget);
+    expect(find.text('Life Navigator'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Popular services'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Popular services'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('SL emergency numbers'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('SL emergency numbers'), findsOneWidget);
+
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, 500),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Life Navigator'));
+    await tester.tap(find.text('Life Navigator'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Select a life event'), findsOneWidget);
   });
 }

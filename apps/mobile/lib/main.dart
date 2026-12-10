@@ -40,10 +40,15 @@ class GovSaviApp extends ConsumerWidget {
       routerConfig: router,
       builder: (context, child) {
         final mediaQuery = MediaQuery.of(context);
+        final systemScale = mediaQuery.textScaler.scale(1.0);
         return MediaQuery(
-          data: mediaQuery.copyWith(
-            textScaler: TextScaler.linear(settings.textScaleFactor),
-          ),
+          data: settings.largerText
+              ? mediaQuery.copyWith(
+                  textScaler: TextScaler.linear(systemScale * 1.25),
+                )
+              : mediaQuery.copyWith(
+                  textScaler: mediaQuery.textScaler,
+                ),
           child: child ?? const SizedBox.shrink(),
         );
       },

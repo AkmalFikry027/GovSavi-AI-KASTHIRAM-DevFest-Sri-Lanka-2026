@@ -38,7 +38,7 @@ class ProfileScreen extends ConsumerWidget {
                       const SizedBox(height: 4),
                       GovSaviStatusBadge.warning(
                         label: session.isAuthenticated
-                            ? 'Signed in'
+                            ? l10n.profileSignedIn
                             : l10n.guestBadge,
                       ),
                     ],
@@ -73,7 +73,7 @@ class ProfileScreen extends ConsumerWidget {
                 const SizedBox(width: AppConstants.spaceMd),
                 Expanded(
                   child: Text(
-                    'Simulated Identity Assurance',
+                    l10n.profileSimulatedIdentity,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
@@ -90,7 +90,7 @@ class ProfileScreen extends ConsumerWidget {
                 const SizedBox(width: AppConstants.spaceMd),
                 Expanded(
                   child: Text(
-                    'Account Security & Privacy',
+                    l10n.profileAccountSecurity,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
@@ -105,7 +105,8 @@ class ProfileScreen extends ConsumerWidget {
               context.go('/welcome');
             },
             icon: const Icon(Icons.logout_rounded),
-            label: Text(session.isAuthenticated ? 'Sign out' : l10n.signIn),
+            label: Text(
+                session.isAuthenticated ? l10n.profileSignOut : l10n.signIn),
           ),
         ],
       ),

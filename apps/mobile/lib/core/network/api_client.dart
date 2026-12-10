@@ -174,25 +174,48 @@ class GovSaviApiClient {
     final decoded = _tryDecodeJson(response.body);
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (response.statusCode == 204) {
+        return <String, dynamic>{};
+      }
       if (decoded is Map<String, dynamic>) {
         return decoded;
       }
-      return <String, dynamic>{};
+      throw const AppException(
+        code: ApiErrorCode.httpError,
+        message: 'The server returned an invalid response.',
+      );
     }
 
-    if (decoded is Map<String, dynamic> && decoded['error'] is Map<String, dynamic>) {
-      final errorMap = decoded['error'] as Map<String, dynamic>;
+    final errorValue =
+        decoded is Map<String, dynamic> ? decoded['error'] : null;
+    if (errorValue is Map) {
+      final errorMap = Map<String, dynamic>.fromEntries(
+        errorValue.entries
+            .where((entry) => entry.key is String)
+            .map((entry) => MapEntry(entry.key as String, entry.value)),
+      );
       final rawDetails = errorMap['details'];
       final details = <ApiErrorDetail>[
         if (rawDetails is List)
           for (final entry in rawDetails)
-            if (entry is Map<String, dynamic>) ApiErrorDetail.fromJson(entry),
+            if (entry is Map)
+              ApiErrorDetail.fromJson(
+                Map<String, dynamic>.fromEntries(
+                  entry.entries
+                      .where((item) => item.key is String)
+                      .map((item) => MapEntry(item.key as String, item.value)),
+                ),
+              ),
       ];
+      final rawCode = errorMap['code'];
+      final rawMessage = errorMap['message'];
+      final rawRequestId =
+          decoded is Map<String, dynamic> ? decoded['request_id'] : null;
       throw AppException(
-        code: ApiErrorCode.fromWire(errorMap['code'] as String?),
-        message: errorMap['message'] as String? ?? 'Request failed.',
+        code: ApiErrorCode.fromWire(rawCode is String ? rawCode : null),
+        message: rawMessage is String ? rawMessage : 'Request failed.',
         statusCode: response.statusCode,
-        requestId: (decoded['request_id'] as String?) ?? requestId,
+        requestId: rawRequestId is String ? rawRequestId : requestId,
         details: details,
       );
     }

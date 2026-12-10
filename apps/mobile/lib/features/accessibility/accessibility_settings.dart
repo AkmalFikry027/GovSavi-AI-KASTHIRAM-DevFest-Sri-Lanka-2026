@@ -54,7 +54,8 @@ class AccessibilitySettingsState {
   }
 }
 
-class AccessibilitySettingsNotifier extends Notifier<AccessibilitySettingsState> {
+class AccessibilitySettingsNotifier
+    extends Notifier<AccessibilitySettingsState> {
   static const _keyLanguage = 'govsavi.pref.language';
   static const _keyLargerText = 'govsavi.pref.larger_text';
   static const _keyHighContrast = 'govsavi.pref.high_contrast';

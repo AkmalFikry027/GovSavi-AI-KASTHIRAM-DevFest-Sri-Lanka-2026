@@ -11,7 +11,9 @@ coverage/
 *.iws
 .idea/
 android/.gradle/
+android/.kotlin/
 android/local.properties
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
 android/captures/
 android/gradlew
 android/gradlew.bat
@@ -20,3 +22,5 @@ ios/Pods/
 ios/.symlinks/
 ios/Flutter/Flutter.framework
 ios/Flutter/Flutter.podspec
+# Widget Preview related
+.widget_preview/

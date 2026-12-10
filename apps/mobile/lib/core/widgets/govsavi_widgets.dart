@@ -12,21 +12,24 @@ class GovSaviStatusBadge extends StatelessWidget {
     required this.foregroundColor,
   });
 
-  factory GovSaviStatusBadge.verified({required String label}) => GovSaviStatusBadge(
+  factory GovSaviStatusBadge.verified({required String label}) =>
+      GovSaviStatusBadge(
         label: label,
         icon: Icons.verified_outlined,
         backgroundColor: GovSaviColors.tint,
         foregroundColor: GovSaviColors.success,
       );
 
-  factory GovSaviStatusBadge.warning({required String label}) => GovSaviStatusBadge(
+  factory GovSaviStatusBadge.warning({required String label}) =>
+      GovSaviStatusBadge(
         label: label,
         icon: Icons.info_outline_rounded,
         backgroundColor: GovSaviColors.goldTint,
         foregroundColor: GovSaviColors.warning,
       );
 
-  factory GovSaviStatusBadge.error({required String label}) => GovSaviStatusBadge(
+  factory GovSaviStatusBadge.error({required String label}) =>
+      GovSaviStatusBadge(
         label: label,
         icon: Icons.error_outline_rounded,
         backgroundColor: Color(0xFFFEE2E2),
