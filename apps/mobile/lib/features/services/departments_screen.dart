@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:govsavi_mobile/core/constants/app_constants.dart';
 import 'package:govsavi_mobile/core/widgets/govsavi_widgets.dart';
 import 'package:govsavi_mobile/features/services/catalog_repository.dart';
@@ -39,13 +40,19 @@ class DepartmentsScreen extends ConsumerWidget {
           if (departments.isEmpty) {
             return Center(child: Text(l10n.servicesEmpty));
           }
+          final isOfflineCopy = departments.first.isOfflineCopy;
           return ListView.separated(
             padding: const EdgeInsets.all(AppConstants.pagePadding),
-            itemCount: departments.length,
+            itemCount: departments.length + (isOfflineCopy ? 1 : 0),
             separatorBuilder: (_, __) =>
                 const SizedBox(height: AppConstants.spaceSm),
             itemBuilder: (context, index) {
-              final dept = departments[index];
+              if (isOfflineCopy && index == 0) {
+                return GovSaviStatusBadge.warning(
+                  label: l10n.servicesOfflineCache,
+                );
+              }
+              final dept = departments[index - (isOfflineCopy ? 1 : 0)];
               return GovSaviCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,6 +98,17 @@ class DepartmentsScreen extends ConsumerWidget {
                         ],
                       ),
                     ],
+                    const SizedBox(height: AppConstants.spaceSm),
+                    TextButton.icon(
+                      onPressed: () => context.push(
+                        Uri(
+                          path: '/services',
+                          queryParameters: {'departmentId': dept.departmentId},
+                        ).toString(),
+                      ),
+                      icon: const Icon(Icons.search_rounded),
+                      label: Text(l10n.servicesBrowseDepartment),
+                    ),
                   ],
                 ),
               );

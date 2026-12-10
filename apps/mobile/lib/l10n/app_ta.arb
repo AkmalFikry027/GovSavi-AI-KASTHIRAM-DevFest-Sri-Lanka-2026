@@ -261,5 +261,44 @@
   "cancel": "ரத்து செய்யவும்",
   "continueAction": "தொடரவும்",
   "applicationExpired": "காலாவதியானது",
-  "applicationUseLatest": "சமீபத்திய பதிப்பைப் பயன்படுத்தவும்"
+  "applicationUseLatest": "சமீபத்திய பதிப்பைப் பயன்படுத்தவும்",
+  "homeGreetingForName": "மீண்டும் வரவேற்கிறோம், {name}",
+  "@homeGreetingForName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSearchServices": "அரசுச் சேவைகளைத் தேடுங்கள்",
+  "homeSavedJourneys": "உங்கள் சேமித்த பயணங்கள்",
+  "homeRecentActivity": "சமீபத்திய செயல்பாடு",
+  "homeNoSavedJourneys": "பயணங்கள் எதுவும் இன்னும் சேமிக்கப்படவில்லை.",
+  "homeNoRecentActivity": "உங்கள் சமீபத்திய வரைவுகள் மற்றும் விண்ணப்பப் புதுப்பிப்புகள் இங்கே தோன்றும்.",
+  "homeSignInForPersonalized": "உங்கள் சேமித்த பயணங்கள் மற்றும் செயல்பாட்டைப் பார்க்க உள்நுழையவும்.",
+  "servicesFilterDepartment": "துறையின்படி வடிகட்டு",
+  "servicesAllDepartments": "அனைத்து துறைகளும்",
+  "servicesBrowseDepartment": "துறைச் சேவைகளைப் பார்க்கவும்",
+  "servicesOfflineCache": "இணைப்பில்லா நகல் · கடைசியாகக் கிடைத்த பொதுப் பட்டியல் தரவு",
+  "serviceDetailOfficialReferences": "அதிகாரப்பூர்வ அரசுக் குறிப்புகள்",
+  "serviceDetailOpenReference": "அதிகாரப்பூர்வ குறிப்பைத் திறக்கவும்",
+  "serviceDetailLinkUnavailable": "இந்த அதிகாரப்பூர்வ இணைப்பைத் திறக்க முடியவில்லை.",
+  "profileEdit": "சுயவிவரத்தைத் திருத்து",
+  "profileDisplayName": "காட்டப்படும் பெயர்",
+  "profileSave": "சுயவிவரத்தைச் சேமி",
+  "profileNameRequired": "காட்டப்படும் பெயரை உள்ளிடவும்.",
+  "profileSaved": "சுயவிவரம் சேமிக்கப்பட்டது.",
+  "voiceReadAnswer": "பதிலை உரக்கப் படி",
+  "voiceStopPlayback": "ஒலிப்பதை நிறுத்து",
+  "voicePlaybackUnavailable": "இந்த மொழிக்கான இணையமில்லா குரல் இந்தச் சாதனத்தில் நிறுவப்படவில்லை.",
+  "remindersTitle": "சாதன நினைவூட்டல்கள்",
+  "remindersDeviceOnly": "இந்த நினைவூட்டல்கள் இந்தச் சாதனத்தில் மட்டுமே சேமிக்கப்பட்டு திட்டமிடப்படும்.",
+  "remindersSchedule": "நினைவூட்டலைத் திட்டமிடு",
+  "remindersScheduleDescription": "உங்கள் GovSavi சேவை முன்னேற்றத்தைப் பார்க்க நினைவூட்டலைப் பெறுங்கள்.",
+  "remindersDate": "நினைவூட்டல் தேதி",
+  "remindersTime": "நினைவூட்டல் நேரம்",
+  "remindersScheduled": "இந்தச் சாதனத்தில் நினைவூட்டல் திட்டமிடப்பட்டது.",
+  "remindersPermissionDenied": "நினைவூட்டலைத் திட்டமிட அறிவிப்பு அனுமதி தேவை.",
+  "remindersPastDate": "எதிர்கால தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்.",
+  "remindersNoItems": "சாதன நினைவூட்டல்கள் எதுவும் திட்டமிடப்படவில்லை."
 }

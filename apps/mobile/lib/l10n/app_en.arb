@@ -261,5 +261,44 @@
   "cancel": "Cancel",
   "continueAction": "Continue",
   "applicationExpired": "Expired",
-  "applicationUseLatest": "Use latest version"
+  "applicationUseLatest": "Use latest version",
+  "homeGreetingForName": "Welcome back, {name}",
+  "@homeGreetingForName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSearchServices": "Search government services",
+  "homeSavedJourneys": "Your saved journeys",
+  "homeRecentActivity": "Recent activity",
+  "homeNoSavedJourneys": "No journeys saved yet.",
+  "homeNoRecentActivity": "Your recent drafts and application updates will appear here.",
+  "homeSignInForPersonalized": "Sign in to see your saved journeys and activity.",
+  "servicesFilterDepartment": "Filter by department",
+  "servicesAllDepartments": "All departments",
+  "servicesBrowseDepartment": "Browse department services",
+  "servicesOfflineCache": "Offline copy · last available public catalogue data",
+  "serviceDetailOfficialReferences": "Official government references",
+  "serviceDetailOpenReference": "Open official reference",
+  "serviceDetailLinkUnavailable": "This official link could not be opened.",
+  "profileEdit": "Edit profile",
+  "profileDisplayName": "Display name",
+  "profileSave": "Save profile",
+  "profileNameRequired": "Enter a display name.",
+  "profileSaved": "Profile saved.",
+  "voiceReadAnswer": "Read answer aloud",
+  "voiceStopPlayback": "Stop playback",
+  "voicePlaybackUnavailable": "An offline voice for this language is not installed on this device.",
+  "remindersTitle": "Device reminders",
+  "remindersDeviceOnly": "These reminders are stored and scheduled only on this device.",
+  "remindersSchedule": "Schedule reminder",
+  "remindersScheduleDescription": "Get a reminder to review your GovSavi service progress.",
+  "remindersDate": "Reminder date",
+  "remindersTime": "Reminder time",
+  "remindersScheduled": "Reminder scheduled on this device.",
+  "remindersPermissionDenied": "Notification permission is needed to schedule a reminder.",
+  "remindersPastDate": "Choose a future date and time.",
+  "remindersNoItems": "No device reminders scheduled."
 }

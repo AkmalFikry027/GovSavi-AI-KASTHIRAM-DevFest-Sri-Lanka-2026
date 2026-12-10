@@ -38,11 +38,14 @@ class AccountRepository {
 
   Future<CitizenProfileModel> updateProfile({
     required int expectedVersion,
+    String? preferredDisplayName,
     String? preferredLanguage,
     Map<String, bool>? accessibilityPreferences,
   }) async {
     final body = <String, dynamic>{
       'expected_version': expectedVersion,
+      if (preferredDisplayName != null)
+        'preferred_display_name': preferredDisplayName,
       if (preferredLanguage != null) 'preferred_language': preferredLanguage,
       if (accessibilityPreferences != null)
         'accessibility_preferences': accessibilityPreferences,

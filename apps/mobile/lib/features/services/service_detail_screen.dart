@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:govsavi_mobile/core/constants/app_constants.dart';
 import 'package:govsavi_mobile/core/widgets/govsavi_widgets.dart';
 import 'package:govsavi_mobile/features/services/catalog_models.dart';
@@ -67,6 +68,10 @@ class _ServiceDetailBody extends StatelessWidget {
         ],
         if (detail.fallbackApplied) ...[
           GovSaviStatusBadge.warning(label: l10n.servicesFallbackNotice),
+          const SizedBox(height: AppConstants.spaceMd),
+        ],
+        if (detail.isOfflineCopy) ...[
+          GovSaviStatusBadge.warning(label: l10n.servicesOfflineCache),
           const SizedBox(height: AppConstants.spaceMd),
         ],
         Text(detail.department.name, style: theme.textTheme.bodySmall),
@@ -279,9 +284,81 @@ class _ServiceDetailBody extends StatelessWidget {
             ],
           ),
         ),
+        ..._officialReferenceWidgets(context, detail, l10n, theme),
         const SizedBox(height: AppConstants.spaceXl),
       ],
     );
+  }
+
+  List<Widget> _officialReferenceWidgets(
+    BuildContext context,
+    ServiceDetail detail,
+    AppLocalizations l10n,
+    ThemeData theme,
+  ) {
+    final references = <(String, String)>[
+      for (final reference in detail.sourceMetadata.sourceReferences)
+        if (isOfficialGovernmentReferenceUrl(reference.url))
+          (reference.title, reference.url),
+      if (detail.sourceMetadata.sourceUrl case final String url
+          when isOfficialGovernmentReferenceUrl(url))
+        (detail.sourceMetadata.sourceName, url),
+    ];
+    final uniqueReferences = <String, (String, String)>{};
+    for (final reference in references) {
+      uniqueReferences.putIfAbsent(reference.$2, () => reference);
+    }
+    if (uniqueReferences.isEmpty) return const [];
+
+    return [
+      const SizedBox(height: AppConstants.spaceLg),
+      Text(
+        l10n.serviceDetailOfficialReferences,
+        style: theme.textTheme.titleLarge,
+      ),
+      const SizedBox(height: AppConstants.spaceSm),
+      for (final reference in uniqueReferences.values)
+        GovSaviCard(
+          onTap: () => _openOfficialReference(context, reference.$2, l10n),
+          child: Row(
+            children: [
+              const Icon(Icons.open_in_new_rounded),
+              const SizedBox(width: AppConstants.spaceMd),
+              Expanded(
+                child: Text(
+                  reference.$1.isEmpty
+                      ? l10n.serviceDetailOpenReference
+                      : reference.$1,
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded),
+            ],
+          ),
+        ),
+    ];
+  }
+
+  Future<void> _openOfficialReference(
+    BuildContext context,
+    String rawUrl,
+    AppLocalizations l10n,
+  ) async {
+    final uri = Uri.parse(rawUrl);
+    try {
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication) &&
+          context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.serviceDetailLinkUnavailable)),
+        );
+      }
+    } on Exception {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.serviceDetailLinkUnavailable)),
+        );
+      }
+    }
   }
 
   String _localizedSourceStatus(AppLocalizations l10n, String status) {
@@ -292,4 +369,16 @@ class _ServiceDetailBody extends StatelessWidget {
       _ => l10n.journeyPlannerSourceUnknown,
     };
   }
+}
+
+bool isOfficialGovernmentReferenceUrl(String rawUrl) {
+  final uri = Uri.tryParse(rawUrl.trim());
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      uri.userInfo.isNotEmpty ||
+      uri.port != 443) {
+    return false;
+  }
+  final host = uri.host.toLowerCase();
+  return host == 'gov.lk' || host.endsWith('.gov.lk');
 }

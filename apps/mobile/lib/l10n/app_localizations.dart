@@ -244,6 +244,129 @@ class AppLocalizations {
         '119 පොලිසිය · 1990 සුවසැරිය · 1919 රාජ්‍ය තොරතුරු',
         '119 காவல்துறை · 1990 சுவசெரிய · 1919 அரசு தகவல்',
       );
+  String homeGreetingForName(String name) => _pick(
+        'Welcome back, {name}',
+        'නැවත සාදරයෙන් පිළිගනිමු, {name}',
+        'மீண்டும் வரவேற்கிறோம், {name}',
+      ).replaceAll('{name}', name);
+  String get homeSearchServices => _pick(
+        'Search government services',
+        'රාජ්‍ය සේවා සොයන්න',
+        'அரசுச் சேவைகளைத் தேடுங்கள்',
+      );
+  String get homeSavedJourneys => _pick(
+      'Your saved journeys', 'ඔබේ සුරැකි ගමන්', 'உங்கள் சேமித்த பயணங்கள்');
+  String get homeRecentActivity =>
+      _pick('Recent activity', 'මෑත ක්‍රියාකාරකම්', 'சமீபத்திய செயல்பாடு');
+  String get homeNoSavedJourneys => _pick(
+        'No journeys saved yet.',
+        'තවම ගමන් කිසිවක් සුරැකී නැත.',
+        'பயணங்கள் எதுவும் இன்னும் சேமிக்கப்படவில்லை.',
+      );
+  String get homeNoRecentActivity => _pick(
+        'Your recent drafts and application updates will appear here.',
+        'ඔබේ මෑත කෙටුම්පත් සහ අයදුම්පත් යාවත්කාලීන මෙහි පෙන්වනු ඇත.',
+        'உங்கள் சமீபத்திய வரைவுகள் மற்றும் விண்ணப்பப் புதுப்பிப்புகள் இங்கே தோன்றும்.',
+      );
+  String get homeSignInForPersonalized => _pick(
+        'Sign in to see your saved journeys and activity.',
+        'ඔබේ සුරැකි ගමන් සහ ක්‍රියාකාරකම් බැලීමට පිවිසෙන්න.',
+        'உங்கள் சேமித்த பயணங்கள் மற்றும் செயல்பாட்டைப் பார்க்க உள்நுழையவும்.',
+      );
+  String get servicesFilterDepartment => _pick(
+        'Filter by department',
+        'දෙපාර්තමේන්තුව අනුව පෙරන්න',
+        'துறையின்படி வடிகட்டு',
+      );
+  String get servicesAllDepartments => _pick(
+        'All departments',
+        'සියලු දෙපාර්තමේන්තු',
+        'அனைத்து துறைகளும்',
+      );
+  String get servicesBrowseDepartment => _pick(
+        'Browse department services',
+        'දෙපාර්තමේන්තු සේවා බලන්න',
+        'துறைச் சேவைகளைப் பார்க்கவும்',
+      );
+  String get servicesOfflineCache => _pick(
+        'Offline copy · last available public catalogue data',
+        'අන්තර්ජාලය නොමැති පිටපත · අවසන් වරට ලබාගත් පොදු සේවා දත්ත',
+        'இணைப்பில்லா நகல் · கடைசியாகக் கிடைத்த பொதுப் பட்டியல் தரவு',
+      );
+  String get serviceDetailOfficialReferences => _pick(
+        'Official government references',
+        'නිල රාජ්‍ය මූලාශ්‍ර',
+        'அதிகாரப்பூர்வ அரசுக் குறிப்புகள்',
+      );
+  String get serviceDetailOpenReference => _pick(
+        'Open official reference',
+        'නිල මූලාශ්‍රය විවෘත කරන්න',
+        'அதிகாரப்பூர்வ குறிப்பைத் திறக்கவும்',
+      );
+  String get serviceDetailLinkUnavailable => _pick(
+        'This official link could not be opened.',
+        'මෙම නිල සබැඳිය විවෘත කළ නොහැකි විය.',
+        'இந்த அதிகாரப்பூர்வ இணைப்பைத் திறக்க முடியவில்லை.',
+      );
+  String get profileEdit =>
+      _pick('Edit profile', 'පැතිකඩ සංස්කරණය කරන්න', 'சுயவிவரத்தைத் திருத்து');
+  String get profileDisplayName =>
+      _pick('Display name', 'පෙන්වන නම', 'காட்டப்படும் பெயர்');
+  String get profileSave =>
+      _pick('Save profile', 'පැතිකඩ සුරකින්න', 'சுயவிவரத்தைச் சேமி');
+  String get profileNameRequired => _pick(
+        'Enter a display name.',
+        'පෙන්වන නමක් ඇතුළත් කරන්න.',
+        'காட்டப்படும் பெயரை உள்ளிடவும்.',
+      );
+  String get profileSaved => _pick(
+      'Profile saved.', 'පැතිකඩ සුරකින ලදී.', 'சுயவிவரம் சேமிக்கப்பட்டது.');
+  String get voiceReadAnswer =>
+      _pick('Read answer aloud', 'පිළිතුර හඬින් කියවන්න', 'பதிலை உரக்கப் படி');
+  String get voiceStopPlayback =>
+      _pick('Stop playback', 'වාදනය නවත්වන්න', 'ஒலிப்பதை நிறுத்து');
+  String get voicePlaybackUnavailable => _pick(
+        'An offline voice for this language is not installed on this device.',
+        'මෙම භාෂාව සඳහා නොබැඳි හඬක් මෙම උපාංගයේ ස්ථාපනය කර නැත.',
+        'இந்த மொழிக்கான இணையமில்லா குரல் இந்தச் சாதனத்தில் நிறுவப்படவில்லை.',
+      );
+  String get remindersTitle =>
+      _pick('Device reminders', 'උපාංග මතක් කිරීම්', 'சாதன நினைவூட்டல்கள்');
+  String get remindersDeviceOnly => _pick(
+        'These reminders are stored and scheduled only on this device.',
+        'මෙම මතක් කිරීම් මෙම උපාංගයේ පමණක් සුරැකී සහ සැලසුම් කර ඇත.',
+        'இந்த நினைவூட்டல்கள் இந்தச் சாதனத்தில் மட்டுமே சேமிக்கப்பட்டு திட்டமிடப்படும்.',
+      );
+  String get remindersSchedule => _pick('Schedule reminder',
+      'මතක් කිරීමක් සැලසුම් කරන්න', 'நினைவூட்டலைத் திட்டமிடு');
+  String get remindersScheduleDescription => _pick(
+        'Get a reminder to review your GovSavi service progress.',
+        'ඔබේ GovSavi සේවා ප්‍රගතිය සමාලෝචනය කිරීමට මතක් කිරීමක් ලබාගන්න.',
+        'உங்கள் GovSavi சேவை முன்னேற்றத்தைப் பார்க்க நினைவூட்டலைப் பெறுங்கள்.',
+      );
+  String get remindersDate =>
+      _pick('Reminder date', 'මතක් කිරීමේ දිනය', 'நினைவூட்டல் தேதி');
+  String get remindersTime =>
+      _pick('Reminder time', 'මතක් කිරීමේ වේලාව', 'நினைவூட்டல் நேரம்');
+  String get remindersScheduled => _pick(
+      'Reminder scheduled on this device.',
+      'මෙම උපාංගයේ මතක් කිරීම සැලසුම් කරන ලදී.',
+      'இந்தச் சாதனத்தில் நினைவூட்டல் திட்டமிடப்பட்டது.');
+  String get remindersPermissionDenied => _pick(
+        'Notification permission is needed to schedule a reminder.',
+        'මතක් කිරීමක් සැලසුම් කිරීමට දැනුම්දීම් අවසරය අවශ්‍යයි.',
+        'நினைவூட்டலைத் திட்டமிட அறிவிப்பு அனுமதி தேவை.',
+      );
+  String get remindersPastDate => _pick(
+        'Choose a future date and time.',
+        'අනාගත දිනයක් සහ වේලාවක් තෝරන්න.',
+        'எதிர்கால தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்.',
+      );
+  String get remindersNoItems => _pick(
+        'No device reminders scheduled.',
+        'උපාංග මතක් කිරීම් කිසිවක් සැලසුම් කර නැත.',
+        'சாதன நினைவூட்டல்கள் எதுவும் திட்டமிடப்படவில்லை.',
+      );
   String get servicesTitle =>
       _pick('Government Services', 'රාජ්‍ය සේවා', 'அரசாங்க சேவைகள்');
   String get servicesSearchHint => _pick(

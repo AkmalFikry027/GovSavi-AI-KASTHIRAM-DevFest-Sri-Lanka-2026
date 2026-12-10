@@ -6,6 +6,7 @@ import 'package:govsavi_mobile/features/accessibility/accessibility_settings.dar
 import 'package:govsavi_mobile/features/applications/application_models.dart';
 import 'package:govsavi_mobile/features/applications/application_repository.dart';
 import 'package:govsavi_mobile/features/journey_planner/journey_models.dart';
+import 'package:govsavi_mobile/features/notifications/local_reminder_service.dart';
 import 'package:govsavi_mobile/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -403,6 +404,7 @@ class NotificationsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final language = ref.watch(accessibilitySettingsProvider).language.code;
     final notifications = ref.watch(notificationsProvider(language));
+    final localReminders = ref.watch(localRemindersProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.applicationNotifications),
@@ -413,58 +415,261 @@ class NotificationsScreen extends ConsumerWidget {
               icon: const Icon(Icons.settings_outlined)),
         ],
       ),
-      body: notifications.when(
-        loading: () => Center(child: Text(l10n.loading)),
-        error: (error, _) => _RetryPanel(
-            onRetry: () => ref.invalidate(notificationsProvider(language))),
-        data: (value) => RefreshIndicator(
-          onRefresh: () async =>
-              ref.invalidate(notificationsProvider(language)),
-          child: value.items.isEmpty
-              ? ListView(children: [
-                  SizedBox(
-                      height: 240,
-                      child: Center(child: Text(l10n.applicationNoItems)))
-                ])
-              : ListView.builder(
-                  padding: const EdgeInsets.all(AppConstants.pagePadding),
-                  itemCount: value.items.length + 1,
-                  itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return Padding(
-                          padding: const EdgeInsets.only(
-                              bottom: AppConstants.spaceMd),
-                          child: Text(
-                              '${l10n.applicationNotifications} · ${value.unreadCount}'));
-                    }
-                    final item = value.items[index - 1];
-                    return Card(
-                      child: ListTile(
-                        leading: Icon(item.isRead
-                            ? Icons.notifications_none
-                            : Icons.notifications_active_outlined),
-                        title: Text(item.title),
-                        subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(item.message),
-                              Text(_formatDate(
-                                  item.createdAt?.toIso8601String(), language))
-                            ]),
-                        isThreeLine: true,
-                        onTap: item.isRead
-                            ? null
-                            : () async {
-                                await ref
-                                    .read(applicationRepositoryProvider)
-                                    .markNotificationRead(item.id);
-                                ref.invalidate(notificationsProvider(language));
-                              },
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppConstants.pagePadding,
+              AppConstants.spaceSm,
+              AppConstants.pagePadding,
+              0,
+            ),
+            child: GovSaviCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.remindersTitle,
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: AppConstants.spaceXs),
+                  Text(
+                    l10n.remindersDeviceOnly,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: AppConstants.spaceSm),
+                  Text(l10n.remindersScheduleDescription),
+                  const SizedBox(height: AppConstants.spaceSm),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => _scheduleDeviceReminder(
+                            context,
+                            ref,
+                          ),
+                          icon: const Icon(Icons.alarm_add_rounded),
+                          label: Text(l10n.remindersSchedule),
+                        ),
                       ),
-                    );
-                  },
-                ),
-        ),
+                      const SizedBox(width: AppConstants.spaceSm),
+                      IconButton(
+                        tooltip: l10n.remindersTitle,
+                        onPressed: () => _showDeviceReminders(
+                          context,
+                          ref,
+                          language,
+                        ),
+                        icon: Badge(
+                          label: Text(
+                            '${localReminders.asData?.value.length ?? 0}',
+                          ),
+                          child: const Icon(Icons.notifications_outlined),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: notifications.when(
+              loading: () => Center(child: Text(l10n.loading)),
+              error: (error, _) => _RetryPanel(
+                onRetry: () => ref.invalidate(notificationsProvider(language)),
+              ),
+              data: (value) => RefreshIndicator(
+                onRefresh: () async =>
+                    ref.invalidate(notificationsProvider(language)),
+                child: value.items.isEmpty
+                    ? ListView(children: [
+                        SizedBox(
+                          height: 240,
+                          child: Center(child: Text(l10n.applicationNoItems)),
+                        )
+                      ])
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(AppConstants.pagePadding),
+                        itemCount: value.items.length + 1,
+                        itemBuilder: (context, index) {
+                          if (index == 0) {
+                            return Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppConstants.spaceMd,
+                              ),
+                              child: Text(
+                                '${l10n.applicationNotifications} · ${value.unreadCount}',
+                              ),
+                            );
+                          }
+                          final item = value.items[index - 1];
+                          return Card(
+                            child: ListTile(
+                              leading: Icon(item.isRead
+                                  ? Icons.notifications_none
+                                  : Icons.notifications_active_outlined),
+                              title: Text(item.title),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(item.message),
+                                  Text(_formatDate(
+                                    item.createdAt?.toIso8601String(),
+                                    language,
+                                  )),
+                                ],
+                              ),
+                              isThreeLine: true,
+                              onTap: item.isRead
+                                  ? null
+                                  : () async {
+                                      await ref
+                                          .read(applicationRepositoryProvider)
+                                          .markNotificationRead(item.id);
+                                      ref.invalidate(
+                                        notificationsProvider(language),
+                                      );
+                                    },
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _scheduleDeviceReminder(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final now = DateTime.now();
+    final selectedDate = await showDatePicker(
+      context: context,
+      initialDate: now.add(const Duration(days: 1)),
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 5, now.month, now.day),
+      helpText: l10n.remindersDate,
+    );
+    if (selectedDate == null || !context.mounted) return;
+    final selectedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(now.add(const Duration(hours: 1))),
+      helpText: l10n.remindersTime,
+    );
+    if (selectedTime == null || !context.mounted) return;
+    final scheduledAt = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+      selectedTime.hour,
+      selectedTime.minute,
+    );
+    if (!scheduledAt.isAfter(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.remindersPastDate)),
+      );
+      return;
+    }
+    try {
+      await ref.read(localReminderServiceProvider).schedule(
+            scheduledAt: scheduledAt,
+            title: l10n.remindersTitle,
+            body: l10n.remindersScheduleDescription,
+          );
+      ref.invalidate(localRemindersProvider);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.remindersScheduled)),
+        );
+      }
+    } on LocalReminderPermissionDenied {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.remindersPermissionDenied)),
+        );
+      }
+    } on Exception {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.applicationError)),
+        );
+      }
+    }
+  }
+
+  Future<void> _showDeviceReminders(
+    BuildContext context,
+    WidgetRef ref,
+    String language,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    late final List<DeviceReminder> reminders;
+    try {
+      reminders = await ref.read(localRemindersProvider.future);
+    } on Exception {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.applicationError)),
+        );
+      }
+      return;
+    }
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        title: Text(l10n.remindersTitle),
+        content: reminders.isEmpty
+            ? Text(l10n.remindersNoItems)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final reminder in reminders)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(reminder.title),
+                      subtitle: Text(
+                        DateFormat.yMMMd(language)
+                            .add_jm()
+                            .format(reminder.scheduledAt.toLocal()),
+                      ),
+                      trailing: IconButton(
+                        tooltip: l10n.cancel,
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        onPressed: () async {
+                          try {
+                            await ref
+                                .read(localReminderServiceProvider)
+                                .cancel(reminder.id);
+                            ref.invalidate(localRemindersProvider);
+                            if (dialogContext.mounted) {
+                              Navigator.pop(dialogContext);
+                            }
+                          } on Exception {
+                            if (dialogContext.mounted) {
+                              ScaffoldMessenger.of(dialogContext).showSnackBar(
+                                SnackBar(
+                                  content: Text(l10n.applicationError),
+                                ),
+                              );
+                            }
+                          }
+                        },
+                      ),
+                    ),
+                ],
+              ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.cancel),
+          ),
+        ],
       ),
     );
   }

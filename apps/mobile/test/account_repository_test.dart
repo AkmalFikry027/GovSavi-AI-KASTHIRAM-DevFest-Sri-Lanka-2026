@@ -84,6 +84,51 @@ void main() {
     );
   });
 
+  test('updateProfile sends display name with the versioned profile patch',
+      () async {
+    final mockClient = MockClient((request) async {
+      expect(request.method, 'PATCH');
+      expect(request.url.path, '/api/v1/accounts/me/profile');
+      expect(request.headers['Authorization'], 'Bearer test-token');
+      expect(
+        jsonDecode(request.body),
+        {
+          'expected_version': 3,
+          'preferred_display_name': 'Demo Citizen',
+          'preferred_language': 'ta',
+          'accessibility_preferences': {'larger_text': true},
+        },
+      );
+      return http.Response(
+        jsonEncode({
+          'preferred_display_name': 'Demo Citizen',
+          'preferred_language': 'ta',
+          'accessibility_preferences': {'larger_text': true},
+          'created_at': '2026-12-08T10:00:00Z',
+          'updated_at': '2026-12-09T10:00:00Z',
+          'version': 4,
+        }),
+        200,
+      );
+    });
+
+    final repo = AccountRepository(
+      GovSaviApiClient(
+        config: config,
+        httpClient: mockClient,
+        readToken: () async => 'test-token',
+      ),
+    );
+    final profile = await repo.updateProfile(
+      expectedVersion: 3,
+      preferredDisplayName: 'Demo Citizen',
+      preferredLanguage: 'ta',
+      accessibilityPreferences: const {'larger_text': true},
+    );
+    expect(profile.preferredDisplayName, 'Demo Citizen');
+    expect(profile.version, 4);
+  });
+
   test('simulateIdentityVerification sends UUIDv4 and confirm_simulation',
       () async {
     final mockClient = MockClient((request) async {

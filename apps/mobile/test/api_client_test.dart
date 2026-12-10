@@ -7,8 +7,12 @@ import 'package:govsavi_mobile/core/network/api_client.dart';
 import 'package:govsavi_mobile/features/services/catalog_repository.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
+
   const config = AppConfig(
     apiBaseUrl: 'http://127.0.0.1:8000/api/v1',
     isDemoMode: true,

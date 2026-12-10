@@ -8,7 +8,14 @@ import 'package:govsavi_mobile/features/services/catalog_repository.dart';
 import 'package:govsavi_mobile/l10n/app_localizations.dart';
 
 class ServicesScreen extends ConsumerStatefulWidget {
-  const ServicesScreen({super.key});
+  const ServicesScreen({
+    super.key,
+    this.initialQuery,
+    this.initialDepartmentId,
+  });
+
+  final String? initialQuery;
+  final String? initialDepartmentId;
 
   @override
   ConsumerState<ServicesScreen> createState() => _ServicesScreenState();
@@ -18,6 +25,32 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
   final _searchController = TextEditingController();
   String _query = '';
   String? _selectedCategory;
+  String? _selectedDepartmentId;
+  String? _selectedDepartmentName;
+
+  @override
+  void initState() {
+    super.initState();
+    _query = widget.initialQuery?.trim() ?? '';
+    _selectedDepartmentId = widget.initialDepartmentId;
+    _searchController.text = _query;
+  }
+
+  @override
+  void didUpdateWidget(covariant ServicesScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialQuery != widget.initialQuery) {
+      _query = widget.initialQuery?.trim() ?? '';
+      _searchController.value = TextEditingValue(
+        text: _query,
+        selection: TextSelection.collapsed(offset: _query.length),
+      );
+    }
+    if (oldWidget.initialDepartmentId != widget.initialDepartmentId) {
+      _selectedDepartmentId = widget.initialDepartmentId;
+      _selectedDepartmentName = null;
+    }
+  }
 
   @override
   void dispose() {
@@ -41,6 +74,7 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
     final filter = ServiceQueryFilter(
       query: _query,
       category: _selectedCategory,
+      departmentId: _selectedDepartmentId,
     );
     final servicesAsync = ref.watch(servicesCatalogProvider(filter));
 
@@ -103,6 +137,22 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
               itemCount: categories.length,
             ),
           ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppConstants.pagePadding,
+                vertical: AppConstants.spaceXs,
+              ),
+              child: OutlinedButton.icon(
+                onPressed: _chooseDepartment,
+                icon: const Icon(Icons.account_balance_outlined),
+                label: Text(
+                  _selectedDepartmentName ?? l10n.servicesFilterDepartment,
+                ),
+              ),
+            ),
+          ),
           Expanded(
             child: servicesAsync.when(
               loading: () => GovSaviLoadingState(label: l10n.loading),
@@ -112,8 +162,34 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
                 onRetry: () => ref.invalidate(servicesCatalogProvider(filter)),
               ),
               data: (page) {
+                final banners = [
+                  if (page.fallbackApplied)
+                    GovSaviStatusBadge.warning(
+                      label: l10n.servicesFallbackNotice,
+                    ),
+                  if (page.isOfflineCopy)
+                    GovSaviStatusBadge.warning(
+                      label: l10n.servicesOfflineCache,
+                    ),
+                ];
                 if (page.items.isEmpty) {
-                  return GovSaviEmptyState(title: l10n.servicesEmpty);
+                  return Column(
+                    children: [
+                      for (final banner in banners)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppConstants.pagePadding,
+                            AppConstants.spaceXs,
+                            AppConstants.pagePadding,
+                            0,
+                          ),
+                          child: banner,
+                        ),
+                      Expanded(
+                        child: GovSaviEmptyState(title: l10n.servicesEmpty),
+                      ),
+                    ],
+                  );
                 }
                 return RefreshIndicator(
                   onRefresh: () async =>
@@ -125,18 +201,14 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
                       AppConstants.pagePadding,
                       100,
                     ),
-                    itemCount:
-                        page.items.length + (page.fallbackApplied ? 1 : 0),
+                    itemCount: page.items.length + banners.length,
                     separatorBuilder: (_, __) =>
                         const SizedBox(height: AppConstants.spaceSm),
                     itemBuilder: (context, index) {
-                      if (page.fallbackApplied && index == 0) {
-                        return GovSaviStatusBadge.warning(
-                          label: l10n.servicesFallbackNotice,
-                        );
+                      if (index < banners.length) {
+                        return banners[index];
                       }
-                      final itemIndex =
-                          page.fallbackApplied ? index - 1 : index;
+                      final itemIndex = index - banners.length;
                       final item = page.items[itemIndex];
                       return _ServiceSummaryCard(
                         item: item,
@@ -152,6 +224,47 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _chooseDepartment() async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      final departments = await ref.read(departmentsListProvider.future);
+      if (!mounted) return;
+      final selected = await showDialog<String>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: Text(l10n.servicesFilterDepartment),
+          children: [
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, ''),
+              child: Text(l10n.servicesAllDepartments),
+            ),
+            for (final department in departments)
+              SimpleDialogOption(
+                onPressed: () =>
+                    Navigator.pop(context, department.departmentId),
+                child: Text(department.name),
+              ),
+          ],
+        ),
+      );
+      if (selected == null) return;
+      setState(() {
+        _selectedDepartmentId = selected.isEmpty ? null : selected;
+        _selectedDepartmentName = selected.isEmpty
+            ? null
+            : departments
+                .where((department) => department.departmentId == selected)
+                .map((department) => department.name)
+                .firstOrNull;
+      });
+    } on Exception {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.offlineOrError)),
+      );
+    }
   }
 }
 
