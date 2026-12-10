@@ -141,6 +141,11 @@ def test_openapi_lists_health_step_eleven_and_catalogue_routes() -> None:
         "/api/v1/journeys",
         "/api/v1/journeys/{journey_id}",
         "/api/v1/journeys/{journey_id}/progress",
+        "/api/v1/forms/templates",
+        "/api/v1/forms/templates/{template_id}/{version}",
+        "/api/v1/forms/templates/{template_id}/{version}/validate",
+        "/api/v1/applications/drafts",
+        "/api/v1/applications/drafts/{draft_id}",
         "/api/v1/life-navigator/events",
         "/api/v1/life-navigator/events/{event_id}",
         "/api/v1/life-navigator/detect",
@@ -161,6 +166,11 @@ def test_openapi_lists_health_step_eleven_and_catalogue_routes() -> None:
     assert set(paths["/api/v1/journeys"]) == {"get", "post"}
     assert set(paths["/api/v1/journeys/{journey_id}"]) == {"get"}
     assert set(paths["/api/v1/journeys/{journey_id}/progress"]) == {"patch"}
+    assert set(paths["/api/v1/forms/templates"]) == {"get"}
+    assert set(paths["/api/v1/forms/templates/{template_id}/{version}"]) == {"get"}
+    assert set(paths["/api/v1/forms/templates/{template_id}/{version}/validate"]) == {"post"}
+    assert set(paths["/api/v1/applications/drafts"]) == {"get", "post"}
+    assert set(paths["/api/v1/applications/drafts/{draft_id}"]) == {"get", "patch", "delete"}
     assert set(paths["/api/v1/life-navigator/events"]) == {"get"}
     assert set(paths["/api/v1/life-navigator/events/{event_id}"]) == {"get"}
     assert set(paths["/api/v1/life-navigator/detect"]) == {"post"}

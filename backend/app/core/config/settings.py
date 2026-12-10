@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     firestore_emulator_host: str | None = None
     catalog_storage_backend: Literal["memory", "firestore"] = "memory"
     journey_storage_backend: Literal["memory", "firestore"] = "memory"
+    draft_storage_backend: Literal["memory", "firestore"] = "memory"
 
     gemini_api_key: SecretStr | None = None
     gemini_model: str | None = None
