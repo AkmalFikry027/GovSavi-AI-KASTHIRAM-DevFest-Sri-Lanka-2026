@@ -64,7 +64,7 @@ jobs:
 
       - name: Build Android debug APK
         working-directory: apps/mobile
-        run: flutter build apk --debug
+        run: flutter build apk --debug --verbose
 
   backend-container:
     name: Backend container build, test, and security verification (AMD64)
