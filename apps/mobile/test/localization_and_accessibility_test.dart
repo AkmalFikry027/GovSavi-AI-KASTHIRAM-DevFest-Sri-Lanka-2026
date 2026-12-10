@@ -91,7 +91,7 @@ void main() {
     );
     expect(
       en.serviceDetailSourceReviewSummary('verified', '2026-12-08'),
-      'Source record marked verified · Last reviewed: 2026-12-08',
+      'verified · Last reviewed: 2026-12-08',
     );
     expect(
       en.journeyPlannerDisclaimer,

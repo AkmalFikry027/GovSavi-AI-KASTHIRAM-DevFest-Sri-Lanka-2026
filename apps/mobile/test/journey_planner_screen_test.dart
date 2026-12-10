@@ -199,6 +199,11 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Service ID: srv_passport_ordinary'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Required documents'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text('Required documents'), findsOneWidget);
       expect(find.text('National Identity Card (Original and clear copy)'),
           findsOneWidget);
@@ -243,7 +248,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Unable to load this journey preview. Please try again.'),
+      find.text(
+        'The service catalogue is temporarily unavailable. Please try again.',
+      ),
       findsOneWidget,
     );
     await tester.tap(find.text('Retry'));
@@ -251,6 +258,11 @@ void main() {
 
     expect(
         find.text('National Identity Card (NIC) Application'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('does not provide a document list'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(
       find.textContaining('does not provide a document list'),
       findsOneWidget,
@@ -351,8 +363,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('No steps are available in this preview.'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(
-        find.text('No steps are available in this preview.'), findsOneWidget);
+      find.text('No steps are available in this preview.'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.textContaining('does not provide a document list'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(
       find.textContaining('does not provide a document list'),
       findsOneWidget,

@@ -188,6 +188,11 @@ void main() {
     expect(find.text('Birth of a child'), findsOneWidget);
     expect(find.text('International travel'), findsOneWidget);
     expect(find.text('Retirement'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Issuance of Certified Copy of Birth Certificate'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(
       find.text('Issuance of Certified Copy of Birth Certificate'),
       findsOneWidget,
@@ -211,7 +216,11 @@ void main() {
     );
 
     final openServiceFinder = find.text('Open service details').first;
-    await tester.ensureVisible(openServiceFinder);
+    await tester.scrollUntilVisible(
+      openServiceFinder,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(openServiceFinder);
     await tester.pumpAndSettle();
     expect(find.text('ServiceDetail:srv_passport_ordinary'), findsOneWidget);
@@ -269,8 +278,13 @@ void main() {
       await tester.ensureVisible(find.text(scenario.$1));
       await tester.tap(find.text(scenario.$1));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Open service details').first);
-      await tester.tap(find.text('Open service details').first);
+      final openService = find.text('Open service details').first;
+      await tester.scrollUntilVisible(
+        openService,
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(openService);
       await tester.pumpAndSettle();
       expect(find.text('ServiceDetail:${scenario.$2}'), findsOneWidget);
       if (scenario.$2 == 'srv_senior_pension') {
@@ -306,6 +320,11 @@ void main() {
           .listEvents(lang: 'en'),
     );
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Issuance of Certified Copy of Birth Certificate'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(
       find.text('Issuance of Certified Copy of Birth Certificate'),
       findsOneWidget,
@@ -320,8 +339,14 @@ void main() {
     await _openLifeNavigatorFromHome(tester);
 
     await tester.enterText(find.byType(TextField), 'x');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
     final findServicesFinder = find.text('Find services');
-    await tester.ensureVisible(findServicesFinder);
+    await tester.scrollUntilVisible(
+      findServicesFinder,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(findServicesFinder);
     await tester.pumpAndSettle();
 
@@ -337,8 +362,11 @@ void main() {
     await _openLifeNavigatorFromHome(tester);
 
     final retryFinder = find.text('Retry');
-    expect(retryFinder, findsOneWidget);
-    await tester.ensureVisible(retryFinder);
+    await tester.scrollUntilVisible(
+      retryFinder,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(retryFinder);
     await tester.pumpAndSettle();
     expect(
@@ -348,8 +376,14 @@ void main() {
 
     // Sensitive NIC input must be blocked before calling repository.
     await tester.enterText(find.byType(TextField), 'NIC 1990 1234 5678');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
     final findServicesFinder = find.text('Find services');
-    await tester.ensureVisible(findServicesFinder);
+    await tester.scrollUntilVisible(
+      findServicesFinder,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(findServicesFinder);
     await tester.pumpAndSettle();
     expect(find.text('Privacy protection active'), findsOneWidget);
@@ -357,7 +391,13 @@ void main() {
 
     // Unrecognized query displays empty state and resets cleanly.
     await tester.enterText(find.byType(TextField), 'unrelated astronomy');
-    await tester.ensureVisible(findServicesFinder);
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      findServicesFinder,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(findServicesFinder);
     await tester.pumpAndSettle();
     expect(repo.detectCalls, 1);

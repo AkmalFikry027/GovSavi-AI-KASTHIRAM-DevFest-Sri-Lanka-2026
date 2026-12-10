@@ -43,7 +43,17 @@ void main() {
 
     expect(find.text('Quick cockpit'), findsOneWidget);
     expect(find.text('Life Navigator'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Popular services'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Popular services'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('SL emergency numbers'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('SL emergency numbers'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Life Navigator'));

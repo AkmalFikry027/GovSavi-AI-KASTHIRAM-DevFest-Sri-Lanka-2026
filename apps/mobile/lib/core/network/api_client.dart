@@ -174,6 +174,9 @@ class GovSaviApiClient {
     final decoded = _tryDecodeJson(response.body);
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (response.statusCode == 204) {
+        return <String, dynamic>{};
+      }
       if (decoded is Map<String, dynamic>) {
         return decoded;
       }

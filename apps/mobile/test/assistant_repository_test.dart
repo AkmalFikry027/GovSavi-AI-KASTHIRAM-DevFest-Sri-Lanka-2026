@@ -78,7 +78,8 @@ void main() {
 
     test('rejects NIC-like or secret inputs without echoing sensitive text',
         () async {
-      const sensitiveInput = 'My NIC is 199012345678 and password is secret';
+      const sensitiveInput =
+          'My NIC is 199012345678 and password is synthetic-passphrase-9x';
       final res = await repo.askQuestion(
         question: sensitiveInput,
         preferredLanguage: 'en',
@@ -86,7 +87,7 @@ void main() {
       expect(res.status, AssistantAnswerStatus.sensitiveInputRejected);
       expect(res.suggestedServiceId, isNull);
       expect(res.answer.contains('199012345678'), isFalse);
-      expect(res.answer.contains('secret'), isFalse);
+      expect(res.answer.contains('synthetic-passphrase-9x'), isFalse);
     });
 
     test('returns insufficientInformation fallback for unknown topics',

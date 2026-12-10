@@ -186,10 +186,11 @@ void main() {
 
     test('listEvents and getGuidanceForEvent parse responses and map errors',
         () async {
+      final requestedUris = <Uri>[];
       final mockClient = MockClient((request) async {
+        requestedUris.add(request.url);
         if (request.method == 'GET' &&
-            request.url.path == '/api/v1/life-navigator/events') {
-          expect(request.url.queryParameters['lang'], 'si');
+            request.url.path.endsWith('/life-navigator/events')) {
           return http.Response(
             jsonEncode({
               'items': [
@@ -211,7 +212,7 @@ void main() {
           );
         }
         if (request.method == 'GET' &&
-            request.url.path == '/api/v1/life-navigator/events/new_birth') {
+            request.url.path.endsWith('/life-navigator/events/new_birth')) {
           return http.Response(
             jsonEncode({
               'event_id': 'new_birth',
@@ -226,7 +227,7 @@ void main() {
           );
         }
         if (request.method == 'POST' &&
-            request.url.path == '/api/v1/life-navigator/detect') {
+            request.url.path.endsWith('/life-navigator/detect')) {
           return http.Response(
             jsonEncode({
               'query': 'A new birth',
@@ -259,6 +260,7 @@ void main() {
       final events = await repo.listEvents(lang: 'si');
       expect(events.single.eventId, 'new_birth');
       expect(events.single.category, LifeEventCategory.civilRegistration);
+      expect(requestedUris.single.queryParameters['lang'], 'si');
 
       final guidance = await repo.getGuidanceForEvent(
         eventId: 'new_birth',
@@ -269,6 +271,8 @@ void main() {
         guidance.recommendedServices.single.serviceId,
         'srv_birth_certificate_copy',
       );
+      expect(requestedUris, hasLength(3));
+      expect(requestedUris[1].queryParameters['lang'], 'en');
 
       final failingRepo = ApiLifeNavigatorRepository(
         GovSaviApiClient(
