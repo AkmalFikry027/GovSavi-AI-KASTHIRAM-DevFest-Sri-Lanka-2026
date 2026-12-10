@@ -50,6 +50,7 @@ class AssistantResponse(DomainModel):
     citations: tuple[Citation, ...] = Field(max_length=5)
     limitations: tuple[str, ...] = Field(max_length=8)
     is_demonstration: bool
+    suggested_service_id: Identifier | None = None
 
 
 class ProviderCitation(DomainModel):

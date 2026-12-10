@@ -131,7 +131,7 @@ async def test_preview_endpoint_returns_safe_validation_error_details(
 @pytest.mark.anyio
 async def test_preview_endpoint_returns_safe_503_when_catalogue_unavailable():
     class UnavailableCatalogService:
-        async def get_service(self, service_id: str, lang: str | None = None):
+        async def get_service_with_fallbacks(self, service_id: str, lang: str | None = None):
             del service_id, lang
             raise RuntimeError("firestore internal endpoint credentials-leak")
 

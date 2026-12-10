@@ -4,8 +4,6 @@ from typing import Literal
 
 from app.core.exceptions import ResourceNotFoundError, ServiceUnavailableError
 from app.modules.catalog.models import VerificationStatus
-from app.modules.catalog.repository import CatalogRepository
-from app.modules.catalog.schemas import ServiceDetailResponse
 from app.modules.catalog.service import CatalogService
 from app.modules.journeys.models import (
     JourneyPreview,
@@ -51,7 +49,9 @@ class JourneyPreviewService:
         language: SupportedLanguage,
     ) -> JourneyPreview:
         try:
-            service = await self._catalogue.get_service(service_id, lang=language.value)
+            service, fallbacks = await self._catalogue.get_service_with_fallbacks(
+                service_id, lang=language.value
+            )
         except RuntimeError:
             raise ServiceUnavailableError() from None
         if service is None or not service.is_published:
@@ -59,7 +59,7 @@ class JourneyPreviewService:
 
         verification_status = VerificationStatus(service.source_metadata.verification_status)
         is_demo = service.is_demo or verification_status is VerificationStatus.SYNTHETIC_DEMO
-        fallback_applied = await self._projected_fallback_applied(service, language)
+        fallback_applied = bool(fallbacks and fallbacks.journey_preview)
         missing_information: list[
             Literal["application_steps", "required_documents", "source_references"]
         ] = []
@@ -117,43 +117,3 @@ class JourneyPreviewService:
             disclaimer=(_DEMO_DISCLAIMERS[language] if is_demo else _PREVIEW_DISCLAIMERS[language]),
             missing_information=tuple(missing_information),
         )
-
-    async def _projected_fallback_applied(
-        self,
-        service: ServiceDetailResponse,
-        language: SupportedLanguage,
-    ) -> bool:
-        """Compute fallback only across localized fields projected into JourneyPreview."""
-        if language is SupportedLanguage.ENGLISH or not service.fallback_applied:
-            return False
-
-        repository: object = getattr(self._catalogue, "_repository", None)
-        if not isinstance(repository, CatalogRepository):
-            return service.fallback_applied
-
-        try:
-            domain_service = await repository.get_service(service.service_id)
-            domain_department = await repository.get_department(service.department_id)
-        except RuntimeError:
-            raise ServiceUnavailableError() from None
-
-        if domain_service is None or domain_department is None:
-            return service.fallback_applied
-
-        if domain_service.title.localize(language)[1]:
-            return True
-        if domain_service.description.localize(language)[1]:
-            return True
-        if domain_department.name.localize(language)[1]:
-            return True
-        for step in domain_service.application_steps:
-            if step.title.localize(language)[1] or step.description.localize(language)[1]:
-                return True
-        for document in domain_service.required_documents:
-            if document.name.localize(language)[1]:
-                return True
-            if document.description is not None and document.description.localize(language)[1]:
-                return True
-            if document.notes is not None and document.notes.localize(language)[1]:
-                return True
-        return False

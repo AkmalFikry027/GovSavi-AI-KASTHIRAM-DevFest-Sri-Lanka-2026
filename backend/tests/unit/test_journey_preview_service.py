@@ -119,7 +119,7 @@ async def test_preview_hides_unknown_and_unpublished_services(
 @pytest.mark.asyncio
 async def test_preview_maps_catalogue_unavailability_to_safe_service_error():
     class UnavailableCatalog:
-        async def get_service(self, service_id: str, lang: str | None = None):
+        async def get_service_with_fallbacks(self, service_id: str, lang: str | None = None):
             del service_id, lang
             raise RuntimeError("private database connection detail")
 
@@ -128,6 +128,32 @@ async def test_preview_maps_catalogue_unavailability_to_safe_service_error():
         await service.create_preview("srv_passport_ordinary", SupportedLanguage.ENGLISH)
 
     assert "private database connection detail" not in str(error.value)
+
+
+@pytest.mark.asyncio
+async def test_preview_uses_single_catalogue_read_for_projection_and_fallback():
+    class CountingRepository(InMemoryCatalogRepository):
+        service_reads = 0
+        department_reads = 0
+
+        async def get_service(self, service_id: str):
+            self.service_reads += 1
+            return await super().get_service(service_id)
+
+        async def get_department(self, department_id: str):
+            self.department_reads += 1
+            return await super().get_department(department_id)
+
+    repository = CountingRepository()
+    catalogue = CatalogService(repository)
+    preview = await JourneyPreviewService(catalogue).create_preview(
+        "srv_passport_ordinary",
+        SupportedLanguage.SINHALA,
+    )
+
+    assert preview.fallback_applied is True
+    assert repository.service_reads == 1
+    assert repository.department_reads == 1
 
 
 def _fully_localized_service_and_dept():
