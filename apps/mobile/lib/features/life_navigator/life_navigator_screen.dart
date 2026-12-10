@@ -105,27 +105,24 @@ class _LifeNavigatorScreenState extends ConsumerState<LifeNavigatorScreen> {
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: SizedBox(
-              width: MediaQuery.of(context).size.width,
-              child: _LifeNavigatorHeader(
-                title: l10n.lifeNavigatorTitle,
-                headline: l10n.lifeNavigatorHeroHeadline,
-                body: l10n.lifeNavigatorHeroBody,
-                backLabel: l10n.lifeNavigatorBackLabel,
-                languageBadge: settings.language.shortBadge,
-                languageLabel: l10n.languageLabel,
-                isDark: isDark,
-                onBack: () {
-                  if (context.canPop()) {
-                    context.pop();
-                  } else {
-                    context.go('/home');
-                  }
-                },
-                onCycleLanguage: () => ref
-                    .read(accessibilitySettingsProvider.notifier)
-                    .cycleLanguage(),
-              ),
+            child: _LifeNavigatorHeader(
+              title: l10n.lifeNavigatorTitle,
+              headline: l10n.lifeNavigatorHeroHeadline,
+              body: l10n.lifeNavigatorHeroBody,
+              backLabel: l10n.lifeNavigatorBackLabel,
+              languageBadge: settings.language.shortBadge,
+              languageLabel: l10n.languageLabel,
+              isDark: isDark,
+              onBack: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/home');
+                }
+              },
+              onCycleLanguage: () => ref
+                  .read(accessibilitySettingsProvider.notifier)
+                  .cycleLanguage(),
             ),
           ),
           SliverPadding(
@@ -336,89 +333,77 @@ class _LifeNavigatorHeader extends StatelessWidget {
     final chipBg =
         isDark ? GovSaviColors.darkRaised : GovSaviColors.primaryDark;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth.isFinite
-            ? constraints.maxWidth
-            : MediaQuery.of(context).size.width;
-        return Container(
-          width: width,
-          padding: const EdgeInsets.fromLTRB(
-            AppConstants.pagePadding,
-            AppConstants.spaceMd,
-            AppConstants.pagePadding,
-            AppConstants.spaceLg,
-          ),
-          decoration: BoxDecoration(
-            color: headerBg,
-            borderRadius: const BorderRadius.vertical(
-              bottom: Radius.circular(AppConstants.radiusXl),
-            ),
-          ),
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(
+        AppConstants.pagePadding,
+        AppConstants.spaceMd,
+        AppConstants.pagePadding,
+        AppConstants.spaceLg,
+      ),
+      decoration: BoxDecoration(
+        color: headerBg,
+        borderRadius: const BorderRadius.vertical(
+          bottom: Radius.circular(AppConstants.radiusXl),
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    IconButton(
-                      tooltip: backLabel,
-                      constraints: const BoxConstraints(
-                        minWidth: AppConstants.minTouchTarget,
-                        minHeight: AppConstants.minTouchTarget,
-                      ),
-                      style: IconButton.styleFrom(backgroundColor: chipBg),
-                      onPressed: onBack,
-                      icon: Icon(Icons.arrow_back_rounded, color: headerFg),
-                    ),
-                    const SizedBox(width: AppConstants.spaceSm),
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: headerFg,
-                        ),
-                      ),
-                    ),
-                  ],
+                IconButton(
+                  tooltip: backLabel,
+                  constraints: const BoxConstraints(
+                    minWidth: AppConstants.minTouchTarget,
+                    minHeight: AppConstants.minTouchTarget,
+                  ),
+                  style: IconButton.styleFrom(backgroundColor: chipBg),
+                  onPressed: onBack,
+                  icon: Icon(Icons.arrow_back_rounded, color: headerFg),
                 ),
-                const SizedBox(height: AppConstants.spaceMd),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Semantics(
-                    button: true,
-                    label: languageLabel,
-                    child: ActionChip(
-                      backgroundColor: chipBg,
-                      side: const BorderSide(color: GovSaviColors.goldAccent),
-                      label: Text(
-                        languageBadge,
-                        style: TextStyle(
-                          color: headerFg,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      onPressed: onCycleLanguage,
+                const SizedBox(width: AppConstants.spaceSm),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: headerFg,
                     ),
                   ),
                 ),
-                const SizedBox(height: AppConstants.spaceSm),
-                Text(
-                  headline,
-                  style:
-                      theme.textTheme.headlineMedium?.copyWith(color: headerFg),
-                ),
-                const SizedBox(height: AppConstants.spaceXs),
-                Text(
-                  body,
-                  style: theme.textTheme.bodySmall?.copyWith(color: subFg),
+                Semantics(
+                  button: true,
+                  label: languageLabel,
+                  child: ActionChip(
+                    backgroundColor: chipBg,
+                    side: const BorderSide(color: GovSaviColors.goldAccent),
+                    label: Text(
+                      languageBadge,
+                      style: TextStyle(
+                        color: headerFg,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onPressed: onCycleLanguage,
+                  ),
                 ),
               ],
             ),
-          ),
-        );
-      },
+            const SizedBox(height: AppConstants.spaceMd),
+            Text(
+              headline,
+              style: theme.textTheme.headlineMedium?.copyWith(color: headerFg),
+            ),
+            const SizedBox(height: AppConstants.spaceXs),
+            Text(
+              body,
+              style: theme.textTheme.bodySmall?.copyWith(color: subFg),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
