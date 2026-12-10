@@ -23,11 +23,13 @@ from app.shared.dependencies.journeys import (
     get_journey_preview_service,
     get_saved_journey_repository,
 )
+from app.shared.dependencies.rate_limiting import rate_limit
 from app.shared.schemas.domain import CitizenID
 
 router = APIRouter(
     prefix="/journeys",
     tags=["Journey Planner"],
+    dependencies=[Depends(rate_limit("journeys", "public"))],
 )
 
 
@@ -57,7 +59,12 @@ def _authorize_write(context: AuthorizationContext, policy: AuthorizationPolicy)
     return owner
 
 
-@router.post("", response_model=SavedJourney, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=SavedJourney,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit("journey_creation", "write"))],
+)
 async def save_journey(
     payload: JourneyPreviewRequest,
     response: Response,

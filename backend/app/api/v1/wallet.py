@@ -17,10 +17,15 @@ from app.shared.dependencies.authorization import (
     get_authorization_policy,
     require_active_citizen,
 )
+from app.shared.dependencies.rate_limiting import rate_limit
 from app.shared.dependencies.wallet import get_demonstration_wallet_service
 from app.shared.schemas.domain import CitizenID, SupportedLanguage
 
-router = APIRouter(prefix="/wallet", tags=["Demonstration Wallet"])
+router = APIRouter(
+    prefix="/wallet",
+    tags=["Demonstration Wallet"],
+    dependencies=[Depends(rate_limit("wallet", "sensitive"))],
+)
 
 
 def _owner(context: AuthorizationContext) -> tuple[CitizenID, IdentityAssurance]:

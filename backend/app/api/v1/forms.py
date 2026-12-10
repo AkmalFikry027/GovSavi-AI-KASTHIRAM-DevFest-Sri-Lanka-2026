@@ -9,8 +9,13 @@ from app.modules.forms.models import FormTemplate, FormValidationResult
 from app.modules.forms.schemas import FormValidationRequest
 from app.modules.forms.service import FormService
 from app.shared.dependencies.authorization import require_permission
+from app.shared.dependencies.rate_limiting import rate_limit
 
-router = APIRouter(prefix="/forms", tags=["Dynamic Forms"])
+router = APIRouter(
+    prefix="/forms",
+    tags=["Dynamic Forms"],
+    dependencies=[Depends(rate_limit("forms", "public"))],
+)
 
 
 def get_form_service() -> FormService:

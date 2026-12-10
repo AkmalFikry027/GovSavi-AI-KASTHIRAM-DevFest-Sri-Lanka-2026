@@ -50,9 +50,14 @@ from app.shared.dependencies.authorization import (
     require_active_citizen,
 )
 from app.shared.dependencies.notifications import get_notification_service
+from app.shared.dependencies.rate_limiting import rate_limit
 from app.shared.schemas.domain import CitizenID, SupportedLanguage
 
-router = APIRouter(prefix="/applications", tags=["Applications"])
+router = APIRouter(
+    prefix="/applications",
+    tags=["Applications"],
+    dependencies=[Depends(rate_limit("applications", "write"))],
+)
 
 
 def _authorize_write(context: AuthorizationContext, policy: AuthorizationPolicy) -> CitizenID:
@@ -370,7 +375,11 @@ async def get_application_review(
     return summary
 
 
-@router.post("/drafts/{draft_id}/review/confirm", response_model=ReviewConfirmationResponse)
+@router.post(
+    "/drafts/{draft_id}/review/confirm",
+    response_model=ReviewConfirmationResponse,
+    dependencies=[Depends(rate_limit("application_review", "sensitive"))],
+)
 async def confirm_application_review(
     draft_id: DraftID,
     payload: ReviewConfirmationRequest,
@@ -399,6 +408,7 @@ async def confirm_application_review(
     "/drafts/{draft_id}/simulated-submission",
     response_model=SimulatedSubmissionResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit("application_submission", "sensitive"))],
 )
 async def submit_application_simulated(
     draft_id: DraftID,

@@ -6,12 +6,14 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
+from google.cloud.firestore_v1.base_query import FieldFilter
 
 from app.core.config.settings import Settings
-from app.core.exceptions import InvalidRequestError
+from app.core.exceptions import InvalidRequestError, ResourceConflictError
 from app.db.firestore import FirestoreClientProvider
 from app.modules.applications.firestore_repository import (
     COLLECTION,
+    OUTBOX_COLLECTION,
     FirestoreApplicationDraftRepository,
 )
 from app.modules.applications.models import (
@@ -52,6 +54,12 @@ def draft_emulator() -> Generator[tuple[FirestoreApplicationDraftRepository, Any
     try:
         yield FirestoreApplicationDraftRepository(provider), client, suffix
     finally:
+        for draft_id in (suffix, f"{suffix}_delete"):
+            events = client.collection(OUTBOX_COLLECTION).where(
+                filter=FieldFilter("draft_id", "==", draft_id)
+            )
+            for event in events.stream():
+                event.reference.delete()
         client.collection(COLLECTION).document(suffix).delete()
         client.collection(COLLECTION).document(f"{suffix}_delete").delete()
         client.collection("simulated_submissions").document(suffix).delete()
@@ -59,7 +67,7 @@ def draft_emulator() -> Generator[tuple[FirestoreApplicationDraftRepository, Any
 
 
 def test_firestore_draft_create_update_owner_isolation_and_delete(draft_emulator):
-    repository, _, draft_id = draft_emulator
+    repository, client, draft_id = draft_emulator
     from datetime import UTC, datetime
 
     from app.shared.schemas.domain import SupportedLanguage
@@ -85,6 +93,10 @@ def test_firestore_draft_create_update_owner_isolation_and_delete(draft_emulator
         updated_at=now,
     )
     repository.create(draft)
+    outbox = client.collection(OUTBOX_COLLECTION).where(
+        filter=FieldFilter("draft_id", "==", draft_id)
+    )
+    assert [row.to_dict()["kind"] for row in outbox.stream()] == ["draft_created"]
     assert repository.get(owner, draft_id) == draft
     assert repository.get(uuid4(), draft_id) is None
 
@@ -96,6 +108,22 @@ def test_firestore_draft_create_update_owner_isolation_and_delete(draft_emulator
         status="in_progress",
     )
     assert updated.version == 2
+    assert {row.to_dict()["kind"] for row in outbox.stream()} == {
+        "draft_created",
+        "draft_updated",
+    }
+    with pytest.raises(ResourceConflictError):
+        repository.update(
+            owner,
+            draft_id,
+            expected_version=1,
+            answers={"application_type": "stale"},
+            status=None,
+        )
+    assert {row.to_dict()["kind"] for row in outbox.stream()} == {
+        "draft_created",
+        "draft_updated",
+    }
     assert repository.list(owner) == (updated,)
     document_updated = repository.update_document_progress(
         owner,
@@ -131,6 +159,13 @@ def test_firestore_draft_create_update_owner_isolation_and_delete(draft_emulator
     repository.create(deletable)
     repository.delete(owner, deletable.draft_id, expected_version=1)
     assert repository.get(owner, deletable.draft_id) is None
+    deleted_events = client.collection(OUTBOX_COLLECTION).where(
+        filter=FieldFilter("draft_id", "==", deletable.draft_id)
+    )
+    assert {row.to_dict()["kind"] for row in deleted_events.stream()} == {
+        "draft_created",
+        "draft_deleted",
+    }
 
 
 def test_firestore_simulated_submission_is_atomic_and_idempotent(draft_emulator):
@@ -140,7 +175,7 @@ def test_firestore_simulated_submission_is_atomic_and_idempotent(draft_emulator)
     from app.core.exceptions import InvalidRequestError, ResourceConflictError
     from app.shared.schemas.domain import SupportedLanguage
 
-    repository, _, draft_id = draft_emulator
+    repository, client, draft_id = draft_emulator
     owner = uuid4()
     now = datetime.now(UTC)
     draft = ApplicationDraft(
@@ -188,6 +223,12 @@ def test_firestore_simulated_submission_is_atomic_and_idempotent(draft_emulator)
     )
 
     assert replay.receipt_id == receipt.receipt_id
+    submission_events = client.collection(OUTBOX_COLLECTION).where(
+        filter=FieldFilter("draft_id", "==", draft_id)
+    )
+    assert [row.to_dict()["kind"] for row in submission_events.stream()].count(
+        "submission_received"
+    ) == 1
     submitted = repository.get(owner, draft_id)
     assert submitted is not None
     assert submitted.status is DraftStatus.SUBMITTED_SIMULATED
@@ -210,6 +251,9 @@ def test_firestore_simulated_submission_is_atomic_and_idempotent(draft_emulator)
         status=SimulatedSubmissionStatus.CANCELLED,
     )
     assert cancelled.status is SimulatedSubmissionStatus.CANCELLED
+    assert [row.to_dict()["kind"] for row in submission_events.stream()].count(
+        "submission_cancelled"
+    ) == 1
     with pytest.raises(InvalidRequestError):
         repository.update_submission_status(
             owner,

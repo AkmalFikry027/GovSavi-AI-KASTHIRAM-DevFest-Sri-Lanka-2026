@@ -2,8 +2,10 @@
 
 The Step 11 account, profile, identity-assurance, simulation, deletion-request and
 session-revocation routes are implemented locally. FastAPI-level tests use synthetic
-principals and controlled adapters. Firebase emulator persistence tests and container
-security checks remain pending; see the local
+principals and controlled adapters. A local Firebase Auth/Firestore emulator smoke
+test also verified synthetic sign-up/sign-in, self-account initialization and read,
+session revocation, rejection of the revoked token, and a fresh login. Emulator
+concurrency/retention scenarios and container security checks remain pending; see the local
 [Step 11 progress record](step-11-implementation-progress.md). See the
 [architecture](../architecture/authentication-and-identity.md),
 [threat model](../security/authentication-threat-model.md), and
@@ -173,7 +175,8 @@ approval before implementation.
 2. **11.3 — Firebase token verification (implemented):** minimal verified principal,
    official SDK adapter with revocation enabled, strict Bearer parsing, required and
    optional sync dependencies and inclusive five-minute recent-auth helper. Mocked
-   unit/security/privacy/HTTP integration tests only. Step 11.4 adds the account
+   unit/security/privacy/HTTP tests pass; the local emulator smoke test verified an
+   authenticated account flow and revoked-token rejection. Step 11.4 adds the account
    binding repository; Step 11 master adds explicit account/profile API operations.
    Ordinary reads never bootstrap accounts.
 3. **11.4 — citizen account repository (implemented):** typed repository contract,
@@ -191,17 +194,23 @@ approval before implementation.
    TTL remain unresolved. Simulation is not authoritative verification.
 7. **11.7 — account lifecycle and session revocation (implemented locally):** deletion
    is request-only with no physical deletion; self-service token revocation reports
-   success only after Firebase Admin confirms it. Emulator behavior is unverified.
-8. **Future mobile integration:** initialize the existing Flutter scaffold in a
-   separately approved task, Firebase client flow for approved methods, token header,
-   bounded refresh, profile/status display and logout cache clearing. Preserve plain
-   language `si`, `ta`, `en`, voice guidance, large controls, screen-reader labels,
-   accessible confirmation and recovery alternatives. Never read sensitive Firestore
-   data directly from mobile.
+   success only after Firebase Admin confirms it. A local emulator smoke test confirmed
+   revocation and rejection of the revoked ID token; wider refresh-token/device behavior
+   remains unverified.
+8. **F09–F10 — Flutter authentication and citizen account integration (implemented
+   locally):** Firebase client initialization, email/password registration/login and
+   recovery, auth-state/token handling, protected routing, account initialization/read,
+   logout/session expiry, and recent-authentication prompts are wired through the
+   existing gateway and repository. Flutter widget/unit tests pass, and the local
+   emulator smoke test exercised backend account initialization and revocation. Direct
+   Flutter UI registration/login, fluent-language review, and hands-on TalkBack/device
+   accessibility checks remain outstanding. Preserve plain language `si`, `ta`, `en`,
+   voice guidance, large controls, screen-reader labels, accessible confirmation and
+   recovery alternatives. Never read sensitive Firestore data directly from mobile.
 9. **11.8 — integrated security/privacy verification:** mocked API, auth, authorization,
-   privacy and repository tests pass. Emulator persistence/concurrency scenarios remain
-   blocked pending safe local execution. This source-and-test review is not a penetration
-   test or formal audit; no deployment.
+   privacy and repository tests pass. The local emulator smoke test is not a substitute
+   for the required persistence/concurrency/retention scenarios. This source-and-test
+   review is not a penetration test or formal audit; no deployment.
 
 Put security/privacy-critical tests in `backend/tests/security/` and
 `backend/tests/privacy/`; pure state tests in `unit/`, emulator workflows in

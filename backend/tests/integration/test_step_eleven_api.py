@@ -64,6 +64,7 @@ def _configured_api():
         demo_mode=True,
         demo_verification_event_retention_days=30,
         demo_verification_idempotency_retention_days=30,
+        api_rate_limit_sensitive_burst=10,
     )
     store = Store()
     provider = Provider(store)

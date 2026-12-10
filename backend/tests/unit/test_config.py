@@ -31,6 +31,7 @@ SETTING_ENV_NAMES = (
     "GEMINI_MODEL",
     "GEMINI_AUTH_MODE",
     "AI_RATE_LIMIT_BACKEND",
+    "API_RATE_LIMIT_BACKEND",
     "VOICE_INPUT_ENABLED",
     "VOICE_RATE_LIMIT_BACKEND",
     "ALLOWED_ORIGINS",
@@ -57,6 +58,7 @@ def _set_valid_production_environment(
         "TRUSTED_HOSTS": "govsavi.example",
         "GEMINI_AUTH_MODE": "vertex_ai",
         "AI_RATE_LIMIT_BACKEND": "firestore",
+        "API_RATE_LIMIT_BACKEND": "firestore",
         "DEMO_MODE": "false",
     }
     environment.update(overrides)

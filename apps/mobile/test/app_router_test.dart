@@ -38,14 +38,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    router.go('/account-security');
-    await tester.pumpAndSettle();
-
-    expect(find.text('Sign in'), findsWidgets);
-    expect(router.routeInformationProvider.value.uri.path, '/sign-in');
-    expect(
-      router.routeInformationProvider.value.uri.queryParameters['from'],
+    for (final protectedPath in [
       '/account-security',
-    );
+      '/identity-assurance',
+      '/voice',
+    ]) {
+      router.go(protectedPath);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sign in'), findsWidgets);
+      expect(router.routeInformationProvider.value.uri.path, '/sign-in');
+      expect(
+        router.routeInformationProvider.value.uri.queryParameters['from'],
+        protectedPath,
+      );
+    }
   });
 }

@@ -24,8 +24,9 @@ from app.shared.dependencies.authorization import (
     get_authorization_policy,
     require_permission,
 )
+from app.shared.dependencies.rate_limiting import rate_limit
 
-router = APIRouter(tags=["identity"])
+router = APIRouter(tags=["identity"], dependencies=[Depends(rate_limit("identity", "sensitive"))])
 
 
 def _no_store(response: Response) -> None:
