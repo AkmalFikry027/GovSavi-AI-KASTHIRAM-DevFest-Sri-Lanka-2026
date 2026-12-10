@@ -147,21 +147,20 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
       if (token == null || token.isEmpty) throw StateError('sign in');
       final config = ref.read(appConfigProvider);
       final language = ref.read(accessibilitySettingsProvider).language.code;
-      final request =
-          http.MultipartRequest(
-              'POST',
-              Uri.parse('${config.apiBaseUrl}/voice/transcriptions'),
-            )
-            ..headers['Authorization'] = 'Bearer $token'
-            ..fields['consent_to_google_processing'] = 'true'
-            ..fields['language'] = language
-            ..files.add(
-              await http.MultipartFile.fromPath(
-                'file',
-                path,
-                filename: 'recording.wav',
-              ),
-            );
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse('${config.apiBaseUrl}/voice/transcriptions'),
+      )
+        ..headers['Authorization'] = 'Bearer $token'
+        ..fields['consent_to_google_processing'] = 'true'
+        ..fields['language'] = language
+        ..files.add(
+          await http.MultipartFile.fromPath(
+            'file',
+            path,
+            filename: 'recording.wav',
+          ),
+        );
       final streamed = await _uploadClient
           .send(request)
           .timeout(const Duration(seconds: 60));
@@ -208,9 +207,7 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
     });
     try {
       final language = ref.read(accessibilitySettingsProvider).language.code;
-      final result = await ref
-          .read(apiClientProvider)
-          .postJson(
+      final result = await ref.read(apiClientProvider).postJson(
             '/assistant/answers',
             body: {'question': question, 'preferred_language': language},
             authenticated: true,
@@ -221,13 +218,12 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
         _answer = result['answer'] as String? ?? '';
         _sources = citations is List
             ? citations
-                  .whereType<Map<String, dynamic>>()
-                  .map(
-                    (c) =>
-                        '${c['source_title'] ?? ''}: ${c['source_url'] ?? ''}',
-                  )
-                  .where((s) => s != ': ')
-                  .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(
+                  (c) => '${c['source_title'] ?? ''}: ${c['source_url'] ?? ''}',
+                )
+                .where((s) => s != ': ')
+                .toList()
             : const [];
       });
     } catch (_) {
