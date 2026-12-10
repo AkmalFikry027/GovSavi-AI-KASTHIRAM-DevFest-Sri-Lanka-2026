@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:govsavi_mobile/app/theme/govsavi_colors.dart';
@@ -174,6 +174,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                     message: switch (chatState.errorKind!) {
                       AssistantErrorKind.connection =>
                         l10n.govAiConnectionError,
+                      AssistantErrorKind.rateLimited => l10n.govAiRateLimited,
                       AssistantErrorKind.request => l10n.govAiRequestError,
                     },
                     retryLabel: l10n.retry,

@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:govsavi_mobile/app/theme/govsavi_colors.dart';
 import 'package:govsavi_mobile/core/constants/app_constants.dart';
 import 'package:govsavi_mobile/l10n/app_localizations.dart';
+import 'package:govsavi_mobile/shared/providers/app_providers.dart';
 
 /// Five-tab floating capsule bottom navigation shell matching `govsavi_home/code.html`.
-class GovSaviNavShell extends StatelessWidget {
+class GovSaviNavShell extends ConsumerWidget {
   const GovSaviNavShell({
     super.key,
     required this.navigationShell,
@@ -14,9 +16,14 @@ class GovSaviNavShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final currentIndex = navigationShell.currentIndex;
+    final isOffline = ref.watch(connectivityStatusProvider).when(
+          data: (connected) => !connected,
+          loading: () => false,
+          error: (error, stackTrace) => true,
+        );
 
     final tabs = [
       (icon: Icons.home_rounded, label: l10n.navHome),
@@ -27,7 +34,27 @@ class GovSaviNavShell extends StatelessWidget {
     ];
 
     return Scaffold(
-      body: navigationShell,
+      body: Column(
+        children: [
+          if (isOffline)
+            Semantics(
+              liveRegion: true,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppConstants.spaceSm),
+                color: Theme.of(context).colorScheme.errorContainer,
+                child: Text(
+                  l10n.offlineOrError,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onErrorContainer,
+                  ),
+                ),
+              ),
+            ),
+          Expanded(child: navigationShell),
+        ],
+      ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(

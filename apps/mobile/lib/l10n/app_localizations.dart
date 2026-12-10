@@ -75,6 +75,144 @@ class AppLocalizations {
         'விருந்தினராக சேவைகளைப் பார்க்கவும்',
       );
   String get signIn => _pick('Sign in', 'පිවිසෙන්න', 'உள்நுழையவும்');
+  String get emailLabel => _pick('Email', 'විද්‍යුත් තැපෑල', 'மின்னஞ்சல்');
+  String get passwordLabel => _pick('Password', 'මුරපදය', 'கடவுச்சொல்');
+  String get signInNotConfigured => _pick(
+        'Sign-in is not set up yet. You can browse public services as a guest.',
+        'පිවිසීම තවම සකස් කර නැත. අමුත්තෙකු ලෙස පොදු සේවා බලන්න.',
+        'உள்நுழைவு இன்னும் அமைக்கப்படவில்லை. விருந்தினராக பொதுச் சேவைகளைப் பார்க்கலாம்.',
+      );
+  String get authCreateAccountTitle =>
+      _pick('Create your account', 'ගිණුමක් සාදන්න', 'கணக்கை உருவாக்கவும்');
+  String get authDisplayNameOptional => _pick(
+        'Name (optional)',
+        'නම (විකල්ප)',
+        'பெயர் (விருப்பம்)',
+      );
+  String get authConfirmPassword => _pick('Confirm password',
+      'මුරපදය තහවුරු කරන්න', 'கடவுச்சொல்லை உறுதிப்படுத்தவும்');
+  String get authForgotPassword => _pick(
+        'Forgot password?',
+        'මුරපදය අමතකද?',
+        'கடவுச்சொல்லை மறந்துவிட்டீர்களா?',
+      );
+  String get authCreateAccount =>
+      _pick('Create account', 'ගිණුම සාදන්න', 'கணக்கை உருவாக்கவும்');
+  String get authAlreadyHaveAccount => _pick(
+        'Already have an account? Sign in',
+        'දැනටමත් ගිණුමක් තිබේද? පිවිසෙන්න',
+        'ஏற்கனவே கணக்கு உள்ளதா? உள்நுழையவும்',
+      );
+  String get authNoAccount => _pick(
+        'New to GovSavi? Create an account',
+        'GovSavi වෙත අලුත්ද? ගිණුමක් සාදන්න',
+        'GovSavi-க்கு புதியவரா? கணக்கை உருவாக்கவும்',
+      );
+  String get authEmailRequired => _pick(
+      'Enter your email address.',
+      'විද්‍යුත් තැපැල් ලිපිනය ඇතුළත් කරන්න.',
+      'மின்னஞ்சல் முகவரியை உள்ளிடவும்.');
+  String get authEmailInvalid => _pick(
+        'Enter a valid email address.',
+        'වලංගු විද්‍යුත් තැපැල් ලිපිනයක් ඇතුළත් කරන්න.',
+        'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.',
+      );
+  String get authPasswordRequired => _pick('Enter your password.',
+      'මුරපදය ඇතුළත් කරන්න.', 'கடவுச்சொல்லை உள்ளிடவும்.');
+  String get authPasswordTooShort => _pick(
+        'Use at least 8 characters.',
+        'අවම වශයෙන් අක්ෂර 8ක් භාවිතා කරන්න.',
+        'குறைந்தது 8 எழுத்துகளைப் பயன்படுத்தவும்.',
+      );
+  String get authPasswordMismatch => _pick(
+        'The passwords do not match.',
+        'මුරපද ගැළපෙන්නේ නැත.',
+        'கடவுச்சொற்கள் பொருந்தவில்லை.',
+      );
+  String get authTogglePasswordVisibility => _pick(
+        'Show or hide password',
+        'මුරපදය පෙන්වන්න හෝ සඟවන්න',
+        'கடவுச்சொல்லைக் காட்டு அல்லது மறை',
+      );
+  String get authResetPassword => _pick('Send reset link',
+      'යළි සැකසීමේ සබැඳිය යවන්න', 'மீட்டமைப்பு இணைப்பை அனுப்பு');
+  String get authResetSent => _pick(
+        'If an account exists for that address, a password reset email will be sent.',
+        'එම ලිපිනයට ගිණුමක් තිබේ නම් මුරපදය යළි සැකසීමේ විද්‍යුත් තැපෑලක් යවනු ඇත.',
+        'அந்த முகவரிக்கு கணக்கு இருந்தால், கடவுச்சொல் மீட்டமைப்பு மின்னஞ்சல் அனுப்பப்படும்.',
+      );
+  String get authResetDisclosure => _pick(
+        'Enter your email and we will send password recovery instructions if an account is registered.',
+        'ඔබගේ විද්‍යුත් තැපෑල ඇතුළත් කරන්න. ගිණුමක් ලියාපදිංචි කර ඇත්නම් යළි ලබාගැනීමේ උපදෙස් එවනු ඇත.',
+        'மின்னஞ்சலை உள்ளிடவும். கணக்கு பதிவு செய்யப்பட்டிருந்தால் மீட்பு வழிமுறைகள் அனுப்பப்படும்.',
+      );
+  String get authSigningIn =>
+      _pick('Signing in...', 'පිවිසෙමින්...', 'உள்நுழைகிறது...');
+  String get authCreatingAccount => _pick(
+      'Creating account...', 'ගිණුම සාදමින්...', 'கணக்கை உருவாக்குகிறது...');
+  String get authAccountSetupTitle => _pick('Setting up your account',
+      'ඔබගේ ගිණුම සකසමින්', 'உங்கள் கணக்கை அமைக்கிறது');
+  String get authAccountSetupBody => _pick(
+        'Your preferences are being saved securely.',
+        'ඔබගේ මනාප ආරක්ෂිතව සුරකිමින් පවතී.',
+        'உங்கள் விருப்பத்தேர்வுகள் பாதுகாப்பாகச் சேமிக்கப்படுகின்றன.',
+      );
+  String get authAccountSetupFailed => _pick(
+        'Your sign-in is active, but account setup could not finish. Check your connection and retry.',
+        'ඔබ පිවිසී ඇත, නමුත් ගිණුම සැකසීම අවසන් කළ නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+        'நீங்கள் உள்நுழைந்துள்ளீர்கள்; ஆனால் கணக்கு அமைப்பை முடிக்க முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+      );
+  String get authInvalidCredentials => _pick(
+        'The email or password is incorrect.',
+        'විද්‍යුත් තැපෑල හෝ මුරපදය වැරදියි.',
+        'மின்னஞ்சல் அல்லது கடவுச்சொல் தவறானது.',
+      );
+  String get authEmailAlreadyInUse => _pick(
+        'An account already uses this email. Try signing in.',
+        'මෙම විද්‍යුත් තැපෑලට දැනටමත් ගිණුමක් ඇත. පිවිසීමට උත්සාහ කරන්න.',
+        'இந்த மின்னஞ்சலுக்கு ஏற்கனவே கணக்கு உள்ளது. உள்நுழைய முயற்சிக்கவும்.',
+      );
+  String get authWeakPassword => _pick(
+        'Choose a stronger password with at least 8 characters.',
+        'අවම වශයෙන් අක්ෂර 8ක් සහිත ශක්තිමත් මුරපදයක් තෝරන්න.',
+        'குறைந்தது 8 எழுத்துகள் கொண்ட வலுவான கடவுச்சொல்லைத் தேர்ந்தெடுக்கவும்.',
+      );
+  String get authTooManyRequests => _pick(
+        'Too many attempts. Wait a little and try again.',
+        'උත්සාහයන් වැඩිය. ටික වේලාවක් රැඳී නැවත උත්සාහ කරන්න.',
+        'பல முயற்சிகள். சிறிது நேரம் காத்திருந்து மீண்டும் முயற்சிக்கவும்.',
+      );
+  String get authNetworkError => _pick(
+        'The authentication service is unavailable. Check your connection and retry.',
+        'සත්‍යාපන සේවාව ලබාගත නොහැක. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+        'அங்கீகார சேவை கிடைக்கவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+      );
+  String get authGenericError => _pick(
+        'We could not complete that authentication request. Please try again.',
+        'එම සත්‍යාපන ඉල්ලීම සම්පූර්ණ කළ නොහැකි විය. නැවත උත්සාහ කරන්න.',
+        'அந்த அங்கீகாரக் கோரிக்கையை முடிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+      );
+  String get authRecentPasswordTitle => _pick(
+        'Confirm your password',
+        'ඔබගේ මුරපදය තහවුරු කරන්න',
+        'உங்கள் கடவுச்சொல்லை உறுதிப்படுத்தவும்',
+      );
+  String get authRecentPasswordBody => _pick(
+        'For your security, sign in again before this sensitive action.',
+        'ඔබගේ ආරක්ෂාව සඳහා, මෙම සංවේදී ක්‍රියාවට පෙර නැවත පිවිසෙන්න.',
+        'உங்கள் பாதுகாப்பிற்காக, இந்த முக்கியமான செயலுக்கு முன் மீண்டும் உள்நுழையவும்.',
+      );
+  String get authSessionExpired => _pick(
+        'Your session expired. Sign in again to continue.',
+        'ඔබගේ සැසිය කල් ඉකුත් විය. ඉදිරියට යාමට නැවත පිවිසෙන්න.',
+        'உங்கள் அமர்வு காலாவதியானது. தொடர மீண்டும் உள்நுழையவும்.',
+      );
+  String get authPleaseEnterPassword => _pick(
+        'Enter your password to continue.',
+        'ඉදිරියට යාමට මුරපදය ඇතුළත් කරන්න.',
+        'தொடர உங்கள் கடவுச்சொல்லை உள்ளிடவும்.',
+      );
+  String get clear => _pick('Clear', 'මකන්න', 'அழி');
   String get navHome => _pick('Home', 'මුල් පිටුව', 'முகப்பு');
   String get navServices => _pick('Services', 'සේවා', 'சேவைகள்');
   String get navGovAi => 'GovAI';
@@ -198,6 +336,11 @@ class AppLocalizations {
       _pick('Voice guidance cues', 'හඬ මඟපෙන්වීම', 'குரல் வழிகாட்டுதல்');
   String get accessibilityScreenReaderHints => _pick(
       'Screen-reader hints', 'තිර කියවන ඉඟි', 'திரை வாசிப்பான் குறிப்புகள்');
+  String get accessibilityCardActionHint => _pick(
+        'Activates this item',
+        'මෙම අංගය සක්‍රිය කරයි',
+        'இந்த உருப்படியைச் செயல்படுத்தும்',
+      );
   String get accessibilityDarkMode =>
       _pick('Dark mode', 'අඳුරු මාදිලිය', 'இருண்ட பயன்முறை');
   String get languageLabel => _pick('Language', 'භාෂාව', 'மொழி');
@@ -263,6 +406,11 @@ class AppLocalizations {
         'GovAI could not complete that request. Please retry.',
         'GovAI හට එම ඉල්ලීම සම්පූර්ණ කළ නොහැකි විය. නැවත උත්සාහ කරන්න.',
         'GovAI அந்தக் கோரிக்கையை நிறைவேற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+      );
+  String get govAiRateLimited => _pick(
+        'Too many requests right now. Wait a little before trying again.',
+        'දැනට ඉල්ලීම් වැඩිය. නැවත උත්සාහ කිරීමට පෙර ටික වේලාවක් රැඳී සිටින්න.',
+        'தற்போது பல கோரிக்கைகள் உள்ளன. மீண்டும் முயற்சிக்கும் முன் சிறிது நேரம் காத்திருக்கவும்.',
       );
   String get govAiExplainSimply =>
       _pick('Explain simply', 'සරලව පහදන්න', 'எளிமையாக விளக்குக');
@@ -548,6 +696,21 @@ class AppLocalizations {
       'கணக்கு நீக்கக் கோரிக்கையை உறுதிப்படுத்து');
   String get accountSecurityDeleteAction => _pick('Submit deletion request',
       'මකාදැමීමේ ඉල්ලීම යොමු කරන්න', 'நீக்கக் கோரிக்கையை சமர்ப்பி');
+  String get accountSecurityRevokeRecent => _pick(
+        'Recent authentication (within 5 minutes) is required to revoke sessions.',
+        'සැසි අවලංගු කිරීමට මෑතකදී (මිනිත්තු 5 ඇතුළත) සත්‍යාපනය කිරීම අවශ්‍යයි.',
+        'அமர்வுகளை ரத்து செய்ய சமீபத்திய அங்கீகாரம் (5 நிமிடங்களுக்குள்) தேவை.',
+      );
+  String get accountSecurityDeleteRecent => _pick(
+        'Recent authentication (within 5 minutes) is required to request account deletion.',
+        'ගිණුම් මකාදැමීම ඉල්ලීමට මෑතකදී (මිනිත්තු 5 ඇතුළත) සත්‍යාපනය කිරීම අවශ්‍යයි.',
+        'கணக்கு நீக்கத்தை கோர சமீபத்திய அங்கீகாரம் (5 நிமிடங்களுக்குள்) தேவை.',
+      );
+  String accountSecurityReceipt(String receipt) => _pick(
+        'Deletion requested · Receipt: $receipt',
+        'මකාදැමීම ඉල්ලා ඇත · ලදුපත: $receipt',
+        'நீக்கம் கோரப்பட்டது · ரசீது: $receipt',
+      );
   String get identitySimulationOnly => _pick(
         'SIMULATION ONLY — Not authoritative government identity verification.',
         'අනුකරණය පමණි — මෙමඟින් රජයේ අධිකාරි අනන්‍යතා තහවුරුවක් ලබාදෙන්නේ නැත.',
@@ -565,6 +728,30 @@ class AppLocalizations {
       'සේවාදායක තත්ත්වය පූරණය කිරීමට Refresh තබන්න.',
       'சேவையக நிலையை ஏற்ற Refresh என்பதைத் தட்டவும்.');
   String get identityStateLabel => _pick('State', 'තත්ත්වය', 'நிலை');
+  String identityAssuranceState(String value) => switch (value) {
+        'unverified' =>
+          _pick('Not verified', 'තහවුරු කර නැත', 'சரிபார்க்கப்படவில்லை'),
+        'pending' => _pick('Pending', 'අපේක්ෂිතයි', 'நிலுவையில்'),
+        'simulated_verified' => _pick('Simulated verified',
+            'අනුකරණයෙන් තහවුරු විය', 'புனையப்பட்டு சரிபார்க்கப்பட்டது'),
+        'rejected' =>
+          _pick('Rejected', 'ප්‍රතික්ෂේප විය', 'நிராகரிக்கப்பட்டது'),
+        'expired' => _pick('Expired', 'කල් ඉකුත් විය', 'காலாவதியானது'),
+        'revoked' => _pick('Revoked', 'අවලංගු කර ඇත', 'ரத்து செய்யப்பட்டது'),
+        'authoritatively_verified' => _pick('Officially verified',
+            'නිල වශයෙන් තහවුරු විය', 'அதிகாரப்பூர்வமாக சரிபார்க்கப்பட்டது'),
+        _ => _pick('Unknown', 'නොදනී', 'தெரியவில்லை'),
+      };
+  String identityEffectiveState(bool value) =>
+      value ? _pick('Yes', 'ඔව්', 'ஆம்') : _pick('No', 'නැත', 'இல்லை');
+  String identityOutcome(String value) => switch (value) {
+        'simulated_verified' =>
+          _pick('Simulated success', 'අනුකරණ සාර්ථකයි', 'புனையப்பட்ட வெற்றி'),
+        'rejected' =>
+          _pick('Rejected', 'ප්‍රතික්ෂේප විය', 'நிராகரிக்கப்பட்டது'),
+        _ => _pick('Outcome unavailable', 'ප්‍රතිඵලය ලබාගත නොහැක',
+            'முடிவு கிடைக்கவில்லை'),
+      };
   String get identityLevelLabel => _pick('Level', 'මට්ටම', 'நிலை மட்டம்');
   String get identityEffectiveLabel => _pick('Effective', 'බලපාන', 'நடைமுறை');
   String get identityRefreshAction =>
@@ -584,6 +771,18 @@ class AppLocalizations {
       'புனையப்பட்ட மறுப்பை இயக்கு (demo_rejection_v1)');
   String get identityLastOutcome => _pick('Last Simulation Outcome',
       'අවසන් අනුකරණ ප්‍රතිඵලය', 'கடைசி புனையப்பட்ட முடிவு');
+  String get identityOperationId =>
+      _pick('Operation ID', 'මෙහෙයුම් හැඳුනුම් අංකය', 'செயல் அடையாள எண்');
+  String get identityRecentAuthenticationRequired => _pick(
+        'Sign in again to run this simulation. Recent authentication is required.',
+        'මෙම අනුකරණය ක්‍රියාත්මක කිරීමට නැවත පිවිසෙන්න. මෑතකදී සත්‍යාපනය කිරීම අවශ්‍යයි.',
+        'இந்தச் செயல்முறையை இயக்க மீண்டும் உள்நுழையவும். அண்மைய அங்கீகாரம் தேவை.',
+      );
+  String get applicationBackendPending => _pick(
+        'Application services are not connected yet.',
+        'අයදුම්පත් සේවා තවම සම්බන්ධ කර නැත.',
+        'விண்ணப்பச் சேவைகள் இன்னும் இணைக்கப்படவில்லை.',
+      );
   String get servicesCategoryIdentityTravel =>
       _pick('Identity & Travel', 'අනන්‍යතාව සහ ගමන්', 'அடையாளம் & பயணம்');
   String get servicesCategoryCivilRegistration =>

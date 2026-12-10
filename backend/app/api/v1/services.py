@@ -9,7 +9,7 @@ Routes:
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 from app.core.security.authorization import Permission
 from app.modules.catalog.models import ServiceCategory
@@ -36,6 +36,7 @@ router = APIRouter(
     description="Retrieve a paginated list of public, published government services.",
 )
 async def list_services(
+    response: Response,
     service: Annotated[CatalogService, Depends(get_catalog_service)],
     category: Annotated[
         ServiceCategory | None,
@@ -58,6 +59,8 @@ async def list_services(
         Query(ge=0, description="Offset index for pagination"),
     ] = 0,
 ) -> ServiceListResponse:
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=60"
+    response.headers["Vary"] = "Accept-Language"
     return await service.list_services(
         category=category,
         department_id=department_id,
@@ -82,6 +85,7 @@ async def search_services(
         Query(min_length=1, max_length=100, description="Search query string"),
     ],
     service: Annotated[CatalogService, Depends(get_catalog_service)],
+    response: Response,
     category: Annotated[
         ServiceCategory | None,
         Query(description="Optional category filter"),
@@ -103,6 +107,8 @@ async def search_services(
         Query(ge=0, description="Offset index for pagination"),
     ] = 0,
 ) -> ServiceSearchResponse:
+    response.headers["Cache-Control"] = "public, max-age=60"
+    response.headers["Vary"] = "Accept-Language"
     return await service.search_services(
         query=q,
         category=category,
@@ -124,12 +130,15 @@ async def search_services(
 )
 async def get_service(
     service_id: str,
+    response: Response,
     service: Annotated[CatalogService, Depends(get_catalog_service)],
     lang: Annotated[
         str,
         Query(description="Preferred language code: 'en', 'si', or 'ta'"),
     ] = "en",
 ) -> ServiceDetailResponse:
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=60"
+    response.headers["Vary"] = "Accept-Language"
     result = await service.get_service(service_id=service_id, lang=lang)
     if not result:
         raise HTTPException(

@@ -212,6 +212,38 @@ def test_documented_suspended_deletion_exception_is_recent_auth_gated():
     )
 
 
+def test_review_confirmation_requires_current_synthetic_assurance_and_recent_authentication():
+    citizen_id = uuid4()
+    subject = principal()
+    assurance = IdentityAssurance.simulated(
+        citizen_id=citizen_id,
+        attempt_id=uuid4(),
+        at=NOW,
+    )
+    context, _ = context_for(subject=subject, citizen_id=citizen_id, assurance=assurance)
+    evaluator = policy()
+    assert evaluator.evaluate(
+        context,
+        Permission.APPLICATION_REVIEW_CONFIRM_SELF,
+        resource_owner_id=citizen_id,
+    ).allowed
+
+    stale_subject = principal(auth_time=NOW - timedelta(minutes=5, microseconds=1))
+    stale_context, _ = context_for(
+        subject=stale_subject,
+        citizen_id=citizen_id,
+        assurance=assurance,
+    )
+    assert (
+        evaluator.evaluate(
+            stale_context,
+            Permission.APPLICATION_REVIEW_CONFIRM_SELF,
+            resource_owner_id=citizen_id,
+        ).code
+        is DecisionCode.RECENT_AUTHENTICATION_REQUIRED
+    )
+
+
 def test_context_factory_rejects_uid_and_record_ownership_mismatch():
     subject = principal(uid="expected-uid")
     records_with_other_uid = records(subject=principal(uid="other-uid"))

@@ -1,0 +1,6441 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GovSavi API",
+    "description": "Backend API for the GovSavi government service navigation platform.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "API liveness check",
+        "description": "Verify that the GovSavi FastAPI application process is running.",
+        "operationId": "get_health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/me": {
+      "get": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Get Own Account",
+        "operationId": "get_own_account_api_v1_accounts_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Initialize Account",
+        "operationId": "initialize_account_api_v1_accounts_me_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInitializeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/me/profile": {
+      "patch": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Update Own Profile",
+        "operationId": "update_own_profile_api_v1_accounts_me_profile_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/me/deletion-requests": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Request Own Account Deletion",
+        "operationId": "request_own_account_deletion_api_v1_accounts_me_deletion_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionRequestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forms/templates": {
+      "get": {
+        "tags": [
+          "Dynamic Forms"
+        ],
+        "summary": "List Form Templates",
+        "operationId": "list_form_templates_api_v1_forms_templates_get",
+        "parameters": [
+          {
+            "name": "service_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Service Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FormTemplate"
+                  },
+                  "title": "Response List Form Templates Api V1 Forms Templates Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forms/templates/{template_id}/{version}": {
+      "get": {
+        "tags": [
+          "Dynamic Forms"
+        ],
+        "summary": "Get Form Template",
+        "operationId": "get_form_template_api_v1_forms_templates__template_id___version__get",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormTemplate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forms/templates/{template_id}/{version}/validate": {
+      "post": {
+        "tags": [
+          "Dynamic Forms"
+        ],
+        "summary": "Validate Form",
+        "operationId": "validate_form_api_v1_forms_templates__template_id___version__validate_post",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormValidationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormValidationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/drafts": {
+      "get": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "List Drafts",
+        "operationId": "list_drafts_api_v1_applications_drafts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApplicationDraft"
+                  },
+                  "type": "array",
+                  "title": "Response List Drafts Api V1 Applications Drafts Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Create Draft",
+        "operationId": "create_draft_api_v1_applications_drafts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationDraft"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/drafts/{draft_id}": {
+      "get": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Get Draft",
+        "operationId": "get_draft_api_v1_applications_drafts__draft_id__get",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationDraft"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Update Draft",
+        "operationId": "update_draft_api_v1_applications_drafts__draft_id__patch",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationDraft"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Delete Draft",
+        "operationId": "delete_draft_api_v1_applications_drafts__draft_id__delete",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/drafts/{draft_id}/sync": {
+      "post": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Sync Draft",
+        "description": "Apply one version-checked draft sync; callers must resolve 409 conflicts.\n\nIrreversible operations such as simulated submission are deliberately not\nexposed through this retryable synchronization route.",
+        "operationId": "sync_draft_api_v1_applications_drafts__draft_id__sync_post",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftSyncResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/drafts/{draft_id}/documents": {
+      "get": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Get Document Checklist",
+        "operationId": "get_document_checklist_api_v1_applications_drafts__draft_id__documents_get",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentChecklistResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/drafts/{draft_id}/documents/{document_id}/synthetic-sample": {
+      "post": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Add Synthetic Document Sample",
+        "operationId": "add_synthetic_document_sample_api_v1_applications_drafts__draft_id__documents__document_id__synthetic_sample_post",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Draft Id"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyntheticSampleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyntheticSampleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/drafts/{draft_id}/documents/{document_id}": {
+      "patch": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Update Document Status",
+        "operationId": "update_document_status_api_v1_applications_drafts__draft_id__documents__document_id__patch",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Draft Id"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentStatusUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationDraft"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/drafts/{draft_id}/documents/{document_id}/corrections": {
+      "patch": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Correct Synthetic Document Sample",
+        "operationId": "correct_synthetic_document_sample_api_v1_applications_drafts__draft_id__documents__document_id__corrections_patch",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Draft Id"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyntheticCorrectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationDraft"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/drafts/{draft_id}/review": {
+      "get": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Get Application Review",
+        "operationId": "get_application_review_api_v1_applications_drafts__draft_id__review_get",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationReviewSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/drafts/{draft_id}/review/confirm": {
+      "post": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Confirm Application Review",
+        "operationId": "confirm_application_review_api_v1_applications_drafts__draft_id__review_confirm_post",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewConfirmationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewConfirmationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/drafts/{draft_id}/simulated-submission": {
+      "post": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Submit Application Simulated",
+        "operationId": "submit_application_simulated_api_v1_applications_drafts__draft_id__simulated_submission_post",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulatedSubmissionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulatedSubmissionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/submissions": {
+      "get": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "List Simulated Submissions",
+        "operationId": "list_simulated_submissions_api_v1_applications_submissions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApplicationTrackingResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Simulated Submissions Api V1 Applications Submissions Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/submissions/{draft_id}": {
+      "get": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Get Simulated Submission",
+        "operationId": "get_simulated_submission_api_v1_applications_submissions__draft_id__get",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationTrackingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/submissions/{draft_id}/cancel": {
+      "post": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Cancel Simulated Submission",
+        "operationId": "cancel_simulated_submission_api_v1_applications_submissions__draft_id__cancel_post",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmissionCancellationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationTrackingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sessions/revoke": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Revoke Own Sessions",
+        "operationId": "revoke_own_sessions_api_v1_auth_sessions_revoke_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionRevocationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/me/identity-assurance": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Get Own Identity Assurance",
+        "operationId": "get_own_identity_assurance_api_v1_accounts_me_identity_assurance_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityAssuranceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/me/identity-assurance/simulations": {
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Simulate Own Identity Verification",
+        "operationId": "simulate_own_identity_verification_api_v1_accounts_me_identity_assurance_simulations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/departments": {
+      "get": {
+        "tags": [
+          "Government Departments"
+        ],
+        "summary": "List government departments",
+        "description": "Retrieve a paginated list of public, active government departments.",
+        "operationId": "list_departments_api_v1_departments_get",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Preferred language code: 'en' (English), 'si' (Sinhala), 'ta' (Tamil)",
+              "default": "en",
+              "title": "Lang"
+            },
+            "description": "Preferred language code: 'en' (English), 'si' (Sinhala), 'ta' (Tamil)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "Maximum number of items to return (1-50)",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum number of items to return (1-50)"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Offset index for pagination",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Offset index for pagination"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/departments/{department_id}": {
+      "get": {
+        "tags": [
+          "Government Departments"
+        ],
+        "summary": "Get government department details",
+        "description": "Retrieve public profile and contact metadata for a specific government department.",
+        "operationId": "get_department_api_v1_departments__department_id__get",
+        "parameters": [
+          {
+            "name": "department_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Department Id"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Preferred language code: 'en', 'si', or 'ta'",
+              "default": "en",
+              "title": "Lang"
+            },
+            "description": "Preferred language code: 'en', 'si', or 'ta'"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/services": {
+      "get": {
+        "tags": [
+          "Government Service Catalogue"
+        ],
+        "summary": "List government services",
+        "description": "Retrieve a paginated list of public, published government services.",
+        "operationId": "list_services_api_v1_services_get",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ServiceCategory"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by service category",
+              "title": "Category"
+            },
+            "description": "Filter by service category"
+          },
+          {
+            "name": "department_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by administering department ID",
+              "title": "Department Id"
+            },
+            "description": "Filter by administering department ID"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Preferred language code: 'en' (English), 'si' (Sinhala), 'ta' (Tamil)",
+              "default": "en",
+              "title": "Lang"
+            },
+            "description": "Preferred language code: 'en' (English), 'si' (Sinhala), 'ta' (Tamil)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "Maximum number of items to return (1-50)",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum number of items to return (1-50)"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Offset index for pagination",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Offset index for pagination"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/services/search": {
+      "get": {
+        "tags": [
+          "Government Service Catalogue"
+        ],
+        "summary": "Search government services",
+        "description": "Search published services by keyword or phrase in Sinhala, Tamil, or English. Registered before /{service_id} to ensure correct URL resolution.",
+        "operationId": "search_services_api_v1_services_search_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Search query string",
+              "title": "Q"
+            },
+            "description": "Search query string"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ServiceCategory"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional category filter",
+              "title": "Category"
+            },
+            "description": "Optional category filter"
+          },
+          {
+            "name": "department_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional department filter",
+              "title": "Department Id"
+            },
+            "description": "Optional department filter"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Preferred language code: 'en', 'si', or 'ta'",
+              "default": "en",
+              "title": "Lang"
+            },
+            "description": "Preferred language code: 'en', 'si', or 'ta'"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "Maximum number of results to return (1-50)",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum number of results to return (1-50)"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Offset index for pagination",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Offset index for pagination"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceSearchResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/services/{service_id}": {
+      "get": {
+        "tags": [
+          "Government Service Catalogue"
+        ],
+        "summary": "Get government service details",
+        "description": "Retrieve full details for a specific published service, including eligibility criteria, document requirements, and fee structure.",
+        "operationId": "get_service_api_v1_services__service_id__get",
+        "parameters": [
+          {
+            "name": "service_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Service Id"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Preferred language code: 'en', 'si', or 'ta'",
+              "default": "en",
+              "title": "Lang"
+            },
+            "description": "Preferred language code: 'en', 'si', or 'ta'"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceDetailResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/journeys/preview": {
+      "post": {
+        "tags": [
+          "Journey Planner"
+        ],
+        "summary": "Create Journey Preview",
+        "operationId": "create_journey_preview_api_v1_journeys_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JourneyPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JourneyPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/journeys": {
+      "get": {
+        "tags": [
+          "Journey Planner"
+        ],
+        "summary": "List Saved Journeys",
+        "operationId": "list_saved_journeys_api_v1_journeys_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SavedJourney"
+                  },
+                  "type": "array",
+                  "title": "Response List Saved Journeys Api V1 Journeys Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Journey Planner"
+        ],
+        "summary": "Save Journey",
+        "operationId": "save_journey_api_v1_journeys_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JourneyPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedJourney"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/journeys/{journey_id}": {
+      "get": {
+        "tags": [
+          "Journey Planner"
+        ],
+        "summary": "Get Saved Journey",
+        "operationId": "get_saved_journey_api_v1_journeys__journey_id__get",
+        "parameters": [
+          {
+            "name": "journey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Journey Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedJourney"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/journeys/{journey_id}/progress": {
+      "patch": {
+        "tags": [
+          "Journey Planner"
+        ],
+        "summary": "Update Saved Journey",
+        "operationId": "update_saved_journey_api_v1_journeys__journey_id__progress_patch",
+        "parameters": [
+          {
+            "name": "journey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Journey Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JourneyProgressPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedJourney"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/life-navigator/events": {
+      "get": {
+        "tags": [
+          "Life Navigator"
+        ],
+        "summary": "List Life Events",
+        "operationId": "list_life_events_api_v1_life_navigator_events_get",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SupportedLanguage",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeEventListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/life-navigator/events/{event_id}": {
+      "get": {
+        "tags": [
+          "Life Navigator"
+        ],
+        "summary": "Get Life Event",
+        "operationId": "get_life_event_api_v1_life_navigator_events__event_id__get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SupportedLanguage",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeEventResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/life-navigator/detect": {
+      "post": {
+        "tags": [
+          "Life Navigator"
+        ],
+        "summary": "Detect Life Event",
+        "operationId": "detect_life_event_api_v1_life_navigator_detect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LifeNavigatorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeNavigatorDetectionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assistant/answers": {
+      "post": {
+        "tags": [
+          "GovAI assistant"
+        ],
+        "summary": "Answer Question",
+        "description": "Answer a public guidance question without loading citizen account context.",
+        "operationId": "answer_question_api_v1_assistant_answers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet": {
+      "get": {
+        "tags": [
+          "Demonstration Wallet"
+        ],
+        "summary": "Get Demonstration Wallet",
+        "operationId": "get_demonstration_wallet_api_v1_wallet_get",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SupportedLanguage",
+              "description": "Response language: en, si, or ta",
+              "default": "en"
+            },
+            "description": "Response language: en, si, or ta"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemonstrationWalletResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/documents/{draft_id}/{document_id}/{reference_id}": {
+      "delete": {
+        "tags": [
+          "Demonstration Wallet"
+        ],
+        "summary": "Remove Wallet Document Reference",
+        "operationId": "remove_wallet_document_reference_api_v1_wallet_documents__draft_id___document_id___reference_id__delete",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Draft Id"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "reference_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Reference Id"
+            }
+          },
+          {
+            "name": "expected_version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Expected Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletDocumentRemovalResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "List Notifications",
+        "operationId": "list_notifications_api_v1_notifications_get",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SupportedLanguage",
+              "default": "en"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/preferences": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Get Notification Preferences",
+        "operationId": "get_notification_preferences_api_v1_notifications_preferences_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Update Notification Preferences",
+        "operationId": "update_notification_preferences_api_v1_notifications_preferences_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationPreferencesUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/{notification_id}/read": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Mark Notification Read",
+        "operationId": "mark_notification_read_api_v1_notifications__notification_id__read_post",
+        "parameters": [
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Notification Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationReadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccessibilityPreferences": {
+        "properties": {
+          "larger_text": {
+            "type": "boolean",
+            "title": "Larger Text",
+            "default": false
+          },
+          "high_contrast": {
+            "type": "boolean",
+            "title": "High Contrast",
+            "default": false
+          },
+          "voice_guidance": {
+            "type": "boolean",
+            "title": "Voice Guidance",
+            "default": false
+          },
+          "screen_reader_hints": {
+            "type": "boolean",
+            "title": "Screen Reader Hints",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AccessibilityPreferences"
+      },
+      "AccountInitializeRequest": {
+        "properties": {
+          "preferred_display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Display Name"
+          },
+          "preferred_language": {
+            "$ref": "#/components/schemas/SupportedLanguage",
+            "default": "en"
+          },
+          "accessibility_preferences": {
+            "$ref": "#/components/schemas/AccessibilityPreferences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AccountInitializeRequest"
+      },
+      "AccountResponse": {
+        "properties": {
+          "citizen_id": {
+            "type": "string",
+            "format": "uuid4",
+            "title": "Citizen Id"
+          },
+          "account_status": {
+            "$ref": "#/components/schemas/AccountStatus"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deletion_request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid4"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deletion Request Id"
+          },
+          "deletion_requested_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deletion Requested At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "citizen_id",
+          "account_status"
+        ],
+        "title": "AccountResponse"
+      },
+      "AccountStatus": {
+        "type": "string",
+        "enum": [
+          "initializing",
+          "active",
+          "suspended",
+          "disabled",
+          "deletion_requested",
+          "deleted",
+          "anonymized"
+        ],
+        "title": "AccountStatus"
+      },
+      "ApplicationDocumentItem": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "is_mandatory": {
+            "type": "boolean",
+            "title": "Is Mandatory"
+          },
+          "sample_available": {
+            "type": "boolean",
+            "title": "Sample Available"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DocumentChecklistStatus",
+            "default": "missing"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SyntheticDocumentReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sample_extraction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SyntheticExtractionResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "name",
+          "description",
+          "is_mandatory",
+          "sample_available",
+          "notes"
+        ],
+        "title": "ApplicationDocumentItem"
+      },
+      "ApplicationDraft": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "title": "Draft Id"
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid4",
+            "title": "Owner Id"
+          },
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "template_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Template Version"
+          },
+          "language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "answers": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Answers"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DraftStatus",
+            "default": "draft"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version",
+            "default": 1
+          },
+          "activity": {
+            "items": {
+              "$ref": "#/components/schemas/DraftActivityEvent"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Activity"
+          },
+          "document_progress": {
+            "items": {
+              "$ref": "#/components/schemas/DraftDocumentProgress"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Document Progress",
+            "default": []
+          },
+          "review_confirmation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewConfirmation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "owner_id",
+          "template_id",
+          "template_version",
+          "language",
+          "answers",
+          "activity",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ApplicationDraft"
+      },
+      "ApplicationReviewSummary": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "title": "Draft Id"
+          },
+          "draft_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Draft Version"
+          },
+          "catalogue_record_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Catalogue Record Version"
+          },
+          "is_complete": {
+            "type": "boolean",
+            "title": "Is Complete"
+          },
+          "missing_field_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Field Ids"
+          },
+          "invalid_fields": {
+            "items": {
+              "$ref": "#/components/schemas/FormFieldError"
+            },
+            "type": "array",
+            "title": "Invalid Fields"
+          },
+          "missing_document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Document Ids"
+          },
+          "confirmation_valid": {
+            "type": "boolean",
+            "title": "Confirmation Valid"
+          },
+          "can_confirm": {
+            "type": "boolean",
+            "title": "Can Confirm"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "draft_version",
+          "catalogue_record_version",
+          "is_complete",
+          "missing_field_ids",
+          "invalid_fields",
+          "missing_document_ids",
+          "confirmation_valid",
+          "can_confirm",
+          "disclaimer"
+        ],
+        "title": "ApplicationReviewSummary"
+      },
+      "ApplicationStepResponse": {
+        "properties": {
+          "step_number": {
+            "type": "integer",
+            "title": "Step Number"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step_number",
+          "title",
+          "description"
+        ],
+        "title": "ApplicationStepResponse"
+      },
+      "ApplicationTrackingResponse": {
+        "properties": {
+          "receipt": {
+            "$ref": "#/components/schemas/SimulatedReceiptResponse"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "receipt",
+          "disclaimer"
+        ],
+        "title": "ApplicationTrackingResponse"
+      },
+      "AssistantRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "preferred_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 96,
+                "minLength": 3,
+                "pattern": "^[a-z0-9][a-z0-9_-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question",
+          "preferred_language"
+        ],
+        "title": "AssistantRequest"
+      },
+      "AssistantResponse": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Answer"
+          },
+          "language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AssistantStatus"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Citations"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Limitations"
+          },
+          "is_demonstration": {
+            "type": "boolean",
+            "title": "Is Demonstration"
+          },
+          "suggested_service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 96,
+                "minLength": 3,
+                "pattern": "^[a-z0-9][a-z0-9_-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Service Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answer",
+          "language",
+          "status",
+          "citations",
+          "limitations",
+          "is_demonstration"
+        ],
+        "title": "AssistantResponse"
+      },
+      "AssistantStatus": {
+        "type": "string",
+        "enum": [
+          "grounded_answer",
+          "synthetic_demonstration",
+          "insufficient_information",
+          "retrieval_unavailable",
+          "sensitive_input_rejected",
+          "unsupported_request",
+          "provider_unavailable",
+          "invalid_provider_response"
+        ],
+        "title": "AssistantStatus"
+      },
+      "AssuranceStatus": {
+        "type": "string",
+        "enum": [
+          "unverified",
+          "pending",
+          "simulated_verified",
+          "rejected",
+          "expired",
+          "revoked",
+          "authoritatively_verified"
+        ],
+        "title": "AssuranceStatus"
+      },
+      "Citation": {
+        "properties": {
+          "citation_id": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Citation Id"
+          },
+          "segment_id": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 3,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "title": "Segment Id"
+          },
+          "knowledge_id": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 3,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "title": "Knowledge Id"
+          },
+          "content_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Content Version"
+          },
+          "source_id": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 3,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "title": "Source Id"
+          },
+          "source_title": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Source Title"
+          },
+          "source_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Source Url"
+          },
+          "verification_date": {
+            "type": "string",
+            "title": "Verification Date"
+          },
+          "content_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "requested_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "language_fallback": {
+            "type": "boolean",
+            "title": "Language Fallback"
+          },
+          "classification": {
+            "$ref": "#/components/schemas/VerificationStatus"
+          },
+          "is_synthetic_demo": {
+            "type": "boolean",
+            "title": "Is Synthetic Demo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "citation_id",
+          "segment_id",
+          "knowledge_id",
+          "content_version",
+          "source_id",
+          "source_title",
+          "source_url",
+          "verification_date",
+          "content_language",
+          "requested_language",
+          "language_fallback",
+          "classification",
+          "is_synthetic_demo"
+        ],
+        "title": "Citation"
+      },
+      "DeletionRequest": {
+        "properties": {
+          "confirm_deletion": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm Deletion"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirm_deletion"
+        ],
+        "title": "DeletionRequest"
+      },
+      "DeletionRequestResponse": {
+        "properties": {
+          "deletion_request_id": {
+            "type": "string",
+            "format": "uuid4",
+            "title": "Deletion Request Id"
+          },
+          "account_status": {
+            "$ref": "#/components/schemas/AccountStatus"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Requested At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "deletion_request_id",
+          "account_status",
+          "requested_at"
+        ],
+        "title": "DeletionRequestResponse"
+      },
+      "DemonstrationWalletResponse": {
+        "properties": {
+          "is_demo": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Demo",
+            "default": true
+          },
+          "label": {
+            "type": "string",
+            "const": "DEMONSTRATION WALLET — NOT AN OFFICIAL DIGITAL IDENTITY",
+            "title": "Label",
+            "default": "DEMONSTRATION WALLET — NOT AN OFFICIAL DIGITAL IDENTITY"
+          },
+          "assurance": {
+            "$ref": "#/components/schemas/WalletAssuranceSummary"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/SimulatedReceiptResponse"
+            },
+            "type": "array",
+            "title": "Receipts"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/WalletDocumentItem"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "assurance",
+          "receipts",
+          "documents",
+          "disclaimer"
+        ],
+        "title": "DemonstrationWalletResponse"
+      },
+      "DepartmentListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DepartmentResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Offset"
+          },
+          "selected_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset",
+          "selected_language"
+        ],
+        "title": "DepartmentListResponse"
+      },
+      "DepartmentResponse": {
+        "properties": {
+          "department_id": {
+            "type": "string",
+            "title": "Department Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
+          },
+          "contact_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Phone"
+          },
+          "official_website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Website"
+          },
+          "office_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Office Address"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "verification_status": {
+            "type": "string",
+            "title": "Verification Status"
+          },
+          "last_reviewed_date": {
+            "type": "string",
+            "title": "Last Reviewed Date"
+          },
+          "review_due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Due Date"
+          },
+          "source_references": {
+            "items": {
+              "$ref": "#/components/schemas/SourceReference"
+            },
+            "type": "array",
+            "title": "Source References"
+          },
+          "record_version": {
+            "type": "integer",
+            "title": "Record Version"
+          },
+          "record_updated_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Updated Date"
+          },
+          "selected_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "fallback_applied": {
+            "type": "boolean",
+            "title": "Fallback Applied"
+          }
+        },
+        "type": "object",
+        "required": [
+          "department_id",
+          "code",
+          "name",
+          "description",
+          "contact_email",
+          "contact_phone",
+          "official_website",
+          "office_address",
+          "source_name",
+          "source_url",
+          "verification_status",
+          "last_reviewed_date",
+          "review_due_date",
+          "source_references",
+          "record_version",
+          "record_updated_date",
+          "selected_language",
+          "fallback_applied"
+        ],
+        "title": "DepartmentResponse"
+      },
+      "DocumentChecklistResponse": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "title": "Draft Id"
+          },
+          "draft_version": {
+            "type": "integer",
+            "title": "Draft Version"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ApplicationDocumentItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "missing_required_document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Required Document Ids"
+          },
+          "quality_guidance": {
+            "$ref": "#/components/schemas/DocumentQualityGuidance"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          },
+          "catalogue_record_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Catalogue Record Version"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "verification_status": {
+            "type": "string",
+            "title": "Verification Status"
+          },
+          "last_reviewed_date": {
+            "type": "string",
+            "title": "Last Reviewed Date"
+          },
+          "review_due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Due Date"
+          },
+          "source_references": {
+            "items": {
+              "$ref": "#/components/schemas/SourceReference"
+            },
+            "type": "array",
+            "title": "Source References"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "draft_version",
+          "items",
+          "missing_required_document_ids",
+          "quality_guidance",
+          "disclaimer",
+          "catalogue_record_version",
+          "source_name",
+          "source_url",
+          "verification_status",
+          "last_reviewed_date",
+          "review_due_date",
+          "source_references"
+        ],
+        "title": "DocumentChecklistResponse"
+      },
+      "DocumentChecklistStatus": {
+        "type": "string",
+        "enum": [
+          "missing",
+          "prepared",
+          "checked"
+        ],
+        "title": "DocumentChecklistStatus"
+      },
+      "DocumentQualityGuidance": {
+        "properties": {
+          "selected_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "selected_language",
+          "items",
+          "disclaimer"
+        ],
+        "title": "DocumentQualityGuidance"
+      },
+      "DocumentReferenceKind": {
+        "type": "string",
+        "enum": [
+          "synthetic_sample",
+          "manual_reference"
+        ],
+        "title": "DocumentReferenceKind"
+      },
+      "DocumentRequirementResponse": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "is_mandatory": {
+            "type": "boolean",
+            "title": "Is Mandatory"
+          },
+          "sample_available": {
+            "type": "boolean",
+            "title": "Sample Available"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "name",
+          "description",
+          "is_mandatory",
+          "sample_available",
+          "notes"
+        ],
+        "title": "DocumentRequirementResponse"
+      },
+      "DocumentStatusUpdate": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DocumentChecklistStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "status"
+        ],
+        "title": "DocumentStatusUpdate"
+      },
+      "DraftActivityEvent": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "activity_type": {
+            "$ref": "#/components/schemas/DraftActivityType"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "activity_type",
+          "version",
+          "occurred_at"
+        ],
+        "title": "DraftActivityEvent"
+      },
+      "DraftActivityType": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated",
+          "deleted",
+          "document_updated",
+          "review_confirmed",
+          "submitted_simulated"
+        ],
+        "title": "DraftActivityType"
+      },
+      "DraftCreateRequest": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[a-z0-9_-]+$",
+            "title": "Template Id"
+          },
+          "template_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Template Version"
+          },
+          "language": {
+            "$ref": "#/components/schemas/SupportedLanguage",
+            "default": "en"
+          },
+          "answers": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Answers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "template_id",
+          "template_version"
+        ],
+        "title": "DraftCreateRequest"
+      },
+      "DraftDeleteRequest": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version"
+        ],
+        "title": "DraftDeleteRequest"
+      },
+      "DraftDocumentProgress": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DocumentChecklistStatus",
+            "default": "missing"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SyntheticDocumentReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sample_extraction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SyntheticExtractionResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id"
+        ],
+        "title": "DraftDocumentProgress"
+      },
+      "DraftStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "in_progress",
+          "submitted_simulated"
+        ],
+        "title": "DraftStatus"
+      },
+      "DraftSyncResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "synced"
+          },
+          "draft_id": {
+            "type": "string",
+            "title": "Draft Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "version",
+          "updated_at"
+        ],
+        "title": "DraftSyncResponse",
+        "description": "Acknowledgement for an online synchronization of a locally edited draft."
+      },
+      "DraftUpdateRequest": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "answers": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Answers"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "answers"
+        ],
+        "title": "DraftUpdateRequest"
+      },
+      "EligibilityCriterionResponse": {
+        "properties": {
+          "criterion_id": {
+            "type": "string",
+            "title": "Criterion Id"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "applies_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applies To"
+          }
+        },
+        "type": "object",
+        "required": [
+          "criterion_id",
+          "description",
+          "applies_to"
+        ],
+        "title": "EligibilityCriterionResponse"
+      },
+      "FeeItemResponse": {
+        "properties": {
+          "fee_type": {
+            "type": "string",
+            "title": "Fee Type"
+          },
+          "amount_lkr": {
+            "type": "number",
+            "title": "Amount Lkr"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fee_type",
+          "amount_lkr",
+          "currency",
+          "notes"
+        ],
+        "title": "FeeItemResponse"
+      },
+      "FeeStructureResponse": {
+        "properties": {
+          "is_free": {
+            "type": "boolean",
+            "title": "Is Free"
+          },
+          "fees": {
+            "items": {
+              "$ref": "#/components/schemas/FeeItemResponse"
+            },
+            "type": "array",
+            "title": "Fees"
+          },
+          "verification_status": {
+            "$ref": "#/components/schemas/FeeVerificationStatus"
+          },
+          "payment_methods": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Payment Methods"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_free",
+          "fees",
+          "verification_status",
+          "payment_methods"
+        ],
+        "title": "FeeStructureResponse"
+      },
+      "FeeVerificationStatus": {
+        "type": "string",
+        "enum": [
+          "verified",
+          "not_listed",
+          "unverified"
+        ],
+        "title": "FeeVerificationStatus",
+        "description": "Whether fee information was found and verified in official sources."
+      },
+      "FormCondition": {
+        "properties": {
+          "field_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Field Id"
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "equals",
+              "not_equals"
+            ],
+            "title": "Operator"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field_id",
+          "operator",
+          "value"
+        ],
+        "title": "FormCondition"
+      },
+      "FormErrorCode": {
+        "type": "string",
+        "enum": [
+          "required",
+          "unknown_field",
+          "invalid_type",
+          "invalid_value",
+          "out_of_range",
+          "hidden_field"
+        ]
+      },
+      "FormFieldDefinition": {
+        "properties": {
+          "field_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Field Id"
+          },
+          "field_type": {
+            "$ref": "#/components/schemas/FormFieldType"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/SupportedLanguage"
+            },
+            "type": "object",
+            "title": "Labels"
+          },
+          "help_text": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/SupportedLanguage"
+            },
+            "type": "object",
+            "title": "Help Text"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required",
+            "default": false
+          },
+          "min_length": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Length"
+          },
+          "max_length": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Length"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/FormOption"
+            },
+            "type": "array",
+            "title": "Options",
+            "default": []
+          },
+          "visible_when": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormCondition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field_id",
+          "field_type",
+          "labels"
+        ],
+        "title": "FormFieldDefinition"
+      },
+      "FormFieldError": {
+        "properties": {
+          "field_id": {
+            "type": "string",
+            "title": "Field Id"
+          },
+          "code": {
+            "$ref": "#/components/schemas/FormErrorCode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field_id",
+          "code"
+        ],
+        "title": "FormFieldError"
+      },
+      "FormFieldType": {
+        "type": "string",
+        "enum": [
+          "text",
+          "textarea",
+          "integer",
+          "decimal",
+          "date",
+          "boolean",
+          "select"
+        ],
+        "title": "FormFieldType"
+      },
+      "FormOption": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Value"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/SupportedLanguage"
+            },
+            "type": "object",
+            "title": "Labels"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "labels"
+        ],
+        "title": "FormOption"
+      },
+      "FormSection": {
+        "properties": {
+          "section_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Section Id"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Order"
+          },
+          "titles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/SupportedLanguage"
+            },
+            "type": "object",
+            "title": "Titles"
+          },
+          "field_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Field Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "section_id",
+          "order",
+          "titles",
+          "field_ids"
+        ],
+        "title": "FormSection"
+      },
+      "FormTemplate": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{1,100}$",
+            "title": "Template Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "service_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{1,100}$",
+            "title": "Service Id"
+          },
+          "titles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/SupportedLanguage"
+            },
+            "type": "object",
+            "title": "Titles"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/FormSection"
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FormFieldDefinition"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Demo",
+            "default": true
+          },
+          "disclaimers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/SupportedLanguage"
+            },
+            "type": "object",
+            "title": "Disclaimers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "template_id",
+          "version",
+          "service_id",
+          "titles",
+          "sections",
+          "fields"
+        ],
+        "title": "FormTemplate"
+      },
+      "FormValidationRequest": {
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/SupportedLanguage",
+            "default": "en"
+          },
+          "values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Values"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "title": "FormValidationRequest"
+      },
+      "FormValidationResult": {
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "template_version": {
+            "type": "integer",
+            "title": "Template Version"
+          },
+          "selected_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "fallback_applied": {
+            "type": "boolean",
+            "title": "Fallback Applied"
+          },
+          "normalized_values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Normalized Values"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/FormFieldError"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "valid",
+          "template_id",
+          "template_version",
+          "selected_language",
+          "fallback_applied",
+          "normalized_values",
+          "errors"
+        ],
+        "title": "FormValidationResult"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version"
+        ],
+        "title": "HealthResponse",
+        "description": "Typed liveness response returned by the API health endpoint."
+      },
+      "IdentityAssuranceResponse": {
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/AssuranceStatus"
+          },
+          "evidence_class": {
+            "$ref": "#/components/schemas/VerificationProvenance"
+          },
+          "assurance_level": {
+            "type": "integer",
+            "enum": [
+              0,
+              2
+            ],
+            "title": "Assurance Level"
+          },
+          "currently_effective": {
+            "type": "boolean",
+            "title": "Currently Effective"
+          },
+          "provider_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "synthetic_demo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Code"
+          },
+          "issued_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "simulation_metadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SimulationMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state",
+          "evidence_class",
+          "assurance_level",
+          "currently_effective"
+        ],
+        "title": "IdentityAssuranceResponse"
+      },
+      "JourneyPreview": {
+        "properties": {
+          "preview_id": {
+            "type": "string",
+            "title": "Preview Id"
+          },
+          "persistent": {
+            "type": "boolean",
+            "const": false,
+            "title": "Persistent",
+            "default": false
+          },
+          "service": {
+            "$ref": "#/components/schemas/JourneyServiceReference"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/JourneyStepPreview"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "required_documents": {
+            "items": {
+              "$ref": "#/components/schemas/JourneyRequiredDocument"
+            },
+            "type": "array",
+            "title": "Required Documents"
+          },
+          "selected_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "fallback_applied": {
+            "type": "boolean",
+            "title": "Fallback Applied"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/JourneyProvenance"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          },
+          "missing_information": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "application_steps",
+                "required_documents",
+                "source_references"
+              ]
+            },
+            "type": "array",
+            "title": "Missing Information"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "preview_id",
+          "service",
+          "steps",
+          "required_documents",
+          "selected_language",
+          "fallback_applied",
+          "provenance",
+          "is_demo",
+          "disclaimer",
+          "missing_information"
+        ],
+        "title": "JourneyPreview"
+      },
+      "JourneyPreviewRequest": {
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[a-z0-9_-]+$",
+            "title": "Service Id"
+          },
+          "language": {
+            "$ref": "#/components/schemas/SupportedLanguage",
+            "default": "en"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "service_id"
+        ],
+        "title": "JourneyPreviewRequest"
+      },
+      "JourneyProgressPatch": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "completed_step_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Completed Step Numbers"
+          },
+          "checked_document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Checked Document Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "completed_step_numbers",
+          "checked_document_ids"
+        ],
+        "title": "JourneyProgressPatch"
+      },
+      "JourneyProgressStatus": {
+        "type": "string",
+        "enum": [
+          "not_started",
+          "in_progress",
+          "completed"
+        ],
+        "title": "JourneyProgressStatus"
+      },
+      "JourneyProvenance": {
+        "properties": {
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "last_reviewed_date": {
+            "type": "string",
+            "title": "Last Reviewed Date"
+          },
+          "review_due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Due Date"
+          },
+          "verification_status": {
+            "$ref": "#/components/schemas/VerificationStatus"
+          },
+          "source_references": {
+            "items": {
+              "$ref": "#/components/schemas/SourceReference"
+            },
+            "type": "array",
+            "title": "Source References"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_name",
+          "source_url",
+          "last_reviewed_date",
+          "review_due_date",
+          "verification_status",
+          "source_references"
+        ],
+        "title": "JourneyProvenance"
+      },
+      "JourneyRequiredDocument": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "is_mandatory": {
+            "type": "boolean",
+            "title": "Is Mandatory"
+          },
+          "sample_available": {
+            "type": "boolean",
+            "title": "Sample Available"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "name",
+          "description",
+          "is_mandatory",
+          "sample_available",
+          "notes"
+        ],
+        "title": "JourneyRequiredDocument"
+      },
+      "JourneyServiceReference": {
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "title": "Service Id"
+          },
+          "department_id": {
+            "type": "string",
+            "title": "Department Id"
+          },
+          "department_name": {
+            "type": "string",
+            "title": "Department Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "record_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Record Version"
+          },
+          "verification_status": {
+            "$ref": "#/components/schemas/VerificationStatus"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "service_id",
+          "department_id",
+          "department_name",
+          "title",
+          "description",
+          "record_version",
+          "verification_status",
+          "is_demo"
+        ],
+        "title": "JourneyServiceReference"
+      },
+      "JourneyStepPreview": {
+        "properties": {
+          "step_number": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Step Number"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "step_number",
+          "title",
+          "description"
+        ],
+        "title": "JourneyStepPreview"
+      },
+      "LifeEventCategory": {
+        "type": "string",
+        "enum": [
+          "civil_registration",
+          "identity_and_travel",
+          "social_welfare"
+        ],
+        "title": "LifeEventCategory"
+      },
+      "LifeEventListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LifeEventResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          },
+          "selected_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "fallback_applied": {
+            "type": "boolean",
+            "title": "Fallback Applied"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "selected_language",
+          "fallback_applied"
+        ],
+        "title": "LifeEventListResponse"
+      },
+      "LifeEventResponse": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "category": {
+            "$ref": "#/components/schemas/LifeEventCategory"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "recommended_service_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Recommended Service Ids"
+          },
+          "selected_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "fallback_applied": {
+            "type": "boolean",
+            "title": "Fallback Applied"
+          },
+          "record_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Record Version"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
+          "provenance": {
+            "type": "string",
+            "title": "Provenance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "category",
+          "title",
+          "description",
+          "recommended_service_ids",
+          "selected_language",
+          "fallback_applied",
+          "record_version",
+          "is_demo",
+          "provenance"
+        ],
+        "title": "LifeEventResponse"
+      },
+      "LifeNavigatorDetectionResponse": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LifeEventResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "recommended_services": {
+            "items": {
+              "$ref": "#/components/schemas/LifeNavigatorServiceRecommendation"
+            },
+            "type": "array",
+            "title": "Recommended Services"
+          },
+          "selected_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "fallback_applied": {
+            "type": "boolean",
+            "title": "Fallback Applied"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query",
+          "items",
+          "recommended_services",
+          "selected_language",
+          "fallback_applied",
+          "disclaimer"
+        ],
+        "title": "LifeNavigatorDetectionResponse"
+      },
+      "LifeNavigatorRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Query"
+          },
+          "lang": {
+            "$ref": "#/components/schemas/SupportedLanguage",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "LifeNavigatorRequest"
+      },
+      "LifeNavigatorServiceRecommendation": {
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "title": "Service Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "department_id": {
+            "type": "string",
+            "title": "Department Id"
+          },
+          "verification_status": {
+            "type": "string",
+            "title": "Verification Status"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
+          "required_document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Document Ids"
+          },
+          "application_step_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Application Step Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "service_id",
+          "title",
+          "description",
+          "department_id",
+          "verification_status",
+          "is_demo",
+          "required_document_ids",
+          "application_step_count"
+        ],
+        "title": "LifeNavigatorServiceRecommendation"
+      },
+      "NotificationKind": {
+        "type": "string",
+        "enum": [
+          "draft_created",
+          "draft_updated",
+          "draft_deleted",
+          "documents_updated",
+          "review_confirmed",
+          "submission_received",
+          "submission_cancelled"
+        ],
+        "title": "NotificationKind"
+      },
+      "NotificationListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Offset"
+          },
+          "unread_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Unread Count"
+          },
+          "selected_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "limit",
+          "offset",
+          "unread_count",
+          "selected_language"
+        ],
+        "title": "NotificationListResponse"
+      },
+      "NotificationPreferencesResponse": {
+        "properties": {
+          "in_app_enabled": {
+            "type": "boolean",
+            "title": "In App Enabled"
+          },
+          "application_updates": {
+            "type": "boolean",
+            "title": "Application Updates"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "in_app_enabled",
+          "application_updates",
+          "version",
+          "updated_at"
+        ],
+        "title": "NotificationPreferencesResponse"
+      },
+      "NotificationPreferencesUpdate": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "in_app_enabled": {
+            "type": "boolean",
+            "title": "In App Enabled"
+          },
+          "application_updates": {
+            "type": "boolean",
+            "title": "Application Updates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "in_app_enabled",
+          "application_updates"
+        ],
+        "title": "NotificationPreferencesUpdate"
+      },
+      "NotificationReadResponse": {
+        "properties": {
+          "notification_id": {
+            "type": "string",
+            "title": "Notification Id"
+          },
+          "is_read": {
+            "type": "boolean",
+            "title": "Is Read"
+          },
+          "read_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Read At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "notification_id",
+          "is_read",
+          "read_at"
+        ],
+        "title": "NotificationReadResponse"
+      },
+      "NotificationResponse": {
+        "properties": {
+          "notification_id": {
+            "type": "string",
+            "title": "Notification Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NotificationKind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "is_read": {
+            "type": "boolean",
+            "title": "Is Read"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "notification_id",
+          "kind",
+          "title",
+          "message",
+          "language",
+          "created_at",
+          "read_at",
+          "is_read"
+        ],
+        "title": "NotificationResponse"
+      },
+      "ProfileResponse": {
+        "properties": {
+          "preferred_display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Display Name"
+          },
+          "preferred_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "accessibility_preferences": {
+            "$ref": "#/components/schemas/AccessibilityPreferences"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "preferred_language",
+          "accessibility_preferences",
+          "created_at",
+          "updated_at",
+          "version"
+        ],
+        "title": "ProfileResponse"
+      },
+      "ProfileUpdateRequest": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "preferred_display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Display Name"
+          },
+          "preferred_language": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupportedLanguage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accessibility_preferences": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessibilityPreferences"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version"
+        ],
+        "title": "ProfileUpdateRequest",
+        "description": "Omitted fields stay unchanged; name=null clears the optional display name."
+      },
+      "ReviewConfirmation": {
+        "properties": {
+          "confirmation_id": {
+            "type": "string",
+            "title": "Confirmation Id"
+          },
+          "confirmed_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Confirmed Version"
+          },
+          "confirmed_catalogue_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Confirmed Catalogue Version"
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Confirmed At"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Demo",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirmation_id",
+          "confirmed_version",
+          "confirmed_catalogue_version",
+          "confirmed_at"
+        ],
+        "title": "ReviewConfirmation"
+      },
+      "ReviewConfirmationRequest": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "citizen_confirmed": {
+            "type": "boolean",
+            "const": true,
+            "title": "Citizen Confirmed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "citizen_confirmed"
+        ],
+        "title": "ReviewConfirmationRequest"
+      },
+      "ReviewConfirmationResponse": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "title": "Draft Id"
+          },
+          "draft_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Draft Version"
+          },
+          "confirmation": {
+            "$ref": "#/components/schemas/ReviewConfirmation"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "draft_version",
+          "confirmation",
+          "disclaimer"
+        ],
+        "title": "ReviewConfirmationResponse"
+      },
+      "SavedJourney": {
+        "properties": {
+          "journey_id": {
+            "type": "string",
+            "title": "Journey Id"
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid4",
+            "title": "Owner Id"
+          },
+          "preview": {
+            "$ref": "#/components/schemas/JourneyPreview"
+          },
+          "completed_step_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Completed Step Numbers",
+            "default": []
+          },
+          "checked_document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Checked Document Ids",
+            "default": []
+          },
+          "status": {
+            "$ref": "#/components/schemas/JourneyProgressStatus",
+            "default": "not_started"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version",
+            "default": 1
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "journey_id",
+          "owner_id",
+          "preview",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SavedJourney"
+      },
+      "ServiceCategory": {
+        "type": "string",
+        "enum": [
+          "identity_and_travel",
+          "tax_and_revenue",
+          "civil_registration",
+          "social_welfare_and_pensions",
+          "business_and_commerce",
+          "education_and_youth",
+          "health_and_wellbeing"
+        ],
+        "title": "ServiceCategory",
+        "description": "Broad citizen-centric classification for public services."
+      },
+      "ServiceDetailResponse": {
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "title": "Service Id"
+          },
+          "department_id": {
+            "type": "string",
+            "title": "Department Id"
+          },
+          "department": {
+            "$ref": "#/components/schemas/DepartmentResponse"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ServiceCategory"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "eligibility": {
+            "items": {
+              "$ref": "#/components/schemas/EligibilityCriterionResponse"
+            },
+            "type": "array",
+            "title": "Eligibility"
+          },
+          "required_documents": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentRequirementResponse"
+            },
+            "type": "array",
+            "title": "Required Documents"
+          },
+          "application_steps": {
+            "items": {
+              "$ref": "#/components/schemas/ApplicationStepResponse"
+            },
+            "type": "array",
+            "title": "Application Steps"
+          },
+          "fee_structure": {
+            "$ref": "#/components/schemas/FeeStructureResponse"
+          },
+          "processing_time": {
+            "type": "string",
+            "title": "Processing Time"
+          },
+          "application_methods": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Application Methods"
+          },
+          "official_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Url"
+          },
+          "is_published": {
+            "type": "boolean",
+            "title": "Is Published"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
+          "record_version": {
+            "type": "integer",
+            "title": "Record Version"
+          },
+          "record_updated_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Updated Date"
+          },
+          "source_metadata": {
+            "$ref": "#/components/schemas/SourceMetadataResponse"
+          },
+          "selected_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "fallback_applied": {
+            "type": "boolean",
+            "title": "Fallback Applied"
+          }
+        },
+        "type": "object",
+        "required": [
+          "service_id",
+          "department_id",
+          "department",
+          "category",
+          "title",
+          "description",
+          "eligibility",
+          "required_documents",
+          "application_steps",
+          "fee_structure",
+          "processing_time",
+          "application_methods",
+          "official_url",
+          "is_published",
+          "is_demo",
+          "record_version",
+          "record_updated_date",
+          "source_metadata",
+          "selected_language",
+          "fallback_applied"
+        ],
+        "title": "ServiceDetailResponse"
+      },
+      "ServiceListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceSummaryResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Offset"
+          },
+          "selected_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "fallback_applied": {
+            "type": "boolean",
+            "title": "Fallback Applied"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset",
+          "selected_language",
+          "fallback_applied"
+        ],
+        "title": "ServiceListResponse"
+      },
+      "ServiceSearchResponse": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceSummaryResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Offset"
+          },
+          "selected_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query",
+          "items",
+          "total",
+          "limit",
+          "offset",
+          "selected_language"
+        ],
+        "title": "ServiceSearchResponse"
+      },
+      "ServiceSummaryResponse": {
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "title": "Service Id"
+          },
+          "department_id": {
+            "type": "string",
+            "title": "Department Id"
+          },
+          "department_name": {
+            "type": "string",
+            "title": "Department Name"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ServiceCategory"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "processing_time": {
+            "type": "string",
+            "title": "Processing Time"
+          },
+          "is_free": {
+            "type": "boolean",
+            "title": "Is Free"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
+          "application_methods": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Application Methods"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "source_references": {
+            "items": {
+              "$ref": "#/components/schemas/SourceReference"
+            },
+            "type": "array",
+            "title": "Source References"
+          },
+          "verification_status": {
+            "type": "string",
+            "title": "Verification Status"
+          },
+          "last_reviewed_date": {
+            "type": "string",
+            "title": "Last Reviewed Date"
+          },
+          "review_due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Due Date"
+          },
+          "record_version": {
+            "type": "integer",
+            "title": "Record Version"
+          },
+          "record_updated_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Updated Date"
+          },
+          "selected_language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "fallback_applied": {
+            "type": "boolean",
+            "title": "Fallback Applied"
+          }
+        },
+        "type": "object",
+        "required": [
+          "service_id",
+          "department_id",
+          "department_name",
+          "category",
+          "title",
+          "description",
+          "processing_time",
+          "is_free",
+          "is_demo",
+          "application_methods",
+          "source_name",
+          "source_references",
+          "verification_status",
+          "last_reviewed_date",
+          "review_due_date",
+          "record_version",
+          "record_updated_date",
+          "selected_language",
+          "fallback_applied"
+        ],
+        "title": "ServiceSummaryResponse"
+      },
+      "SessionRevocationRequest": {
+        "properties": {
+          "confirm_all_sessions": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm All Sessions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirm_all_sessions"
+        ],
+        "title": "SessionRevocationRequest"
+      },
+      "SimulatedReceiptResponse": {
+        "properties": {
+          "receipt_id": {
+            "type": "string",
+            "title": "Receipt Id"
+          },
+          "draft_id": {
+            "type": "string",
+            "title": "Draft Id"
+          },
+          "service_id": {
+            "type": "string",
+            "title": "Service Id"
+          },
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "template_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Template Version"
+          },
+          "language": {
+            "$ref": "#/components/schemas/SupportedLanguage"
+          },
+          "submitted_draft_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Submitted Draft Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SimulatedSubmissionStatus"
+          },
+          "is_simulated": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Simulated"
+          },
+          "label": {
+            "type": "string",
+            "const": "DEMONSTRATION RECEIPT — NOT AN OFFICIAL SUBMISSION",
+            "title": "Label"
+          },
+          "real_submission_succeeded": {
+            "type": "boolean",
+            "const": false,
+            "title": "Real Submission Succeeded"
+          },
+          "activity": {
+            "items": {
+              "$ref": "#/components/schemas/SubmissionActivity"
+            },
+            "type": "array",
+            "title": "Activity"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "receipt_id",
+          "draft_id",
+          "service_id",
+          "template_id",
+          "template_version",
+          "language",
+          "submitted_draft_version",
+          "status",
+          "is_simulated",
+          "label",
+          "real_submission_succeeded",
+          "activity",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SimulatedReceiptResponse",
+        "description": "Public receipt projection without account identifiers or deduplication material."
+      },
+      "SimulatedSubmissionRequest": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 16,
+            "pattern": "^[A-Za-z0-9._~-]+$",
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "idempotency_key"
+        ],
+        "title": "SimulatedSubmissionRequest"
+      },
+      "SimulatedSubmissionResponse": {
+        "properties": {
+          "receipt": {
+            "$ref": "#/components/schemas/SimulatedReceiptResponse"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "receipt",
+          "disclaimer"
+        ],
+        "title": "SimulatedSubmissionResponse"
+      },
+      "SimulatedSubmissionStatus": {
+        "type": "string",
+        "enum": [
+          "demo_received",
+          "demo_in_progress",
+          "demo_cancelled"
+        ],
+        "title": "SimulatedSubmissionStatus"
+      },
+      "SimulationMetadata": {
+        "properties": {
+          "is_simulated": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Simulated",
+            "default": true
+          },
+          "result_label": {
+            "type": "string",
+            "const": "SIMULATED - NOT AN OFFICIAL GOVERNMENT RESULT",
+            "title": "Result Label",
+            "default": "SIMULATED - NOT AN OFFICIAL GOVERNMENT RESULT"
+          },
+          "official_government_approval": {
+            "type": "boolean",
+            "const": false,
+            "title": "Official Government Approval",
+            "default": false
+          },
+          "real_submission_succeeded": {
+            "type": "boolean",
+            "const": false,
+            "title": "Real Submission Succeeded",
+            "default": false
+          },
+          "citizen_identity_verified": {
+            "type": "boolean",
+            "const": false,
+            "title": "Citizen Identity Verified",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SimulationMetadata",
+        "description": "Fixed labels that prevent simulated results from implying official outcomes."
+      },
+      "SourceMetadataResponse": {
+        "properties": {
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "last_reviewed_date": {
+            "type": "string",
+            "title": "Last Reviewed Date"
+          },
+          "verification_status": {
+            "type": "string",
+            "title": "Verification Status"
+          },
+          "effective_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Date"
+          },
+          "review_due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Due Date"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          },
+          "source_references": {
+            "items": {
+              "$ref": "#/components/schemas/SourceReference"
+            },
+            "type": "array",
+            "title": "Source References"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_name",
+          "source_url",
+          "last_reviewed_date",
+          "verification_status",
+          "effective_date",
+          "review_due_date",
+          "disclaimer",
+          "source_references"
+        ],
+        "title": "SourceMetadataResponse"
+      },
+      "SourceReference": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Url"
+          },
+          "accessed_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Accessed Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "url",
+          "accessed_date"
+        ],
+        "title": "SourceReference",
+        "description": "Authoritative source consulted for a catalogue record."
+      },
+      "SubmissionActivity": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "event_type": {
+            "$ref": "#/components/schemas/SubmissionActivityType"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "event_type",
+          "occurred_at"
+        ],
+        "title": "SubmissionActivity"
+      },
+      "SubmissionActivityType": {
+        "type": "string",
+        "enum": [
+          "demo_received",
+          "demo_status_updated",
+          "demo_cancelled"
+        ],
+        "title": "SubmissionActivityType"
+      },
+      "SubmissionCancellationRequest": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version"
+        ],
+        "title": "SubmissionCancellationRequest"
+      },
+      "SupportedLanguage": {
+        "type": "string",
+        "enum": [
+          "si",
+          "ta",
+          "en"
+        ],
+        "title": "SupportedLanguage"
+      },
+      "SyntheticCorrectionRequest": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "reference_id": {
+            "type": "string",
+            "maxLength": 37,
+            "pattern": "^demo-[a-f0-9]{32}$",
+            "title": "Reference Id"
+          },
+          "corrections": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "maxProperties": 2,
+            "minProperties": 1,
+            "title": "Corrections"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "reference_id",
+          "corrections"
+        ],
+        "title": "SyntheticCorrectionRequest"
+      },
+      "SyntheticDocumentReference": {
+        "properties": {
+          "reference_id": {
+            "type": "string",
+            "title": "Reference Id"
+          },
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DocumentReferenceKind"
+          },
+          "is_synthetic": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Synthetic",
+            "default": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reference_id",
+          "document_id",
+          "kind",
+          "created_at"
+        ],
+        "title": "SyntheticDocumentReference"
+      },
+      "SyntheticExtractionResult": {
+        "properties": {
+          "reference_id": {
+            "type": "string",
+            "title": "Reference Id"
+          },
+          "source": {
+            "type": "string",
+            "const": "synthetic_sample",
+            "title": "Source",
+            "default": "synthetic_sample"
+          },
+          "is_synthetic": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Synthetic",
+            "default": true
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "maxProperties": 5,
+            "title": "Fields"
+          },
+          "corrected_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Corrected Fields",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reference_id",
+          "fields"
+        ],
+        "title": "SyntheticExtractionResult"
+      },
+      "SyntheticSampleRequest": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version"
+        ],
+        "title": "SyntheticSampleRequest"
+      },
+      "SyntheticSampleResponse": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "title": "Draft Id"
+          },
+          "draft_version": {
+            "type": "integer",
+            "title": "Draft Version"
+          },
+          "document": {
+            "$ref": "#/components/schemas/ApplicationDocumentItem"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "draft_version",
+          "document",
+          "disclaimer"
+        ],
+        "title": "SyntheticSampleResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VerificationProvenance": {
+        "type": "string",
+        "enum": [
+          "none",
+          "simulated",
+          "authoritative"
+        ],
+        "title": "VerificationProvenance"
+      },
+      "VerificationRequest": {
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "format": "uuid4",
+            "title": "Operation Id"
+          },
+          "scenario_id": {
+            "type": "string",
+            "enum": [
+              "demo_success_v1",
+              "demo_rejection_v1"
+            ],
+            "title": "Scenario Id"
+          },
+          "confirm_simulation": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm Simulation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "operation_id",
+          "scenario_id",
+          "confirm_simulation"
+        ],
+        "title": "VerificationRequest"
+      },
+      "VerificationResponse": {
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "format": "uuid4",
+            "title": "Operation Id"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "simulated_verified",
+              "rejected"
+            ],
+            "title": "Outcome"
+          },
+          "is_simulated": {
+            "type": "boolean",
+            "const": true,
+            "title": "Is Simulated",
+            "default": true
+          },
+          "currently_effective": {
+            "type": "boolean",
+            "title": "Currently Effective"
+          },
+          "issued_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "simulation_metadata": {
+            "$ref": "#/components/schemas/SimulationMetadata"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "operation_id",
+          "outcome",
+          "currently_effective"
+        ],
+        "title": "VerificationResponse"
+      },
+      "VerificationStatus": {
+        "type": "string",
+        "enum": [
+          "verified_official",
+          "synthetic_demo",
+          "unverified"
+        ],
+        "title": "VerificationStatus",
+        "description": "Source verification status for catalogue information."
+      },
+      "WalletAssuranceSummary": {
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/AssuranceStatus"
+          },
+          "evidence_class": {
+            "$ref": "#/components/schemas/VerificationProvenance"
+          },
+          "assurance_level": {
+            "type": "integer",
+            "title": "Assurance Level"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "is_current_synthetic": {
+            "type": "boolean",
+            "title": "Is Current Synthetic"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state",
+          "evidence_class",
+          "assurance_level",
+          "expires_at",
+          "is_current_synthetic",
+          "disclaimer"
+        ],
+        "title": "WalletAssuranceSummary"
+      },
+      "WalletDocumentItem": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "title": "Draft Id"
+          },
+          "service_id": {
+            "type": "string",
+            "title": "Service Id"
+          },
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "reference_id": {
+            "type": "string",
+            "title": "Reference Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "synthetic_sample",
+            "title": "Kind"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "is_expired": {
+            "type": "boolean",
+            "title": "Is Expired"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "service_id",
+          "document_id",
+          "reference_id",
+          "kind",
+          "created_at",
+          "expires_at",
+          "is_expired"
+        ],
+        "title": "WalletDocumentItem"
+      },
+      "WalletDocumentRemovalResponse": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "title": "Draft Id"
+          },
+          "draft_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Draft Version"
+          },
+          "removed_reference_id": {
+            "type": "string",
+            "title": "Removed Reference Id"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "draft_version",
+          "removed_reference_id",
+          "disclaimer"
+        ],
+        "title": "WalletDocumentRemovalResponse"
+      }
+    }
+  }
+}

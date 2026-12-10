@@ -44,7 +44,7 @@ class AccessibilitySettingsState {
   }
 
   /// Payload compatible with `PATCH /api/v1/accounts/me/profile` (`accessibility_preferences`).
-  Map<String, dynamic> toBackendAccessibilityJson() {
+  Map<String, bool> toBackendAccessibilityJson() {
     return {
       'larger_text': largerText,
       'high_contrast': highContrast,

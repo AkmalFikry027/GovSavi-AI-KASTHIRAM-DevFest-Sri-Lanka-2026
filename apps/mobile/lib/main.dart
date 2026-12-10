@@ -1,13 +1,17 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:govsavi_mobile/app/config/firebase_runtime.dart';
 import 'package:govsavi_mobile/app/router/app_router.dart';
 import 'package:govsavi_mobile/app/theme/govsavi_theme.dart';
 import 'package:govsavi_mobile/features/accessibility/accessibility_settings.dart';
 import 'package:govsavi_mobile/l10n/app_localizations.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await FirebaseRuntime.initialize();
   runApp(
     const ProviderScope(
       child: GovSaviApp(),

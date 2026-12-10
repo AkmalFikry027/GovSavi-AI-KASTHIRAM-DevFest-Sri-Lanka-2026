@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:govsavi_mobile/core/constants/app_constants.dart';
@@ -72,7 +72,7 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
-                        tooltip: 'Clear',
+                        tooltip: l10n.clear,
                         onPressed: () {
                           _searchController.clear();
                           setState(() => _query = '');
@@ -105,37 +105,15 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
           ),
           Expanded(
             child: servicesAsync.when(
-              loading: () => Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const CircularProgressIndicator(),
-                    const SizedBox(height: 12),
-                    Text(l10n.loading),
-                  ],
-                ),
-              ),
-              error: (error, _) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppConstants.pagePadding),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      GovSaviStatusBadge.error(label: l10n.offlineOrError),
-                      const SizedBox(height: AppConstants.spaceMd),
-                      OutlinedButton.icon(
-                        onPressed: () =>
-                            ref.invalidate(servicesCatalogProvider(filter)),
-                        icon: const Icon(Icons.refresh_rounded),
-                        label: Text(l10n.retry),
-                      ),
-                    ],
-                  ),
-                ),
+              loading: () => GovSaviLoadingState(label: l10n.loading),
+              error: (error, _) => GovSaviErrorState(
+                message: l10n.offlineOrError,
+                retryLabel: l10n.retry,
+                onRetry: () => ref.invalidate(servicesCatalogProvider(filter)),
               ),
               data: (page) {
                 if (page.items.isEmpty) {
-                  return Center(child: Text(l10n.servicesEmpty));
+                  return GovSaviEmptyState(title: l10n.servicesEmpty);
                 }
                 return RefreshIndicator(
                   onRefresh: () async =>

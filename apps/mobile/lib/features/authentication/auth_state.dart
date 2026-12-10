@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:govsavi_mobile/features/authentication/firebase_auth_gateway.dart';
 
 enum AuthSessionMode {
   unauthenticated,
@@ -11,13 +12,17 @@ enum AuthSessionMode {
 class AuthSessionState {
   const AuthSessionState({
     this.mode = AuthSessionMode.unauthenticated,
+    this.email,
     this.displayName,
-    this.idToken,
+    this.isReady = false,
+    this.sessionExpired = false,
   });
 
   final AuthSessionMode mode;
+  final String? email;
   final String? displayName;
-  final String? idToken;
+  final bool isReady;
+  final bool sessionExpired;
 
   bool get hasEnteredApp => mode != AuthSessionMode.unauthenticated;
   bool get isGuest => mode == AuthSessionMode.guest;
@@ -26,26 +31,42 @@ class AuthSessionState {
 
 class AuthSessionNotifier extends Notifier<AuthSessionState> {
   @override
-  AuthSessionState build() => const AuthSessionState();
-
-  void continueAsGuest() {
-    state = const AuthSessionState(mode: AuthSessionMode.guest);
+  AuthSessionState build() {
+    ref.listen(authStateProvider, (previous, next) {
+      next.whenData((user) {
+        if (user != null) {
+          state = AuthSessionState(
+            mode: AuthSessionMode.authenticated,
+            email: user.email,
+            displayName: user.displayName,
+            isReady: true,
+          );
+        } else if (!state.isGuest) {
+          state = AuthSessionState(
+            isReady: true,
+            sessionExpired: state.sessionExpired,
+          );
+        }
+      });
+    });
+    return const AuthSessionState();
   }
 
-  /// Accepts a client-side Firebase ID token once Firebase Auth (`F09`) is bound.
-  void setAuthenticatedSession({
-    required String idToken,
-    String? displayName,
-  }) {
-    state = AuthSessionState(
-      mode: AuthSessionMode.authenticated,
-      idToken: idToken,
-      displayName: displayName,
+  void continueAsGuest() {
+    state = const AuthSessionState(
+      mode: AuthSessionMode.guest,
+      isReady: true,
     );
   }
 
-  void signOut() {
-    state = const AuthSessionState(mode: AuthSessionMode.unauthenticated);
+  Future<void> signOut() async {
+    await ref.read(authGatewayProvider).signOut();
+    state = const AuthSessionState(isReady: true);
+  }
+
+  Future<void> expireSession() async {
+    await ref.read(authGatewayProvider).signOut();
+    state = const AuthSessionState(isReady: true, sessionExpired: true);
   }
 }
 

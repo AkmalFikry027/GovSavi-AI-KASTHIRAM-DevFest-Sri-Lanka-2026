@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:govsavi_mobile/core/constants/app_constants.dart';
 import 'package:govsavi_mobile/core/widgets/govsavi_widgets.dart';
 import 'package:govsavi_mobile/features/authentication/auth_state.dart';
+import 'package:govsavi_mobile/features/authentication/firebase_auth_gateway.dart';
 import 'package:govsavi_mobile/l10n/app_localizations.dart';
+import 'package:govsavi_mobile/shared/providers/app_providers.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -13,6 +15,12 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final session = ref.watch(authSessionProvider);
+    final accountAsync =
+        session.isAuthenticated ? ref.watch(citizenAccountProvider) : null;
+    final displayName =
+        accountAsync?.asData?.value.profile?.preferredDisplayName ??
+            session.displayName ??
+            l10n.guestBadge;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.profileTitle)),
@@ -32,7 +40,7 @@ class ProfileScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        session.displayName ?? l10n.guestBadge,
+                        displayName,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 4),
@@ -41,6 +49,19 @@ class ProfileScreen extends ConsumerWidget {
                             ? l10n.profileSignedIn
                             : l10n.guestBadge,
                       ),
+                      if (session.isAuthenticated &&
+                          accountAsync?.hasError == true) ...[
+                        const SizedBox(height: AppConstants.spaceXs),
+                        Text(
+                          l10n.offlineOrError,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        TextButton(
+                          onPressed: () =>
+                              ref.invalidate(citizenAccountProvider),
+                          child: Text(l10n.retry),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -100,10 +121,23 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppConstants.spaceLg),
           OutlinedButton.icon(
-            onPressed: () {
-              ref.read(authSessionProvider.notifier).signOut();
-              context.go('/welcome');
-            },
+            onPressed: session.isAuthenticated
+                ? () async {
+                    try {
+                      await ref.read(authSessionProvider.notifier).signOut();
+                      if (context.mounted) {
+                        ref.invalidate(citizenAccountProvider);
+                        context.go('/welcome');
+                      }
+                    } on AuthFailure {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(l10n.authGenericError)),
+                        );
+                      }
+                    }
+                  }
+                : () => context.push('/sign-in'),
             icon: const Icon(Icons.logout_rounded),
             label: Text(
                 session.isAuthenticated ? l10n.profileSignOut : l10n.signIn),

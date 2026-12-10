@@ -43,7 +43,6 @@ void main() {
         404,
       );
     });
-
     final client = GovSaviApiClient(config: config, httpClient: mockClient);
     await expectLater(
       client.getJson('/services/missing'),
@@ -53,6 +52,116 @@ void main() {
             .having((e) => e.requestId, 'requestId', 'req-123'),
       ),
     );
+  });
+
+  test('DELETE supports authenticated 204 responses without a body', () async {
+    final mockClient = MockClient((request) async {
+      expect(request.method, 'DELETE');
+      expect(request.url.path, '/api/v1/applications/drafts/draft-123');
+      expect(request.headers['authorization'], 'Bearer test-token');
+      return http.Response('', 204);
+    });
+    final client = GovSaviApiClient(
+      config: config,
+      httpClient: mockClient,
+      readToken: () async => 'test-token',
+    );
+
+    expect(
+      await client.deleteJson(
+        '/applications/drafts/draft-123',
+        authenticated: true,
+      ),
+      isEmpty,
+    );
+  });
+
+  test('401 expires the session and irreversible requests are not retried',
+      () async {
+    var requestCount = 0;
+    var unauthorizedCount = 0;
+    final client = GovSaviApiClient(
+      config: config,
+      readToken: () async => 'test-token',
+      onUnauthorized: () async {
+        unauthorizedCount++;
+      },
+      httpClient: MockClient((request) async {
+        requestCount++;
+        return http.Response(
+          jsonEncode({
+            'error': {
+              'code': 'AUTHENTICATION_REQUIRED',
+              'message': 'Authentication is required.',
+              'details': [],
+            },
+            'request_id': 'expired-1',
+          }),
+          401,
+        );
+      }),
+    );
+
+    await expectLater(
+      client.postJson(
+        '/applications/drafts',
+        authenticated: true,
+        body: const {'service_id': 'demo'},
+      ),
+      throwsA(isA<AppException>().having(
+        (error) => error.isUnauthorized,
+        'unauthorized',
+        isTrue,
+      )),
+    );
+    expect(requestCount, 1);
+    expect(unauthorizedCount, 1);
+  });
+
+  test('rate-limit error exposes Retry-After without retrying', () async {
+    var requestCount = 0;
+    final client = GovSaviApiClient(
+      config: config,
+      httpClient: MockClient((request) async {
+        requestCount++;
+        return http.Response(
+          jsonEncode({
+            'error': {
+              'code': 'RATE_LIMIT_EXCEEDED',
+              'message': 'Too many requests.',
+              'details': [],
+            },
+            'request_id': 'limited-1',
+          }),
+          429,
+          headers: {'retry-after': '7'},
+        );
+      }),
+    );
+
+    await expectLater(
+      client.getJson('/services'),
+      throwsA(isA<AppException>()
+          .having((error) => error.isRateLimited, 'rate limited', isTrue)
+          .having(
+            (error) => error.retryAfter,
+            'retry after',
+            const Duration(seconds: 7),
+          )),
+    );
+    expect(requestCount, 1);
+  });
+
+  test('cancellation aborts a pending request explicitly', () async {
+    final cancellation = ApiRequestCancellation();
+    final client = GovSaviApiClient(
+      config: config,
+      httpClient: _BlockingClient(),
+    );
+    final pending = client.getJson('/services', cancellation: cancellation);
+    cancellation.cancel();
+
+    await expectLater(pending, throwsA(isA<ApiRequestCancelled>()));
   });
 
   test('shared error parser accepts string and list validation locations',
@@ -223,4 +332,13 @@ void main() {
     expect(page.items.first.serviceId, 'srv_passport_ordinary');
     expect(page.selectedLanguage, 'si');
   });
+}
+
+class _BlockingClient extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final abortableRequest = request as http.AbortableRequest;
+    await abortableRequest.abortTrigger;
+    throw http.RequestAbortedException(request.url);
+  }
 }

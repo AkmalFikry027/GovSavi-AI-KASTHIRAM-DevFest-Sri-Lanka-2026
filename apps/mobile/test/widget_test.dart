@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:govsavi_mobile/core/network/api_client.dart';
 import 'package:govsavi_mobile/features/services/catalog_models.dart';
 import 'package:govsavi_mobile/features/services/catalog_repository.dart';
+import 'package:govsavi_mobile/features/authentication/firebase_auth_gateway.dart';
 import 'package:govsavi_mobile/main.dart';
 import 'package:govsavi_mobile/shared/providers/app_providers.dart';
 
@@ -13,6 +14,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          authStateProvider.overrideWith((ref) => Stream.value(null)),
+          connectivityStatusProvider.overrideWith((ref) => Stream.value(true)),
           backendHealthProvider.overrideWith(
             (ref) async => const HealthStatus(
               status: 'ok',
@@ -67,5 +70,53 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Select a life event'), findsOneWidget);
+  });
+
+  testWidgets('tab navigation preserves the Services search state',
+      (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authStateProvider.overrideWith((ref) => Stream.value(null)),
+          connectivityStatusProvider.overrideWith((ref) => Stream.value(true)),
+          backendHealthProvider.overrideWith(
+            (ref) async => const HealthStatus(
+              status: 'ok',
+              service: 'GovSavi',
+              version: '0.1.0',
+            ),
+          ),
+          servicesCatalogProvider.overrideWith(
+            (ref, filter) async => const ServiceListPage(
+              items: [],
+              total: 0,
+              limit: 20,
+              offset: 0,
+              selectedLanguage: 'en',
+              fallbackApplied: false,
+            ),
+          ),
+        ],
+        child: const GovSaviApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Browse services as guest'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.grid_view_rounded));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Passport');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.home_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.grid_view_rounded));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+      'Passport',
+    );
   });
 }

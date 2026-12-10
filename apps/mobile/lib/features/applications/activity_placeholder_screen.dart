@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:govsavi_mobile/core/constants/app_constants.dart';
 import 'package:govsavi_mobile/core/widgets/govsavi_widgets.dart';
 import 'package:govsavi_mobile/l10n/app_localizations.dart';
@@ -19,7 +19,9 @@ class ActivityPlaceholderScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            GovSaviStatusBadge.warning(label: 'Application backend pending'),
+            GovSaviStatusBadge.warning(
+              label: l10n.applicationBackendPending,
+            ),
             const SizedBox(height: AppConstants.spaceMd),
             GovSaviCard(
               child: Column(

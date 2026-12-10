@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:govsavi_mobile/app/theme/govsavi_colors.dart';
 import 'package:govsavi_mobile/core/constants/app_constants.dart';
+import 'package:govsavi_mobile/features/accessibility/accessibility_settings.dart';
+import 'package:govsavi_mobile/l10n/app_localizations.dart';
 
 /// Semantic status chip pairing color + icon + label (`design_system.md`).
-class GovSaviStatusBadge extends StatelessWidget {
+class GovSaviStatusBadge extends ConsumerWidget {
   const GovSaviStatusBadge({
     super.key,
     required this.label,
@@ -32,7 +35,7 @@ class GovSaviStatusBadge extends StatelessWidget {
       GovSaviStatusBadge(
         label: label,
         icon: Icons.error_outline_rounded,
-        backgroundColor: Color(0xFFFEE2E2),
+        backgroundColor: const Color(0xFFFEE2E2),
         foregroundColor: GovSaviColors.error,
       );
 
@@ -42,27 +45,38 @@ class GovSaviStatusBadge extends StatelessWidget {
   final Color foregroundColor;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: foregroundColor),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: foregroundColor,
-                  ),
-            ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final voiceGuidance = ref.watch(
+      accessibilitySettingsProvider
+          .select((settings) => settings.voiceGuidance),
+    );
+    return Semantics(
+      container: true,
+      label: label,
+      liveRegion: voiceGuidance,
+      child: ExcludeSemantics(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(AppConstants.radiusSm),
           ),
-        ],
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: foregroundColor),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: foregroundColor,
+                      ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -115,7 +129,7 @@ class GovSaviPrimaryButton extends StatelessWidget {
 }
 
 /// Calm Level-0/1 card with explicit semantic label support and generous touch target.
-class GovSaviCard extends StatelessWidget {
+class GovSaviCard extends ConsumerWidget {
   const GovSaviCard({
     super.key,
     required this.child,
@@ -132,8 +146,12 @@ class GovSaviCard extends StatelessWidget {
   final Color? borderColor;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final screenReaderHints = ref.watch(
+      accessibilitySettingsProvider
+          .select((settings) => settings.screenReaderHints),
+    );
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppConstants.radiusLg),
       side: BorderSide(
@@ -141,7 +159,7 @@ class GovSaviCard extends StatelessWidget {
       ),
     );
 
-    return Material(
+    final card = Material(
       color: backgroundColor ?? theme.colorScheme.surface,
       shape: shape,
       clipBehavior: Clip.antiAlias,
@@ -156,6 +174,111 @@ class GovSaviCard extends StatelessWidget {
                 child: Padding(padding: padding, child: child),
               ),
             ),
+    );
+
+    if (onTap == null || !screenReaderHints) {
+      return card;
+    }
+
+    return Semantics(
+      hint: AppLocalizations.of(context).accessibilityCardActionHint,
+      child: card,
+    );
+  }
+}
+
+class GovSaviLoadingState extends StatelessWidget {
+  const GovSaviLoadingState({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Semantics(
+        liveRegion: true,
+        label: label,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: AppConstants.spaceSm),
+            Text(label),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class GovSaviErrorState extends StatelessWidget {
+  const GovSaviErrorState({
+    super.key,
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+  });
+
+  final String message;
+  final String retryLabel;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppConstants.pagePadding),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GovSaviStatusBadge.error(label: message),
+            const SizedBox(height: AppConstants.spaceMd),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(retryLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class GovSaviEmptyState extends StatelessWidget {
+  const GovSaviEmptyState({
+    super.key,
+    required this.title,
+    this.body,
+    this.icon = Icons.inbox_outlined,
+  });
+
+  final String title;
+  final String? body;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppConstants.pagePadding),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 36, color: Theme.of(context).colorScheme.outline),
+            const SizedBox(height: AppConstants.spaceSm),
+            Text(title, textAlign: TextAlign.center),
+            if (body != null) ...[
+              const SizedBox(height: AppConstants.spaceXs),
+              Text(
+                body!,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

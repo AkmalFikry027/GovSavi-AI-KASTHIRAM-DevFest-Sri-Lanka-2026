@@ -146,6 +146,22 @@ def test_openapi_lists_health_step_eleven_and_catalogue_routes() -> None:
         "/api/v1/forms/templates/{template_id}/{version}/validate",
         "/api/v1/applications/drafts",
         "/api/v1/applications/drafts/{draft_id}",
+        "/api/v1/applications/drafts/{draft_id}/sync",
+        "/api/v1/applications/drafts/{draft_id}/documents",
+        "/api/v1/applications/drafts/{draft_id}/documents/{document_id}",
+        "/api/v1/applications/drafts/{draft_id}/documents/{document_id}/synthetic-sample",
+        "/api/v1/applications/drafts/{draft_id}/documents/{document_id}/corrections",
+        "/api/v1/applications/drafts/{draft_id}/review",
+        "/api/v1/applications/drafts/{draft_id}/review/confirm",
+        "/api/v1/applications/drafts/{draft_id}/simulated-submission",
+        "/api/v1/applications/submissions",
+        "/api/v1/applications/submissions/{draft_id}",
+        "/api/v1/applications/submissions/{draft_id}/cancel",
+        "/api/v1/wallet",
+        "/api/v1/wallet/documents/{draft_id}/{document_id}/{reference_id}",
+        "/api/v1/notifications",
+        "/api/v1/notifications/preferences",
+        "/api/v1/notifications/{notification_id}/read",
         "/api/v1/life-navigator/events",
         "/api/v1/life-navigator/events/{event_id}",
         "/api/v1/life-navigator/detect",
@@ -171,6 +187,16 @@ def test_openapi_lists_health_step_eleven_and_catalogue_routes() -> None:
     assert set(paths["/api/v1/forms/templates/{template_id}/{version}/validate"]) == {"post"}
     assert set(paths["/api/v1/applications/drafts"]) == {"get", "post"}
     assert set(paths["/api/v1/applications/drafts/{draft_id}"]) == {"get", "patch", "delete"}
+    assert set(paths["/api/v1/applications/drafts/{draft_id}/documents"]) == {"get"}
+    assert set(paths["/api/v1/applications/drafts/{draft_id}/documents/{document_id}"]) == {"patch"}
+    assert set(
+        paths["/api/v1/applications/drafts/{draft_id}/documents/{document_id}/synthetic-sample"]
+    ) == {"post"}
+    assert set(
+        paths["/api/v1/applications/drafts/{draft_id}/documents/{document_id}/corrections"]
+    ) == {"patch"}
+    assert set(paths["/api/v1/applications/drafts/{draft_id}/review"]) == {"get"}
+    assert set(paths["/api/v1/applications/drafts/{draft_id}/review/confirm"]) == {"post"}
     assert set(paths["/api/v1/life-navigator/events"]) == {"get"}
     assert set(paths["/api/v1/life-navigator/events/{event_id}"]) == {"get"}
     assert set(paths["/api/v1/life-navigator/detect"]) == {"post"}

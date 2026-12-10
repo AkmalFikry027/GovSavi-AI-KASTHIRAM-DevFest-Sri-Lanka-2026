@@ -18,7 +18,12 @@ from app.modules.applications.models import (
     ApplicationDraft,
     DraftActivityEvent,
     DraftActivityType,
+    DraftDocumentProgress,
+    DraftStatus,
+    ReviewConfirmation,
 )
+from app.modules.documents.models import DocumentChecklistStatus
+from app.modules.submission.models import SimulatedSubmissionStatus
 
 pytestmark = pytest.mark.integration
 PROJECT_ID = "demo-govsavi-step11"
@@ -49,6 +54,7 @@ def draft_emulator() -> Generator[tuple[FirestoreApplicationDraftRepository, Any
     finally:
         client.collection(COLLECTION).document(suffix).delete()
         client.collection(COLLECTION).document(f"{suffix}_delete").delete()
+        client.collection("simulated_submissions").document(suffix).delete()
         provider.close()
 
 
@@ -91,10 +97,123 @@ def test_firestore_draft_create_update_owner_isolation_and_delete(draft_emulator
     )
     assert updated.version == 2
     assert repository.list(owner) == (updated,)
+    document_updated = repository.update_document_progress(
+        owner,
+        draft_id,
+        expected_version=updated.version,
+        document_progress=(
+            DraftDocumentProgress(
+                document_id="doc_demo",
+                status=DocumentChecklistStatus.CHECKED,
+            ),
+        ),
+    )
+    confirmed = repository.confirm_review(
+        owner,
+        draft_id,
+        expected_version=document_updated.version,
+        catalogue_version=1,
+    )
+    assert confirmed.review_confirmation is not None
+    assert confirmed.review_confirmation.confirmed_version == confirmed.version
+    invalidated = repository.update(
+        owner,
+        draft_id,
+        expected_version=confirmed.version,
+        answers={"application_type": "first"},
+        status=DraftStatus.IN_PROGRESS.value,
+    )
+    assert invalidated.review_confirmation is None
     with pytest.raises(InvalidRequestError):
-        repository.delete(owner, draft_id, expected_version=2)
+        repository.delete(owner, draft_id, expected_version=invalidated.version)
 
     deletable = draft.model_copy(update={"draft_id": f"{draft_id}_delete"})
     repository.create(deletable)
     repository.delete(owner, deletable.draft_id, expected_version=1)
     assert repository.get(owner, deletable.draft_id) is None
+
+
+def test_firestore_simulated_submission_is_atomic_and_idempotent(draft_emulator):
+    from datetime import UTC, datetime
+    from hashlib import sha256
+
+    from app.core.exceptions import InvalidRequestError, ResourceConflictError
+    from app.shared.schemas.domain import SupportedLanguage
+
+    repository, _, draft_id = draft_emulator
+    owner = uuid4()
+    now = datetime.now(UTC)
+    draft = ApplicationDraft(
+        draft_id=draft_id,
+        owner_id=owner,
+        template_id="passport_demo",
+        template_version=1,
+        language=SupportedLanguage.ENGLISH,
+        answers={"application_type": "first", "urgent_service": False},
+        status=DraftStatus.IN_PROGRESS,
+        version=2,
+        activity=(
+            DraftActivityEvent(
+                event_id=uuid4().hex,
+                activity_type=DraftActivityType.CREATED,
+                version=1,
+                occurred_at=now,
+            ),
+        ),
+        review_confirmation=ReviewConfirmation(
+            confirmation_id=uuid4().hex,
+            confirmed_version=2,
+            confirmed_catalogue_version=1,
+            confirmed_at=now,
+        ),
+        created_at=now,
+        updated_at=now,
+    )
+    repository.create(draft)
+    key_hash = sha256(b"emulator-idempotency-key").hexdigest()
+
+    receipt = repository.submit_simulated(
+        owner,
+        draft_id,
+        expected_version=2,
+        idempotency_key_hash=key_hash,
+        service_id="srv_passport_ordinary",
+    )
+    replay = repository.submit_simulated(
+        owner,
+        draft_id,
+        expected_version=2,
+        idempotency_key_hash=key_hash,
+        service_id="srv_passport_ordinary",
+    )
+
+    assert replay.receipt_id == receipt.receipt_id
+    submitted = repository.get(owner, draft_id)
+    assert submitted is not None
+    assert submitted.status is DraftStatus.SUBMITTED_SIMULATED
+    assert submitted.version == 3
+    assert repository.get_submission(owner, draft_id) == receipt
+    assert repository.get_submission(uuid4(), draft_id) is None
+    assert repository.list_submissions(owner) == (receipt,)
+    with pytest.raises(ResourceConflictError):
+        repository.submit_simulated(
+            owner,
+            draft_id,
+            expected_version=2,
+            idempotency_key_hash=sha256(b"different-idempotency-key").hexdigest(),
+            service_id="srv_passport_ordinary",
+        )
+    cancelled = repository.update_submission_status(
+        owner,
+        draft_id,
+        expected_version=2,
+        status=SimulatedSubmissionStatus.CANCELLED,
+    )
+    assert cancelled.status is SimulatedSubmissionStatus.CANCELLED
+    with pytest.raises(InvalidRequestError):
+        repository.update_submission_status(
+            owner,
+            draft_id,
+            expected_version=2,
+            status=SimulatedSubmissionStatus.IN_PROGRESS,
+        )

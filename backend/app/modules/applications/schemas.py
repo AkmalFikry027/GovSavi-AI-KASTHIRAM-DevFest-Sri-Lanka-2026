@@ -1,5 +1,6 @@
 """Application draft request contracts."""
 
+from datetime import datetime
 from typing import Annotated
 
 from pydantic import Field, StringConstraints, field_validator
@@ -33,3 +34,12 @@ class DraftUpdateRequest(DraftUpdate):
 
 class DraftDeleteRequest(DomainModel):
     expected_version: PositiveVersion
+
+
+class DraftSyncResponse(DomainModel):
+    """Acknowledgement for an online synchronization of a locally edited draft."""
+
+    status: str = "synced"
+    draft_id: str
+    version: PositiveVersion
+    updated_at: datetime

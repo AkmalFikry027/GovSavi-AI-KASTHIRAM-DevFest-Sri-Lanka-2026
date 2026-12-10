@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:govsavi_mobile/app/router/govsavi_nav_shell.dart';
 import 'package:govsavi_mobile/features/accessibility/accessibility_settings_screen.dart';
 import 'package:govsavi_mobile/features/applications/activity_placeholder_screen.dart';
 import 'package:govsavi_mobile/features/assistant/assistant_screen.dart';
+import 'package:govsavi_mobile/features/authentication/account_setup_screen.dart';
 import 'package:govsavi_mobile/features/authentication/auth_state.dart';
 import 'package:govsavi_mobile/features/authentication/sign_in_screen.dart';
 import 'package:govsavi_mobile/features/home/home_screen.dart';
@@ -17,29 +18,63 @@ import 'package:govsavi_mobile/features/services/departments_screen.dart';
 import 'package:govsavi_mobile/features/services/service_detail_screen.dart';
 import 'package:govsavi_mobile/features/services/services_screen.dart';
 import 'package:govsavi_mobile/features/verification/simulated_identity_screen.dart';
+import 'package:govsavi_mobile/core/widgets/govsavi_widgets.dart';
+import 'package:govsavi_mobile/l10n/app_localizations.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final authSession = ref.watch(authSessionProvider);
+  final refreshListenable = _RouterRefreshListenable(ref);
 
-  return GoRouter(
+  final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/welcome',
+    initialLocation: '/startup',
+    refreshListenable: refreshListenable,
     redirect: (context, state) {
+      final authSession = ref.read(authSessionProvider);
       final loc = state.matchedLocation;
       final isAuthRoute = loc == '/welcome' || loc == '/sign-in';
+      if (!authSession.isReady &&
+          loc != '/startup' &&
+          loc != '/accessibility') {
+        return '/startup';
+      }
+      if (loc == '/startup' && authSession.isReady) {
+        return authSession.isAuthenticated ? '/account-setup' : '/welcome';
+      }
+      if (loc == '/startup') {
+        return null;
+      }
+      if (authSession.isAuthenticated && loc == '/sign-in') {
+        final from = state.uri.queryParameters['from'];
+        return from == null
+            ? '/account-setup'
+            : Uri(
+                path: '/account-setup',
+                queryParameters: {'from': from},
+              ).toString();
+      }
+      if (_isProtectedLocation(loc) && !authSession.isAuthenticated) {
+        return Uri(
+          path: '/sign-in',
+          queryParameters: {'from': state.uri.toString()},
+        ).toString();
+      }
       if (!authSession.hasEnteredApp &&
           !isAuthRoute &&
           loc != '/accessibility') {
         return '/welcome';
       }
-      if (authSession.hasEnteredApp && isAuthRoute) {
+      if (authSession.hasEnteredApp && loc == '/welcome') {
         return '/home';
       }
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/startup',
+        builder: (context, state) => const _StartupScreen(),
+      ),
       GoRoute(
         path: '/welcome',
         builder: (context, state) => const WelcomeScreen(),
@@ -47,6 +82,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/sign-in',
         builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: '/account-setup',
+        builder: (context, state) => AccountSetupScreen(
+          destination: state.uri.queryParameters['from'],
+        ),
       ),
       GoRoute(
         path: '/accessibility',
@@ -141,4 +182,30 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  ref.onDispose(router.dispose);
+  ref.onDispose(refreshListenable.dispose);
+  return router;
 });
+
+bool _isProtectedLocation(String location) =>
+    location == '/account-setup' ||
+    location == '/activity' ||
+    location == '/account-security' ||
+    location == '/identity-assurance';
+
+class _RouterRefreshListenable extends ChangeNotifier {
+  _RouterRefreshListenable(Ref ref) {
+    ref.listen(authSessionProvider, (previous, next) => notifyListeners());
+  }
+}
+
+class _StartupScreen extends StatelessWidget {
+  const _StartupScreen();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: GovSaviLoadingState(
+          label: AppLocalizations.of(context).loading,
+        ),
+      );
+}
