@@ -23,7 +23,7 @@
 
 ## Git and handover
 
-- Mobile/embedded backend branch `feature/govai-assistant-api` is pushed through `b3e013a6a8aab5fb814552a5b9f4343cd7396180`.
+- Mobile/embedded backend source and CI validation commit `b3e013a6a8aab5fb814552a5b9f4343cd7396180` is covered by the green hosted run; final reports were then pushed in documentation commit `549bb1dc784bd939f7537256116057c7dcf99539` on `feature/govai-assistant-api`.
 - Primary backend branch `feature/milestone02-journey-planner` remains clean and pushed through `0f1488c57a126b305734b7d051acb82ca84063e3`.
 - All implementation and validation commits are listed in `FINAL_GIT_BRANCH_HANDOVER.md`. The receiving teammate owns review and integration into team target branches.
 
