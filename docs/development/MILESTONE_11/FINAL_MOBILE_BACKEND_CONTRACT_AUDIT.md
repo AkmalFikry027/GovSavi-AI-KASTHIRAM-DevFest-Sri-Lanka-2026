@@ -1,9 +1,11 @@
 # Final Mobile Backend Contract Audit
 
-Source review only; Flutter/Dart tests have not yet run locally. Journey repository posts to `/journeys/preview`, yielding `/api/v1/journeys/preview`, with exactly `service_id` and `language`. It does not request authenticated headers and does not transmit citizen/NIC/account data. API-client default is guest. Service IDs and language are locally checked before transport.
+Flutter source review and automated tests now pass under hosted CI (78 tests; Flutter 3.50.2). This does not establish live backend integration or device runtime behavior.
 
-`JourneyPreview.fromJson` validates the non-persistent flag, preview ID, service/department/version/status/demo fields, ordered steps, documents, supported language, fallback flag, provenance and source references, disclaimer and missing-information structure. It maps all requested contract fields. Repository checks response service ID and selected language match the request. 404, 422 and 503 safe envelopes are covered by Flutter repository tests in source.
+- Journey repository posts to `/journeys/preview`, producing `POST /api/v1/journeys/preview`, with exactly `service_id` and `language`. It makes guest requests and sends no citizen, NIC or account data.
+- `JourneyPreview.fromJson` validates/maps `preview_id`, `persistent`, `service`, `steps`, `required_documents`, `selected_language`, `fallback_applied`, `provenance`, `verification_status`, `is_demo`, `disclaimer` and `missing_information`. Repository checks ensure response service ID and selected language match the request.
+- Repository tests cover 404, 422 and 503 safe error envelopes. The expected sample request is `{"service_id":"srv_passport_ordinary","language":"en"}`.
+- GovAI, Life Navigator and Journey Planner live-integration flags remain disabled by default; demo mode and mock repositories remain the app defaults. API base URL remains environment-configurable, defaulting to Android emulator host `http://10.0.2.2:8000/api/v1`.
+- Loading, empty, error and content states; localization; navigation and the shared privacy preflight were source-reviewed and covered by relevant Flutter tests.
 
-AppConfig defaults all three live feature flags (GovAI, Life Navigator, Journey Planner) to false and defaults demo mode true. Mock repositories remain default. Shared client privacy preflight is present. Routes/screens expose loading, error, empty and content states; route wiring and localization are source-inspected. API base URL is environment-configurable with Android emulator default `http://10.0.2.2:8000/api/v1`.
-
-This is not proof of Flutter compilation or end-to-end navigation. See Flutter CI report.
+The hosted Android debug APK build passed. No app was installed on a physical device/emulator, and the Flutter app was not pointed at a running backend. Do not present this source and CI evidence as proof of a complete live client/backend journey.

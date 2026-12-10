@@ -1,9 +1,20 @@
 # Flutter CI Validation Report
 
-The root `.github/workflows/ci.yml` defines `flutter-mobile` on `ubuntu-latest`, uses `subosito/flutter-action@v2` on stable, and runs pub resolution, Dart formatting, `flutter analyze`, `flutter test`, and debug APK build from `apps/mobile`. The selected stable runner was Flutter 3.50.2. The job uses no production secrets. Its stable channel is not pinned to an exact release.
+## Final hosted result
 
-Local `flutter`/`dart` executables are absent. Hosted run [48453764571](https://github.com/AkmalFikry027/GovSavi-AI-KASTHIRAM-DevFest-Sri-Lanka-2026/actions/runs/48453764571) passed backend container/security and scaffold jobs, but Flutter dependency solving failed because Flutter localizations required `intl ^0.20.3` while the app requested `^0.19.0`. Commit `c273840` raised the existing constraint to `^0.20.3`.
+Run [48473602791](https://github.com/AkmalFikry027/GovSavi-AI-KASTHIRAM-DevFest-Sri-Lanka-2026/actions/runs/48473602791) passed all jobs on feature commit `b3e013a6a8aab5fb814552a5b9f4343cd7396180`.
 
-Run [48454149604](https://github.com/AkmalFikry027/GovSavi-AI-KASTHIRAM-DevFest-Sri-Lanka-2026/actions/runs/48454149604) then resolved dependencies and failed the formatter check. The runner reported 30 Dart files needing formatting. A temporary artifact-export job in run [48454621177](https://github.com/AkmalFikry027/GovSavi-AI-KASTHIRAM-DevFest-Sri-Lanka-2026/actions/runs/48454621177) passed and produced the official Dart formatter patch; the patch was applied to those 30 Dart files. The temporary CI job/workflow is being removed from the final tree. Run [48455121248](https://github.com/AkmalFikry027/GovSavi-AI-KASTHIRAM-DevFest-Sri-Lanka-2026/actions/runs/48455121248) passed dependency resolution and Dart formatting. Analysis found one warning: a raw `List` pattern in `app_exception.dart`; 33 other findings were informational deprecation/style notices. The raw type was changed to `List<dynamic>` in a follow-up fix. A final CI run is required to validate analyzer/tests/build after that fix.
+- Flutter 3.50.2, Dart 3.14.2, Java 17, Gradle 9.5.0, Android Gradle Plugin 9.3.1 and Kotlin Gradle Plugin 2.4.20.
+- Dependency resolution and Dart formatting passed.
+- `flutter analyze --no-fatal-infos` passed with **34 informational findings**, all info level; zero warnings and zero errors. Findings are mostly Flutter 3.50 API deprecations and remain visible in CI.
+- `flutter test`: **78 tests passed**.
+- `flutter build apk --debug`: passed; produced `build/app/outputs/flutter-apk/app-debug.apk`.
+- The backend container/security and repository scaffold jobs in the same run passed.
 
-Even a green hosted Flutter job proves automated SDK checks/build only; it does not prove device/emulator journeys or production backend connectivity.
+The job needs no production secrets. Android Gradle uses Java 17 and the compatible pinned toolchain. The Android project now has the root Gradle file Flutter uses to locate the v2 manifest, Gradle output routing, wrapper version properties and launcher vector resource.
+
+## Earlier failures and fixes
+
+Hosted runs exposed and resolved the `intl` constraint mismatch, 30 Dart formatting discrepancies, a raw `List` analyzer warning, widget/repository test failures, a missing root Android Gradle project file, Java 25 versus Gradle 8.7 incompatibility, outdated Android Gradle/Kotlin versions, a missing launcher icon, and missing Flutter build-output routing. The final run above validates the corrected tree.
+
+This confirms hosted formatting, static analysis, automated Flutter tests, and Android APK packaging. It does not confirm installation/navigation on a physical device or emulator, production backend connectivity, or human Sinhala/Tamil and accessibility review. Flutter and Dart are not installed in the local environment.

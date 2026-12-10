@@ -1,11 +1,15 @@
 # Final Three Journey Validation
 
-TestClient catalogue, Life Navigator detection and Journey Preview requests were exercised in both backend copies. All returned HTTP 200 using synthetic/demo fixtures.
+The API scenarios were exercised through TestClient in both backend copies with synthetic/demo data. The Flutter feature repositories/models/widgets were tested under hosted Flutter CI, but no mobile client was connected to a running backend and no physical device/emulator walkthrough was performed.
 
-| Scenario | Catalogue / Life Navigator | Journey Preview | Safety result |
+| Scenario | Backend API integration (both copies) | Journey result | Safety outcome |
 |---|---|---|---|
-| Birth certificate copy (`srv_birth_certificate_copy`) | Catalogue 200; birth recommendation returned | 200; 4 steps, 0 documents, `required_documents` missing, `persistent=false` | No document requirement invented; demo disclaimer/provenance retained |
-| Ordinary passport (`srv_passport_ordinary`) | Catalogue 200; travel detection returned passport and NIC IDs | 200; 4 steps, 3 fixture documents, `persistent=false` | Demo fixture only. GovAI has no authoritative linked knowledge and remains fail-closed for critical application questions |
-| Civil-service retirement pension (`srv_senior_pension`) | Catalogue 200; retirement matching returned pension ID | 200; 4 steps, 0 documents, `required_documents` missing, `persistent=false` | Fixture is `unverified` and demo; no age-based eligibility inferred |
+| Birth certificate copy (`srv_birth_certificate_copy`) | Catalogue and Life Navigator request returned 200; Journey Preview returned 200 | Four demo steps, zero documents, `required_documents` identified as missing; `persistent=false` | No document requirements invented; demo disclaimer/provenance retained |
+| Ordinary passport (`srv_passport_ordinary`) | Catalogue and Life Navigator request returned 200; Journey Preview returned 200 | Four demo steps, three fixture documents; provenance retained; `persistent=false` | GovAI stays fail-closed because no reviewed passport knowledge record is linked to the canonical catalogue ID |
+| Civil-service retirement pension (`srv_senior_pension`) | Catalogue and Life Navigator request returned 200; Journey Preview returned 200 | Four demo steps, zero documents, `required_documents` missing; `persistent=false` | `unverified`/demo status retained; no age-based eligibility inferred |
 
-Validation levels: backend TestClient API integration passed in root and primary. Backend unit/API full suites passed (root **843 passed, 10 skipped**; primary **897 passed, 10 skipped**). Mobile repository/model tests exist in source but Flutter automated tests have not run pending hosted workflow. Mobile source reviewed. No real device/emulator walkthrough occurred.
+Validation levels:
+
+- Backend unit and API integration: both complete suites passed (embedded/root **843 passed, 10 skipped**; primary **897 passed, 10 skipped**). Three journey API scenarios passed through TestClient in both copies.
+- Mobile source/model/repository/widget automated tests: hosted Flutter CI passed **78 tests**.
+- Mobile/backend live end-to-end and real device/emulator checks: not run. The default app stays mock-first with live integration flags disabled.
