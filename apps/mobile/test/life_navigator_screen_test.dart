@@ -261,15 +261,12 @@ void main() {
   testWidgets(
       'LifeNavigatorScreen switches across EN, SI, TA and supports back',
       (tester) async {
-    tester.view.physicalSize = const Size(1200, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       _buildHarness(
         repository:
             const MockLifeNavigatorRepository(simulatedDelay: Duration.zero),
         darkMode: true,
+        textScale: 1.25,
       ),
     );
     await _openLifeNavigatorFromHome(tester);
