@@ -160,11 +160,18 @@ Widget _buildHarness({
   );
 }
 
-Future<void> _openLifeNavigatorFromHome(WidgetTester tester) async {
-  await tester.pump();
+Future<void> _openLifeNavigatorFromHome(
+  WidgetTester tester, {
+  bool settle = true,
+}) async {
+  await tester.pumpAndSettle();
   await tester.tap(find.text('GoLifeNavigator'));
-  await tester.pump(const Duration(milliseconds: 350));
-  await tester.pump();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+  }
 }
 
 Future<void> _scrollLifeNavigatorTo(WidgetTester tester, Finder target) async {
@@ -337,7 +344,7 @@ void main() {
             _ControlledLifeNavigatorRepository(eventsCompleter: completer),
       ),
     );
-    await _openLifeNavigatorFromHome(tester);
+    await _openLifeNavigatorFromHome(tester, settle: false);
     expect(find.text('Loading...'), findsWidgets);
 
     completer.complete(
