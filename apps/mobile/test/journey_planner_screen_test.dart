@@ -207,6 +207,11 @@ void main() {
       expect(find.text('Required documents'), findsOneWidget);
       expect(find.text('National Identity Card (Original and clear copy)'),
           findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Source and verification'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text('Source and verification'), findsOneWidget);
       expect(
         find.textContaining('does not confirm eligibility'),

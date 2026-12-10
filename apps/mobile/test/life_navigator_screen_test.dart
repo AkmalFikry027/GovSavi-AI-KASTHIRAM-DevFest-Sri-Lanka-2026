@@ -166,6 +166,21 @@ Future<void> _openLifeNavigatorFromHome(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _scrollLifeNavigatorTo(WidgetTester tester, Finder target) async {
+  for (var attempt = 0; attempt < 12; attempt++) {
+    if (target.evaluate().isNotEmpty) {
+      await tester.ensureVisible(target.first);
+      return;
+    }
+    await tester.drag(
+      find.byType(CustomScrollView),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+  }
+  fail('Could not find target while scrolling: $target');
+}
+
 void main() {
   testWidgets(
       'LifeNavigatorScreen selects events, applies clarifications, and navigates',
@@ -188,10 +203,9 @@ void main() {
     expect(find.text('Birth of a child'), findsOneWidget);
     expect(find.text('International travel'), findsOneWidget);
     expect(find.text('Retirement'), findsOneWidget);
-    await tester.scrollUntilVisible(
+    await _scrollLifeNavigatorTo(
+      tester,
       find.text('Issuance of Certified Copy of Birth Certificate'),
-      300,
-      scrollable: find.byType(Scrollable).last,
     );
     expect(
       find.text('Issuance of Certified Copy of Birth Certificate'),
@@ -216,12 +230,11 @@ void main() {
     );
 
     final openServiceFinder = find.text('Open service details').first;
-    await tester.scrollUntilVisible(
+    await _scrollLifeNavigatorTo(
+      tester,
       openServiceFinder,
-      300,
-      scrollable: find.byType(Scrollable).last,
     );
-    await tester.tap(openServiceFinder);
+    await tester.tap(openServiceFinder.first);
     await tester.pumpAndSettle();
     expect(find.text('ServiceDetail:srv_passport_ordinary'), findsOneWidget);
     await tester.tap(find.text('OpenJourneyPlanner'));
@@ -278,13 +291,12 @@ void main() {
       await tester.ensureVisible(find.text(scenario.$1));
       await tester.tap(find.text(scenario.$1));
       await tester.pumpAndSettle();
-      final openService = find.text('Open service details').first;
-      await tester.scrollUntilVisible(
+      final openService = find.text('Open service details');
+      await _scrollLifeNavigatorTo(
+        tester,
         openService,
-        300,
-        scrollable: find.byType(Scrollable).last,
       );
-      await tester.tap(openService);
+      await tester.tap(openService.first);
       await tester.pumpAndSettle();
       expect(find.text('ServiceDetail:${scenario.$2}'), findsOneWidget);
       if (scenario.$2 == 'srv_senior_pension') {
@@ -320,10 +332,9 @@ void main() {
           .listEvents(lang: 'en'),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
+    await _scrollLifeNavigatorTo(
+      tester,
       find.text('Issuance of Certified Copy of Birth Certificate'),
-      300,
-      scrollable: find.byType(Scrollable).last,
     );
     expect(
       find.text('Issuance of Certified Copy of Birth Certificate'),
@@ -342,10 +353,9 @@ void main() {
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
     final findServicesFinder = find.text('Find services');
-    await tester.scrollUntilVisible(
+    await _scrollLifeNavigatorTo(
+      tester,
       findServicesFinder,
-      300,
-      scrollable: find.byType(Scrollable).last,
     );
     await tester.tap(findServicesFinder);
     await tester.pumpAndSettle();
@@ -362,10 +372,9 @@ void main() {
     await _openLifeNavigatorFromHome(tester);
 
     final retryFinder = find.text('Retry');
-    await tester.scrollUntilVisible(
+    await _scrollLifeNavigatorTo(
+      tester,
       retryFinder,
-      300,
-      scrollable: find.byType(Scrollable).last,
     );
     await tester.tap(retryFinder);
     await tester.pumpAndSettle();
@@ -379,10 +388,9 @@ void main() {
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
     final findServicesFinder = find.text('Find services');
-    await tester.scrollUntilVisible(
+    await _scrollLifeNavigatorTo(
+      tester,
       findServicesFinder,
-      300,
-      scrollable: find.byType(Scrollable).last,
     );
     await tester.tap(findServicesFinder);
     await tester.pumpAndSettle();
@@ -393,10 +401,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'unrelated astronomy');
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
+    await _scrollLifeNavigatorTo(
+      tester,
       findServicesFinder,
-      300,
-      scrollable: find.byType(Scrollable).last,
     );
     await tester.tap(findServicesFinder);
     await tester.pumpAndSettle();

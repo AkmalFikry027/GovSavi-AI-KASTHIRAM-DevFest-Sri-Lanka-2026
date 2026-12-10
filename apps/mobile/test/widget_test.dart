@@ -57,6 +57,11 @@ void main() {
     );
     expect(find.text('SL emergency numbers'), findsOneWidget);
 
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, 500),
+    );
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Life Navigator'));
     await tester.tap(find.text('Life Navigator'));
     await tester.pumpAndSettle();
