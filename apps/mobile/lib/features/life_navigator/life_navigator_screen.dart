@@ -105,24 +105,27 @@ class _LifeNavigatorScreenState extends ConsumerState<LifeNavigatorScreen> {
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: _LifeNavigatorHeader(
-              title: l10n.lifeNavigatorTitle,
-              headline: l10n.lifeNavigatorHeroHeadline,
-              body: l10n.lifeNavigatorHeroBody,
-              backLabel: l10n.lifeNavigatorBackLabel,
-              languageBadge: settings.language.shortBadge,
-              languageLabel: l10n.languageLabel,
-              isDark: isDark,
-              onBack: () {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go('/home');
-                }
-              },
-              onCycleLanguage: () => ref
-                  .read(accessibilitySettingsProvider.notifier)
-                  .cycleLanguage(),
+            child: SizedBox(
+              width: MediaQuery.of(context).size.width,
+              child: _LifeNavigatorHeader(
+                title: l10n.lifeNavigatorTitle,
+                headline: l10n.lifeNavigatorHeroHeadline,
+                body: l10n.lifeNavigatorHeroBody,
+                backLabel: l10n.lifeNavigatorBackLabel,
+                languageBadge: settings.language.shortBadge,
+                languageLabel: l10n.languageLabel,
+                isDark: isDark,
+                onBack: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/home');
+                  }
+                },
+                onCycleLanguage: () => ref
+                    .read(accessibilitySettingsProvider.notifier)
+                    .cycleLanguage(),
+              ),
             ),
           ),
           SliverPadding(
