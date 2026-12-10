@@ -106,6 +106,29 @@ class GovSaviApiClient {
     );
   }
 
+  /// Reads a JSON array of objects without weakening object-response parsing.
+  Future<List<Map<String, dynamic>>> getListJson(
+    String path, {
+    Map<String, String>? queryParameters,
+    bool authenticated = false,
+    ApiRequestCancellation? cancellation,
+  }) async {
+    final value = await _sendJsonValue(
+      'GET',
+      path,
+      queryParameters: queryParameters,
+      authenticated: authenticated,
+      cancellation: cancellation,
+    );
+    if (value is List && value.every((item) => item is Map<String, dynamic>)) {
+      return value.cast<Map<String, dynamic>>();
+    }
+    throw const AppException(
+      code: ApiErrorCode.httpError,
+      message: 'The server returned an invalid list response.',
+    );
+  }
+
   Future<Map<String, dynamic>> postJson(
     String path, {
     required Map<String, dynamic> body,
@@ -120,6 +143,18 @@ class GovSaviApiClient {
       cancellation: cancellation,
     );
   }
+
+  Future<Map<String, dynamic>> postEmptyJson(
+    String path, {
+    bool authenticated = false,
+    ApiRequestCancellation? cancellation,
+  }) =>
+      _sendJson(
+        'POST',
+        path,
+        authenticated: authenticated,
+        cancellation: cancellation,
+      );
 
   Future<Map<String, dynamic>> patchJson(
     String path, {
@@ -138,18 +173,47 @@ class GovSaviApiClient {
 
   Future<Map<String, dynamic>> deleteJson(
     String path, {
+    Map<String, dynamic>? body,
+    Map<String, String>? queryParameters,
     bool authenticated = false,
     ApiRequestCancellation? cancellation,
   }) {
     return _sendJson(
       'DELETE',
       path,
+      body: body,
+      queryParameters: queryParameters,
       authenticated: authenticated,
       cancellation: cancellation,
     );
   }
 
   Future<Map<String, dynamic>> _sendJson(
+    String method,
+    String path, {
+    Map<String, String>? queryParameters,
+    Map<String, dynamic>? body,
+    bool authenticated = false,
+    ApiRequestCancellation? cancellation,
+  }) async {
+    final value = await _sendJsonValue(
+      method,
+      path,
+      queryParameters: queryParameters,
+      body: body,
+      authenticated: authenticated,
+      cancellation: cancellation,
+    );
+    if (value is Map<String, dynamic>) {
+      return value;
+    }
+    throw const AppException(
+      code: ApiErrorCode.httpError,
+      message: 'The server returned an invalid response.',
+    );
+  }
+
+  Future<dynamic> _sendJsonValue(
     String method,
     String path, {
     Map<String, String>? queryParameters,
@@ -174,7 +238,7 @@ class GovSaviApiClient {
       final response = await http.Response.fromStream(streamed).timeout(
         AppConstants.apiTimeout,
       );
-      return _decodeObjectResponse(response);
+      return _decodeJsonResponse(response);
     } on AppException catch (error) {
       if (error.isUnauthorized && authenticated) {
         await _onUnauthorized?.call();
@@ -206,7 +270,7 @@ class GovSaviApiClient {
     }
   }
 
-  Map<String, dynamic> _decodeObjectResponse(http.Response response) {
+  dynamic _decodeJsonResponse(http.Response response) {
     final requestId = response.headers['x-request-id'];
     final decoded = _tryDecodeJson(response.body);
 
@@ -214,7 +278,7 @@ class GovSaviApiClient {
       if (response.statusCode == 204) {
         return <String, dynamic>{};
       }
-      if (decoded is Map<String, dynamic>) {
+      if (decoded is Map<String, dynamic> || decoded is List) {
         return decoded;
       }
       throw const AppException(

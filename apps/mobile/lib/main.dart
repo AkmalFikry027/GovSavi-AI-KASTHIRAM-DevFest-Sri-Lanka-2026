@@ -7,6 +7,8 @@ import 'package:govsavi_mobile/app/config/firebase_runtime.dart';
 import 'package:govsavi_mobile/app/router/app_router.dart';
 import 'package:govsavi_mobile/app/theme/govsavi_theme.dart';
 import 'package:govsavi_mobile/features/accessibility/accessibility_settings.dart';
+import 'package:govsavi_mobile/features/applications/application_repository.dart';
+import 'package:govsavi_mobile/features/authentication/auth_state.dart';
 import 'package:govsavi_mobile/l10n/app_localizations.dart';
 
 Future<void> main() async {
@@ -24,6 +26,9 @@ class GovSaviApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(authSessionProvider, (previous, next) {
+      if (next.isAuthenticated) ref.read(draftSyncCoordinatorProvider);
+    });
     final settings = ref.watch(accessibilitySettingsProvider);
     final router = ref.watch(appRouterProvider);
 
