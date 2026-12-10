@@ -201,7 +201,7 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
         _answer = result['answer'] as String? ?? '';
         _sources = citations is List
             ? citations
-                .whereType<Map>()
+                .whereType<Map<String, dynamic>>()
                 .map((c) =>
                     '${c['source_title'] ?? ''}: ${c['source_url'] ?? ''}')
                 .where((s) => s != ': ')
