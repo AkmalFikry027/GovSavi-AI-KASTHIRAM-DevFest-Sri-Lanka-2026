@@ -77,13 +77,19 @@ class _ServiceDetailBody extends StatelessWidget {
         if (detail.serviceId.trim().isNotEmpty) ...[
           const SizedBox(height: AppConstants.spaceMd),
           FilledButton.icon(
-            onPressed: () {
-              context.push(
-                '/journey-planner/${Uri.encodeComponent(detail.serviceId)}',
-              );
-            },
+            onPressed: () => context.push(
+              '/journey-planner/${Uri.encodeComponent(detail.serviceId)}',
+            ),
             icon: const Icon(Icons.route_outlined),
             label: Text(l10n.journeyPlannerPlanService),
+          ),
+          const SizedBox(height: AppConstants.spaceSm),
+          OutlinedButton.icon(
+            onPressed: () => context.push(
+              '/applications/new/${Uri.encodeComponent(detail.serviceId)}',
+            ),
+            icon: const Icon(Icons.edit_note_rounded),
+            label: Text(l10n.applicationStart),
           ),
         ],
         const SizedBox(height: AppConstants.spaceLg),

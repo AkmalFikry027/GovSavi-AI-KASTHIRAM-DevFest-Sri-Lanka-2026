@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:govsavi_mobile/app/router/govsavi_nav_shell.dart';
 import 'package:govsavi_mobile/features/accessibility/accessibility_settings_screen.dart';
-import 'package:govsavi_mobile/features/applications/activity_placeholder_screen.dart';
+import 'package:govsavi_mobile/features/applications/application_workflow_screen.dart';
+import 'package:govsavi_mobile/features/applications/citizen_application_screens.dart';
 import 'package:govsavi_mobile/features/assistant/assistant_screen.dart';
 import 'package:govsavi_mobile/features/authentication/account_setup_screen.dart';
 import 'package:govsavi_mobile/features/authentication/auth_state.dart';
@@ -132,6 +133,45 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const VoiceAssistantScreen(),
       ),
       GoRoute(
+        path: '/applications/new/:serviceId',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => ApplicationWorkflowScreen(
+          serviceId: state.pathParameters['serviceId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: '/applications/draft/:draftId',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => ApplicationWorkflowScreen(
+          serviceId: '',
+          draftId: state.pathParameters['draftId'],
+        ),
+      ),
+      GoRoute(
+        path: '/applications/receipt/:draftId',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => ReceiptScreen(
+          draftId: state.pathParameters['draftId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: '/journeys/saved/:journeyId',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => SavedJourneyScreen(
+          journeyId: state.pathParameters['journeyId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: '/wallet',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const WalletScreen(),
+      ),
+      GoRoute(
+        path: '/notifications',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
         path: '/services/:serviceId',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
@@ -172,7 +212,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/activity',
-                builder: (context, state) => const ActivityPlaceholderScreen(),
+                builder: (context, state) => const ActivityScreen(),
               ),
             ],
           ),
@@ -198,7 +238,11 @@ bool _isProtectedLocation(String location) =>
     location == '/activity' ||
     location == '/account-security' ||
     location == '/identity-assurance' ||
-    location == '/voice';
+    location == '/voice' ||
+    location.startsWith('/applications/') ||
+    location.startsWith('/journeys/saved/') ||
+    location == '/wallet' ||
+    location == '/notifications';
 
 class _RouterRefreshListenable extends ChangeNotifier {
   _RouterRefreshListenable(Ref ref) {

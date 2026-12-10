@@ -783,6 +783,114 @@ class AppLocalizations {
         'අයදුම්පත් සේවා තවම සම්බන්ධ කර නැත.',
         'விண்ணப்பச் சேவைகள் இன்னும் இணைக்கப்படவில்லை.',
       );
+
+  String get applicationsTitle =>
+      _pick('Applications', 'අයදුම්පත්', 'விண்ணப்பங்கள்');
+  String get applicationDrafts =>
+      _pick('Saved drafts', 'සුරැකි කෙටුම්පත්', 'சேமித்த வரைவுகள்');
+  String get applicationTracking => _pick('Tracking', 'තත්ත්වය', 'கண்காணிப்பு');
+  String get applicationJourneys =>
+      _pick('Saved journeys', 'සුරැකි ගමන්', 'சேமித்த பயணங்கள்');
+  String get applicationForm =>
+      _pick('Application form', 'අයදුම්පත් පෝරමය', 'விண்ணப்பப் படிவம்');
+  String get applicationDocuments => _pick('Document checklist',
+      'ලේඛන පිරික්සුම් ලැයිස්තුව', 'ஆவணச் சரிபார்ப்புப் பட்டியல்');
+  String get applicationReview => _pick('Review', 'සමාලෝචනය', 'மதிப்பாய்வு');
+  String get applicationStart => _pick('Start a demonstration application',
+      'නිරූපණ අයදුමක් අරඹන්න', 'விளக்க விண்ணப்பத்தைத் தொடங்கவும்');
+  String get applicationSave =>
+      _pick('Save draft', 'කෙටුම්පත සුරකින්න', 'வரைவைச் சேமிக்கவும்');
+  String get applicationContinue => _pick('Continue', 'ඉදිරියට', 'தொடரவும்');
+  String get applicationUseSample => _pick('Use synthetic sample',
+      'කෘත්‍රිම නියැදිය භාවිතා කරන්න', 'செயற்கை மாதிரியைப் பயன்படுத்தவும்');
+  String get applicationCorrectSample => _pick('Correct synthetic sample',
+      'කෘත්‍රිම නියැදිය නිවැරදි කරන්න', 'செயற்கை மாதிரியைத் திருத்தவும்');
+  String get applicationSampleCode =>
+      _pick('Sample code', 'නියැදි කේතය', 'மாதிரி குறியீடு');
+  String get applicationSampleDate =>
+      _pick('Sample date', 'නියැදි දිනය', 'மாதிரி தேதி');
+  String get applicationMarkReady => _pick('Mark as checked',
+      'පරීක්ෂා කළ බව සලකුණු කරන්න', 'சரிபார்த்ததாகக் குறிக்கவும்');
+  String get applicationMarkedReady =>
+      _pick('Checked', 'පරීක්ෂා කර ඇත', 'சரிபார்க்கப்பட்டது');
+  String get applicationRequired => _pick('Required', 'අවශ්‍යයි', 'தேவை');
+  String get applicationMissing => _pick('Missing', 'අඩුයි', 'இல்லை');
+  String get applicationReviewConfirm => _pick('Confirm this review',
+      'මෙම සමාලෝචනය තහවුරු කරන්න', 'இந்த மதிப்பாய்வை உறுதிப்படுத்தவும்');
+  String get applicationConfirmationText => _pick(
+      'I checked these details and understand this is only a demonstration.',
+      'මෙම තොරතුරු පරීක්ෂා කළ අතර මෙය නිරූපණයක් පමණක් බව මට වැටහේ.',
+      'இந்த விவரங்களைச் சரிபார்த்தேன்; இது விளக்கம் மட்டுமே என்பதைப் புரிந்துகொள்கிறேன்.');
+  String get applicationSubmit => _pick('Submit demonstration',
+      'නිරූපණය ඉදිරිපත් කරන්න', 'விளக்கத்தைச் சமர்ப்பிக்கவும்');
+  String get applicationSubmitted => _pick('Demonstration recorded',
+      'නිරූපණය සටහන් විය', 'விளக்கம் பதிவு செய்யப்பட்டது');
+  String get applicationReceipt => _pick('Receipt', 'ලදුපත', 'ரசீது');
+  String get applicationReceiptDisclaimer => _pick(
+      'This is a demonstration receipt. No government application or payment was made.',
+      'මෙය නිරූපණ ලදුපතකි. රජයේ අයදුමක් හෝ ගෙවීමක් සිදු නොවීය.',
+      'இது விளக்க ரசீது. அரசாங்க விண்ணப்பமோ கட்டணமோ செய்யப்படவில்லை.');
+  String get applicationStatus => _pick('Status', 'තත්ත්වය', 'நிலை');
+  String get applicationCancel => _pick('Cancel demonstration',
+      'නිරූපණය අවලංගු කරන්න', 'விளக்கத்தை ரத்து செய்யவும்');
+  String get applicationCancelConfirm => _pick(
+      'Cancel this demonstration application?',
+      'මෙම නිරූපණ අයදුම අවලංගු කරන්නද?',
+      'இந்த விளக்க விண்ணப்பத்தை ரத்து செய்யவா?');
+  String get applicationNotifications =>
+      _pick('Notifications', 'දැනුම්දීම්', 'அறிவிப்புகள்');
+  String get applicationPreferences => _pick(
+      'Notification preferences', 'දැනුම්දීම් මනාප', 'அறிவிப்பு விருப்பங்கள்');
+  String get applicationInAppNotifications => _pick(
+      'In-app notifications', 'යෙදුම තුළ දැනුම්දීම්', 'செயலியில் அறிவிப்புகள்');
+  String get applicationUpdates => _pick('Application updates',
+      'අයදුම්පත් යාවත්කාලීන', 'விண்ணப்ப புதுப்பிப்புகள்');
+  String get applicationWallet =>
+      _pick('Demonstration wallet', 'නිරූපණ මුදල් පසුම්බිය', 'விளக்கப் பணப்பை');
+  String get applicationWalletDisclaimer => _pick(
+      'Not an official digital identity wallet. References and receipts are synthetic.',
+      'නිල ඩිජිටල් අනන්‍යතා පසුම්බියක් නොවේ. යොමු සහ ලදුපත් කෘත්‍රිමය.',
+      'இது அதிகாரப்பூர்வ டிஜிட்டல் அடையாளப் பணப்பை அல்ல. குறிப்புகளும் ரசீதுகளும் செயற்கையானவை.');
+  String get applicationNoItems => _pick('Nothing to show yet.',
+      'පෙන්වීමට කිසිවක් නැත.', 'இப்போது காட்ட எதுவும் இல்லை.');
+  String get applicationNoDrafts => _pick(
+      'Your saved drafts will appear here.',
+      'ඔබ සුරකින කෙටුම්පත් මෙහි පෙන්වනු ඇත.',
+      'சேமித்த வரைவுகள் இங்கே தோன்றும்.');
+  String get applicationPendingSync => _pick(
+      'Saved securely on this device. Waiting to sync.',
+      'මෙම උපාංගයේ ආරක්ෂිතව සුරකින ලදී. සමමුහුර්ත කිරීමට රැඳී ඇත.',
+      'இந்தச் சாதனத்தில் பாதுகாப்பாகச் சேமிக்கப்பட்டது. ஒத்திசைவுக்காகக் காத்திருக்கிறது.');
+  String get applicationConflict => _pick(
+      'This draft changed on the server. Review the latest version before continuing.',
+      'සේවාදායකයේ මෙම කෙටුම්පත වෙනස් වී ඇත. ඉදිරියට යාමට පෙර නවතම අනුවාදය පරීක්ෂා කරන්න.',
+      'சேவையகத்தில் இந்த வரைவு மாறியுள்ளது. தொடர்வதற்கு முன் சமீபத்திய பதிப்பைப் பார்க்கவும்.');
+  String get applicationConflictConfirm => _pick(
+      'Discard the queued offline changes and load the latest saved version?',
+      'පෝලිමේ ඇති නොබැඳි වෙනස්කම් ඉවත් කර නවතම සුරැකි අනුවාදය පූරණය කරන්නද?',
+      'நிலுவையிலுள்ள இணையமற்ற மாற்றங்களை நீக்கி சமீபத்திய சேமித்த பதிப்பை ஏற்றவா?');
+  String get applicationReviewAnswers => _pick('Review your answers',
+      'ඔබගේ පිළිතුරු පරීක්ෂා කරන්න', 'உங்கள் பதில்களைச் சரிபார்க்கவும்');
+  String get applicationSyncNow =>
+      _pick('Sync now', 'දැන් සමමුහුර්ත කරන්න', 'இப்போது ஒத்திசைக்கவும்');
+  String get applicationDeleteDraft =>
+      _pick('Delete draft', 'කෙටුම්පත මකන්න', 'வரைவை நீக்கவும்');
+  String get applicationDeleteConfirm => _pick('Delete this saved draft?',
+      'මෙම සුරැකි කෙටුම්පත මකන්නද?', 'இந்தச் சேமித்த வரைவை நீக்கவா?');
+  String get applicationError => _pick(
+      'We could not complete that action. Check your connection and try again.',
+      'එම ක්‍රියාව සම්පූර්ණ කළ නොහැක. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+      'அந்தச் செயலை முடிக்க முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.');
+  String get applicationSignInRequired => _pick(
+      'Sign in to save and manage your applications.',
+      'අයදුම්පත් සුරැකීමට සහ කළමනාකරණය කිරීමට පිවිසෙන්න.',
+      'விண்ணப்பங்களைச் சேமித்து நிர்வகிக்க உள்நுழையவும்.');
+  String get applicationSaved =>
+      _pick('Saved', 'සුරකින ලදී', 'சேமிக்கப்பட்டது');
+  String get applicationReauthenticate => _pick(
+      'Confirm your password to continue',
+      'ඉදිරියට යාමට මුරපදය තහවුරු කරන්න',
+      'தொடர கடவுச்சொல்லை உறுதிப்படுத்தவும்');
   String get servicesCategoryIdentityTravel =>
       _pick('Identity & Travel', 'අනන්‍යතාව සහ ගමන්', 'அடையாளம் & பயணம்');
   String get servicesCategoryCivilRegistration =>
@@ -796,6 +904,12 @@ class AppLocalizations {
         'සේවාදායක සබඳතාව පරීක්ෂා කරමින්...',
         'சேவையக இணைப்பைச் சரிபார்க்கிறது...',
       );
+  String get cancel => _pick('Cancel', 'අවලංගු කරන්න', 'ரத்து செய்யவும்');
+  String get continueAction => _pick('Continue', 'ඉදිරියට', 'தொடரவும்');
+  String get applicationExpired =>
+      _pick('Expired', 'කල් ඉකුත් වී ඇත', 'காலாவதியானது');
+  String get applicationUseLatest => _pick('Use latest version',
+      'නවතම අනුවාදය භාවිතා කරන්න', 'சமீபத்திய பதிப்பைப் பயன்படுத்தவும்');
   String get serverHealthOnline => _pick(
         'Backend connected',
         'සේවාදායකය සම්බන්ධයි',
