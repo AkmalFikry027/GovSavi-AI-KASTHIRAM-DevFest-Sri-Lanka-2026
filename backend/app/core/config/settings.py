@@ -209,9 +209,6 @@ class Settings(BaseSettings):
         if self.voice_tts_enabled:
             raise ValueError("VOICE_TTS_ENABLED requires a consent and playback contract")
 
-        if self.app_env in {"staging", "production"} and self.ai_rate_limit_backend != "firestore":
-            raise ValueError("Assistant API requires shared rate limiting")
-
         if (
             self.app_env in {"staging", "production"}
             and self.voice_input_enabled
@@ -294,6 +291,9 @@ class Settings(BaseSettings):
 
             if self.gemini_auth_mode == "api_key" and self.gemini_api_key is None:
                 raise ValueError("Production requires GEMINI_API_KEY or GEMINI_AUTH_MODE=vertex_ai")
+
+        if self.app_env in {"staging", "production"} and self.ai_rate_limit_backend != "firestore":
+            raise ValueError("Assistant API requires shared rate limiting")
 
         return self
 
