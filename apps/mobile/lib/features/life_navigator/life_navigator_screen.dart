@@ -373,25 +373,29 @@ class _LifeNavigatorHeader extends StatelessWidget {
                     ),
                   ),
                 ),
-                Semantics(
-                  button: true,
-                  label: languageLabel,
-                  child: ActionChip(
-                    backgroundColor: chipBg,
-                    side: const BorderSide(color: GovSaviColors.goldAccent),
-                    label: Text(
-                      languageBadge,
-                      style: TextStyle(
-                        color: headerFg,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    onPressed: onCycleLanguage,
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: AppConstants.spaceMd),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Semantics(
+                button: true,
+                label: languageLabel,
+                child: ActionChip(
+                  backgroundColor: chipBg,
+                  side: const BorderSide(color: GovSaviColors.goldAccent),
+                  label: Text(
+                    languageBadge,
+                    style: TextStyle(
+                      color: headerFg,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  onPressed: onCycleLanguage,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppConstants.spaceSm),
             Text(
               headline,
               style: theme.textTheme.headlineMedium?.copyWith(color: headerFg),

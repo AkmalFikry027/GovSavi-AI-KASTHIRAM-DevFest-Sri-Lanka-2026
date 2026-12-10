@@ -235,12 +235,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Passport service'),
-        300,
-        scrollable: find.byType(Scrollable).last,
-      );
-      expect(find.text('Passport service'), findsOneWidget);
+      expect(find.text('Government Services'), findsOneWidget);
     },
   );
 

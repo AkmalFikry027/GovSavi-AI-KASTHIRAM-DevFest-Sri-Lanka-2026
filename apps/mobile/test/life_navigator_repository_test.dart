@@ -189,13 +189,8 @@ void main() {
       final requestedUris = <Uri>[];
       var eventListRequests = 0;
       final mockClient = MockClient((request) async {
-        // Retain a request trace in hosted output if this fixture fails.
-        // ignore: avoid_print
-        print('Life Navigator mock request: ${request.method} ${request.url}');
         requestedUris.add(request.url);
         if (request.method == 'GET' && eventListRequests++ == 0) {
-          // ignore: avoid_print
-          print('Life Navigator mock selected event list response');
           return http.Response(
             jsonEncode({
               'items': [
@@ -214,6 +209,9 @@ void main() {
               'fallback_applied': false,
             }),
             200,
+            headers: const {
+              'content-type': 'application/json; charset=utf-8',
+            },
           );
         }
         if (request.method == 'GET') {
