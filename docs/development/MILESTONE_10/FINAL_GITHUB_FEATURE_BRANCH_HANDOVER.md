@@ -13,8 +13,9 @@ confirmed absent immediately before creating it with `git push -u`; local and
 remote hashes now match. Other pre-existing dirty README and historical docs
 remain unstaged and uncommitted. Do not push to `dev` or `main`.
 
-The Milestone 10 documentation set is being committed separately on the root
-feature branch. Final merge/integration into `dev` or `main` belongs to the receiving teammate.
+The Milestone 10 documentation set was committed as
+`050be96a4c549e3fde854fefd956d5ef66fd4458` on the root feature branch and pushed.
+Final merge/integration into `dev` or `main` belongs to the receiving teammate.
 The backend worktrees are divergent; no merge, cherry-pick, file synchronization,
 or embedded Journey route addition was performed. Verify local/remote hashes and
 clean/staged state after each approved feature-branch push.

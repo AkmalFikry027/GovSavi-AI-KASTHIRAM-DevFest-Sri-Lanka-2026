@@ -94,8 +94,7 @@ remain uncommitted pre-existing work and are not included in these commits.
 
 ## 13. Git commits and pushes
 
-Three source commits were published to feature branches; documentation is being
-published separately:
+Source and documentation commits were published to feature branches:
 
 - Primary backend `feature/milestone02-journey-planner`:
   `0f1488c57a126b305734b7d051acb82ca84063e3`,
@@ -106,6 +105,9 @@ published separately:
 - Mobile `feature/govai-assistant-api`:
   `868fa66ea1cfc98fdf8a485e22cb4ec7bd35ead0`,
   `fix(mobile): finalize GovSavi backend integration and validation`.
+- Milestone 10 documentation on `feature/govai-assistant-api`:
+  `050be96a4c549e3fde854fefd956d5ef66fd4458`,
+  `docs(govsavi): complete final technical handover`.
 
 The root branch was verified absent remotely before push and now tracks
 `origin/feature/govai-assistant-api`. Local and remote hashes were verified for
