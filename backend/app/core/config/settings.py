@@ -209,7 +209,11 @@ class Settings(BaseSettings):
         if self.voice_tts_enabled:
             raise ValueError("VOICE_TTS_ENABLED requires a consent and playback contract")
 
-        if self.app_env in {"staging", "production"} and self.ai_rate_limit_backend != "firestore":
+        if (
+            self.app_env in {"staging", "production"}
+            and self.ai_provider_enabled
+            and self.ai_rate_limit_backend != "firestore"
+        ):
             raise ValueError("Assistant API requires shared rate limiting")
 
         if (

@@ -21,7 +21,7 @@ async def test_chunked_body_is_rejected_before_downstream_app() -> None:
     chunks = iter(
         [
             {"type": "http.request", "body": b"a" * 700000, "more_body": True},
-            {"type": "http.request", "body": b"b" * 400000, "more_body": False},
+            {"type": "http.request", "body": b"b" * 500000, "more_body": False},
         ]
     )
 
