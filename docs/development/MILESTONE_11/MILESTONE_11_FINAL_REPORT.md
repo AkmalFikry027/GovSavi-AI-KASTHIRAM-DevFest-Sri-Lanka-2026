@@ -21,7 +21,7 @@
 - Focused Journey/catalogue tests: **37 passed**.
 - Three TestClient backend scenarios passed in both worktrees. See `FINAL_THREE_JOURNEY_VALIDATION.md`.
 - Primary scaffold validator passed. Root scaffold validator still reports the pre-existing ignored `apps/mobile/android/.gradle/9.9.3/expanded` leaf. It was not modified.
-- `git diff --check` passed. Flutter is unavailable locally; hosted CI dispatch is being attempted against the pushed feature branch. No device/emulator test is claimed.
+- `git diff --check` passed. Flutter is unavailable locally. Hosted CI run `48453764571` passed backend container/security and scaffold jobs but exposed an `intl` version conflict at Flutter dependency resolution; the constraint has been corrected and a second hosted run is pending. No device/emulator test is claimed.
 
 ## Boundaries
 
