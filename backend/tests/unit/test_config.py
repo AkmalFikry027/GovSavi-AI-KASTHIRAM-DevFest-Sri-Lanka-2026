@@ -1,6 +1,7 @@
 """Tests for centralized backend runtime configuration."""
 
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -64,8 +65,9 @@ def _set_valid_production_environment(
 
 
 @pytest.fixture(autouse=True)
-def reset_settings_cache(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Keep environment-based settings tests isolated from each other."""
+def reset_settings_cache(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[None]:
+    """Keep settings tests isolated from local .env files and each other."""
+    monkeypatch.chdir(tmp_path)
     for name in SETTING_ENV_NAMES:
         monkeypatch.delenv(name, raising=False)
     get_settings.cache_clear()
@@ -275,6 +277,21 @@ def test_synthetic_production_configuration_supports_adc_without_service_key(
     assert settings.gemini_api_key is None
     assert settings.gemini_auth_mode == "vertex_ai"
     assert settings.google_cloud_location == "us-central1"
+
+
+@pytest.mark.parametrize("environment", ["staging", "production"])
+def test_staging_and_production_require_shared_assistant_quota(
+    monkeypatch: pytest.MonkeyPatch,
+    environment: str,
+) -> None:
+    _set_valid_production_environment(
+        monkeypatch,
+        APP_ENV=environment,
+        AI_RATE_LIMIT_BACKEND="memory",
+    )
+
+    with pytest.raises(ValidationError, match="Assistant API requires shared rate limiting"):
+        get_settings()
 
 
 def test_production_requires_api_key_when_vertex_ai_is_not_selected(
