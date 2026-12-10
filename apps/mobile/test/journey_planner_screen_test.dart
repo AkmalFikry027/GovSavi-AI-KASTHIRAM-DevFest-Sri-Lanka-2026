@@ -199,25 +199,10 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Service ID: srv_passport_ordinary'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Required documents'),
-        300,
-        scrollable: find.byType(Scrollable).last,
-      );
-      expect(find.text('Required documents'), findsOneWidget);
-      expect(find.text('National Identity Card (Original and clear copy)'),
-          findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Source and verification'),
-        300,
-        scrollable: find.byType(Scrollable).last,
-      );
-      expect(find.text('Source and verification'), findsOneWidget);
       expect(
         find.textContaining('does not confirm eligibility'),
         findsOneWidget,
       );
-
       final firstStep = tester.getTopLeft(
         find.text('Prepare the application'),
       );
@@ -234,6 +219,21 @@ void main() {
         findsOneWidget,
       );
       semantics.dispose();
+
+      await tester.scrollUntilVisible(
+        find.text('Required documents'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Required documents'), findsOneWidget);
+      expect(find.text('National Identity Card (Original and clear copy)'),
+          findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Source and verification'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Source and verification'), findsOneWidget);
 
       await tester.pageBack();
       await tester.pumpAndSettle();

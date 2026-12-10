@@ -167,15 +167,24 @@ Future<void> _openLifeNavigatorFromHome(WidgetTester tester) async {
 }
 
 Future<void> _scrollLifeNavigatorTo(WidgetTester tester, Finder target) async {
+  final scrollView = find.byType(CustomScrollView).first;
+  for (var attempt = 0; attempt < 12; attempt++) {
+    await tester.drag(
+      scrollView,
+      const Offset(0, 500),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  final viewport = tester.getRect(scrollView);
   for (var attempt = 0; attempt < 12; attempt++) {
     if (target.evaluate().isNotEmpty) {
-      await tester.ensureVisible(target.first);
-      return;
+      final targetRect = tester.getRect(target.first);
+      if (targetRect.top >= viewport.top && targetRect.bottom <= viewport.bottom) {
+        return;
+      }
     }
-    await tester.drag(
-      find.byType(CustomScrollView),
-      const Offset(0, -300),
-    );
+    await tester.drag(scrollView, const Offset(0, -300));
     await tester.pumpAndSettle();
   }
   fail('Could not find target while scrolling: $target');
@@ -219,7 +228,7 @@ void main() {
     expect(find.textContaining('Divisional Secretariat'), findsWidgets);
 
     // Switch to International travel and verify service detail navigation.
-    await tester.ensureVisible(find.text('International travel'));
+    await _scrollLifeNavigatorTo(tester, find.text('International travel'));
     await tester.tap(find.text('International travel'));
     await tester.pumpAndSettle();
 

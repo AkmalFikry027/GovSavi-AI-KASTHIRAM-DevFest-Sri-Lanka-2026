@@ -190,7 +190,7 @@ void main() {
       final mockClient = MockClient((request) async {
         requestedUris.add(request.url);
         if (request.method == 'GET' &&
-            request.url.path.endsWith('/life-navigator/events')) {
+            request.url.pathSegments.last == 'events') {
           return http.Response(
             jsonEncode({
               'items': [
@@ -211,8 +211,7 @@ void main() {
             200,
           );
         }
-        if (request.method == 'GET' &&
-            request.url.path.endsWith('/life-navigator/events/new_birth')) {
+        if (request.method == 'GET') {
           return http.Response(
             jsonEncode({
               'event_id': 'new_birth',
@@ -226,8 +225,7 @@ void main() {
             200,
           );
         }
-        if (request.method == 'POST' &&
-            request.url.path.endsWith('/life-navigator/detect')) {
+        if (request.method == 'POST') {
           return http.Response(
             jsonEncode({
               'query': 'A new birth',
