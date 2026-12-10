@@ -43,6 +43,9 @@ class LifeEventResponse(LifeNavigatorBaseSchema):
     recommended_service_ids: tuple[str, ...]
     selected_language: SupportedLanguage
     fallback_applied: bool
+    record_version: int = Field(ge=1)
+    is_demo: bool
+    provenance: str
 
     @classmethod
     def from_domain(
@@ -67,6 +70,9 @@ class LifeEventResponse(LifeNavigatorBaseSchema):
             ),
             selected_language=language,
             fallback_applied=False,
+            record_version=event.record_version,
+            is_demo=event.is_demo,
+            provenance=event.provenance,
         )
 
 

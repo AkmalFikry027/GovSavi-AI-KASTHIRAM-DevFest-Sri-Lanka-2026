@@ -52,3 +52,24 @@ application is created or submitted.
 
 Errors use the shared API error envelope; internal repository details are not
 returned.
+
+## Saved citizen journeys
+
+Saved journeys use the same request fields as the preview and snapshot the
+catalogue-backed preview at creation time. These routes require a verified,
+active citizen account. The server derives the owner from the authenticated
+Firebase UID binding; callers cannot supply an owner ID. Responses use
+`Cache-Control: no-store`.
+
+- `POST /api/v1/journeys` creates a saved journey and returns version `1`.
+- `GET /api/v1/journeys` lists at most 100 journeys belonging to the caller.
+- `GET /api/v1/journeys/{journey_id}` retrieves one caller-owned journey.
+- `PATCH /api/v1/journeys/{journey_id}/progress` updates completed step numbers
+  and checked document IDs. The request must include the current
+  `expected_version`; a successful update increments the version. Stale writes
+  return `409 RESOURCE_CONFLICT`. Unknown steps/documents are rejected.
+
+Journey progress contains checklist state only. It must not contain citizen
+documents, identity values, or application submissions. Production always uses
+Firestore; local development and tests use the in-memory adapter unless
+`JOURNEY_STORAGE_BACKEND=firestore` is configured.
