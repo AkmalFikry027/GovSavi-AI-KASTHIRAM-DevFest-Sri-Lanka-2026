@@ -69,20 +69,34 @@ _LOCALIZED_MESSAGES = {
 _EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE)
 _OLD_NIC = re.compile(r"\b\d{9}[vVxX]\b")
 _NEW_NIC = re.compile(r"\b\d{12}\b")
+_SPACED_NIC = re.compile(r"(?<!\d)(?:\d[\s-]?){12}(?!\d)")
 _PASSPORT = re.compile(r"\b[A-Z]\d{7}\b", re.IGNORECASE)
 _SL_PHONE = re.compile(r"(?<!\d)(?:\+94|0094|0)?\s*7\d(?:[\s().-]*\d){7}(?!\d)")
+_SL_FIXED_PHONE = re.compile(r"(?<!\d)(?:(?:\+94|0094)\s*|0)[1-9](?:[\s().-]*\d){8}(?!\d)")
 _CREDENTIAL = re.compile(
     r"\b(?:bearer\s+[A-Za-z0-9._~+/=-]{12,}|"
     r"(?:my\s+)?(?:api[_ -]?key|access[_ -]?token|refresh[_ -]?token|"
     r"auth(?:entication)?[_ -]?token|"
-    r"password|passwd|secret)\s*(?:is\s+|[:=]\s*)\S+|"
+    r"password|passwd|secret)\b(?:\s+is\s+|\s*[:=]\s*|\s+)\S+|"
+    r"(?:otp|pin|cvv|passcode|one[- ]time\s+(?:password|code))\b|"
     r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\b",
+    re.IGNORECASE,
+)
+_LOCAL_PRIVATE_VALUE = re.compile(
+    r"(?:මුරපදය|රහස්\s*අංකය|ගිණුම්\s*අංකය|හැඳුනුම්පත්\s*අංකය|"
+    r"கடவுச்சொல்|ரகசிய\s*எண்|கணக்கு\s*எண்|அடையாள\s*அட்டை\s*எண்)"
+    r"\s*(?:[:=]|என்பது|is)?\s*\S+",
     re.IGNORECASE,
 )
 _SENSITIVE_CONTEXT = re.compile(
     r"\b(?:my\s+)?(?:nic|national\s+identity\s+card|passport|bank\s+account|account\s+number|"
     r"identity\s+document|login\s+details|medical\s+record)\b.{0,40}\b(?:is|:|number|no\.?|"
     r"says|shows|contains|reads)\b",
+    re.IGNORECASE,
+)
+_PRIVATE_DOCUMENT_VALUE = re.compile(
+    r"\b(?:bank\s+account|account\s+number|identity\s+document|medical\s+record|"
+    r"passport\s+(?:number|no)|nic)\s*[:=]\s*\S+",
     re.IGNORECASE,
 )
 _UNSUPPORTED_BIDI_CONTROLS = frozenset(
@@ -118,13 +132,22 @@ def inspect_ai_question(
         return _deny(AIPrivacyReason.EMPTY, language)
     if len(normalized) > maximum_length:
         return _deny(AIPrivacyReason.TOO_LONG, language)
-    if _CREDENTIAL.search(normalized):
+    if _CREDENTIAL.search(normalized) or _LOCAL_PRIVATE_VALUE.search(normalized):
         return _deny(AIPrivacyReason.CREDENTIAL, language)
-    if _EMAIL.search(normalized) or _SL_PHONE.search(normalized):
+    if (
+        _EMAIL.search(normalized)
+        or _SL_PHONE.search(normalized)
+        or _SL_FIXED_PHONE.search(normalized)
+    ):
         return _deny(AIPrivacyReason.CONTACT_DETAIL, language)
-    if _OLD_NIC.search(normalized) or _NEW_NIC.search(normalized) or _PASSPORT.search(normalized):
+    if (
+        _OLD_NIC.search(normalized)
+        or _NEW_NIC.search(normalized)
+        or _SPACED_NIC.search(normalized)
+        or _PASSPORT.search(normalized)
+    ):
         return _deny(AIPrivacyReason.SENSITIVE_IDENTIFIER, language)
-    if _SENSITIVE_CONTEXT.search(normalized):
+    if _SENSITIVE_CONTEXT.search(normalized) or _PRIVATE_DOCUMENT_VALUE.search(normalized):
         return _deny(AIPrivacyReason.SENSITIVE_ACCOUNT_OR_DOCUMENT, language)
     return AIPrivacyDecision(
         allowed=True,

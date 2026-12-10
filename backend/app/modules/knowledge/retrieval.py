@@ -29,6 +29,28 @@ from app.shared.schemas.domain import DomainModel, PositiveVersion, SupportedLan
 MAX_RESULT_COUNT = 10
 MAX_EXCERPT_LENGTH = 1000
 MAX_TOTAL_EXCERPT_LENGTH = 4000
+_GENERIC_QUERY_TOKENS = frozenset(
+    {
+        "a",
+        "an",
+        "the",
+        "is",
+        "are",
+        "no",
+        "of",
+        "for",
+        "to",
+        "with",
+        "and",
+        "i",
+        "my",
+        "me",
+        "how",
+        "do",
+        "about",
+        "please",
+    }
+)
 StableResultIdentifier = Annotated[
     str,
     StringConstraints(strict=True, min_length=3, max_length=192, pattern=r"^[a-z0-9][a-z0-9_-]*$"),
@@ -175,7 +197,7 @@ class MultilingualRetrievalEngine:
 
     def _query_forms(self, query: str) -> tuple[str, ...]:
         normalized = normalize_text(query)
-        if not normalized:
+        if not normalized or not set(tokenize(normalized)) - _GENERIC_QUERY_TOKENS:
             return ()
         forms = {normalized}
         for alias, expansions in self._aliases.items():
@@ -270,10 +292,10 @@ class MultilingualRetrievalEngine:
         )
         content_score = _content_score(query_forms, candidate.content)
         score += content_score
-        if candidate.content_language is request.requested_language:
-            score += 25
         if score == 0:
             return None
+        if candidate.content_language is request.requested_language:
+            score += 25
         return RetrievalHit(
             record_type="catalogue",
             record_id=candidate.service_id,
@@ -334,7 +356,9 @@ def _field_score(
     normalized_keywords = tuple(normalize_text(value) for value in keywords if value)
     normalized_metadata = tuple(normalize_text(value) for value in metadata if value)
     score = 0
-    query_tokens = {token for form in query_forms for token in tokenize(form)}
+    query_tokens = {
+        token for form in query_forms for token in tokenize(form)
+    } - _GENERIC_QUERY_TOKENS
     for form in query_forms:
         if form in normalized_titles:
             score = max(score, 120)
@@ -364,7 +388,9 @@ def _content_score(query_forms: tuple[str, ...], content: str) -> int:
             score = max(score, 80)
         elif form in normalized_content:
             score = max(score, 55)
-    query_tokens = {token for form in query_forms for token in tokenize(form)}
+    query_tokens = {
+        token for form in query_forms for token in tokenize(form)
+    } - _GENERIC_QUERY_TOKENS
     content_tokens = set(tokenize(normalized_content))
     if query_tokens:
         score = max(score, min(32, len(query_tokens & content_tokens) * 8))

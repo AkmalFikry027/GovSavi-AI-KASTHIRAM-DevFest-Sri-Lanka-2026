@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     gemini_model: str | None = None
     gemini_auth_mode: Literal["api_key", "vertex_ai"] = "api_key"
     ai_provider_enabled: bool = Field(default=False)
+    ai_synthetic_demo_enabled: bool = Field(default=False)
     ai_max_question_length: int = Field(default=2000, ge=1, le=2000)
     ai_max_retrieved_segments: int = Field(default=5, ge=1, le=5)
     ai_max_context_characters: int = Field(default=12000, ge=1, le=12000)
@@ -208,6 +209,13 @@ class Settings(BaseSettings):
         if self.allow_real_government_submissions or self.allow_real_identity_verification:
             raise ValueError(
                 "Real government submissions and identity verification are not authorized"
+            )
+
+        if self.ai_synthetic_demo_enabled and (
+            self.app_env not in {"development", "testing"} or not self.demo_mode
+        ):
+            raise ValueError(
+                "AI_SYNTHETIC_DEMO_ENABLED requires development/testing and DEMO_MODE=true"
             )
 
         for name, value in (

@@ -38,6 +38,38 @@ from tests.unit.test_knowledge_models import official_record
 NOW = datetime(2026, 6, 1, tzinfo=UTC)
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("query", ["no", "the", "is", "my", "no unrelated phrase"])
+async def test_generic_word_overlap_is_not_evidence(query: str) -> None:
+    result = await _engine(get_demo_knowledge_documents()).retrieve(
+        RetrievalRequest(
+            query=query,
+            requested_language=SupportedLanguage.ENGLISH,
+            mode=RetrievalMode.SYNTHETIC_DEMO,
+            demo_context=True,
+        )
+    )
+    assert result.status is RetrievalStatus.INSUFFICIENT_INFORMATION
+    assert result.hits == ()
+
+
+@pytest.mark.asyncio
+async def test_catalogue_language_bonus_cannot_create_relevance() -> None:
+    safety = _safety(demo_mode=True)
+    result = await _engine(
+        [], catalogue=CatalogueAdapter(_synthetic_passport_catalogue(), safety)
+    ).retrieve(
+        RetrievalRequest(
+            query="unrelated botanical question",
+            requested_language=SupportedLanguage.ENGLISH,
+            mode=RetrievalMode.SYNTHETIC_DEMO,
+            demo_context=True,
+            service_id="srv_synthetic_passport_example",
+        )
+    )
+    assert result.hits == ()
+
+
 def _safety(*, demo_mode: bool) -> SafetyPolicy:
     return SafetyPolicy(Settings(_env_file=None, app_env="development", demo_mode=demo_mode))
 

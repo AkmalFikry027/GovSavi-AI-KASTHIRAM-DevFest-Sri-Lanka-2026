@@ -422,6 +422,8 @@ async def test_provider_disabled_by_default_does_not_invoke_fake() -> None:
         _request(), context=AssistantExecutionContext(AuthorizationContext.guest())
     )
     assert result.status is AssistantStatus.PROVIDER_UNAVAILABLE
+    assert result.citations == ()
+    assert record.segments[0].content not in result.answer
     assert provider.calls == []
 
 

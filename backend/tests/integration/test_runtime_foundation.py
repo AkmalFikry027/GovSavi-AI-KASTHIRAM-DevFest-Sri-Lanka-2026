@@ -137,6 +137,10 @@ def test_openapi_lists_health_step_eleven_and_catalogue_routes() -> None:
         "/api/v1/services/{service_id}",
         "/api/v1/departments",
         "/api/v1/departments/{department_id}",
+        "/api/v1/assistant/answers",
+        "/api/v1/life-navigator/events",
+        "/api/v1/life-navigator/events/{event_id}",
+        "/api/v1/life-navigator/detect",
     }
     assert set(paths["/api/v1/accounts/me"]) == {"get", "post"}
     assert set(paths["/api/v1/accounts/me/profile"]) == {"patch"}
@@ -149,6 +153,10 @@ def test_openapi_lists_health_step_eleven_and_catalogue_routes() -> None:
     assert set(paths["/api/v1/services/{service_id}"]) == {"get"}
     assert set(paths["/api/v1/departments"]) == {"get"}
     assert set(paths["/api/v1/departments/{department_id}"]) == {"get"}
+    assert set(paths["/api/v1/assistant/answers"]) == {"post"}
+    assert set(paths["/api/v1/life-navigator/events"]) == {"get"}
+    assert set(paths["/api/v1/life-navigator/events/{event_id}"]) == {"get"}
+    assert set(paths["/api/v1/life-navigator/detect"]) == {"post"}
 
 
 def test_mounted_health_route_logs_its_full_safe_template(

@@ -266,37 +266,55 @@ class AssistantService:
                 )
 
             if not self._settings.ai_provider_enabled:
-                outcome = "provider_disabled"
-                return _response(
-                    AssistantStatus.PROVIDER_UNAVAILABLE,
-                    request.preferred_language,
-                    _PROVIDER_UNAVAILABLE[request.preferred_language],
+                if context.retrieval_mode is not RetrievalMode.SYNTHETIC_DEMO:
+                    outcome = "provider_disabled"
+                    return _provider_failure(request.preferred_language)
+                # The deterministic path returns only bounded retrieved excerpts and their
+                # existing citation references. It is not represented as Gemini generation.
+                outcome = "deterministic_answer"
+                raw = json.dumps(
+                    {
+                        "answer": "\n\n".join(source.excerpt for source in bundle.sources),
+                        "language": request.preferred_language.value,
+                        "citations": [
+                            {
+                                "citation_id": source.citation_id,
+                                "segment_id": source.provider_segment_ref,
+                                "content_version": source.content_version,
+                            }
+                            for source in bundle.sources
+                        ],
+                        "limitations": [_GENERAL_LIMITATION[request.preferred_language]],
+                    },
+                    ensure_ascii=False,
+                    separators=(",", ":"),
                 )
-            try:
-                raw = await asyncio.wait_for(
-                    self._invoke_provider(bundle.prompt),
-                    timeout=self._settings.ai_provider_timeout_seconds,
-                )
-                invocations += 1
-            except TransientProviderError:
-                invocations += 1
-                if self._settings.ai_transient_retry_count:
-                    try:
-                        raw = await asyncio.wait_for(
-                            self._invoke_provider(bundle.prompt),
-                            timeout=self._settings.ai_provider_timeout_seconds,
-                        )
-                        invocations += 1
-                    except Exception:
+            else:
+                try:
+                    raw = await asyncio.wait_for(
+                        self._invoke_provider(bundle.prompt),
+                        timeout=self._settings.ai_provider_timeout_seconds,
+                    )
+                    invocations += 1
+                except TransientProviderError:
+                    invocations += 1
+                    if self._settings.ai_transient_retry_count:
+                        try:
+                            raw = await asyncio.wait_for(
+                                self._invoke_provider(bundle.prompt),
+                                timeout=self._settings.ai_provider_timeout_seconds,
+                            )
+                            invocations += 1
+                        except Exception:
+                            outcome = "provider_unavailable"
+                            return _provider_failure(request.preferred_language)
+                    else:
                         outcome = "provider_unavailable"
                         return _provider_failure(request.preferred_language)
-                else:
+                except (TimeoutError, ProviderUnavailableError):
+                    invocations += 1
                     outcome = "provider_unavailable"
                     return _provider_failure(request.preferred_language)
-            except (TimeoutError, ProviderUnavailableError):
-                invocations += 1
-                outcome = "provider_unavailable"
-                return _provider_failure(request.preferred_language)
 
             try:
                 if len(raw) > self._settings.ai_max_answer_length + 4000:
