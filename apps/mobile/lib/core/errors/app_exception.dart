@@ -38,7 +38,7 @@ class ApiErrorDetail {
     final rawLocation = json['location'];
     final location = switch (rawLocation) {
       String value => value,
-      List values => values
+      List<dynamic> values => values
           .where((value) => value is String || value is int)
           .map((value) => value.toString())
           .join('.'),
