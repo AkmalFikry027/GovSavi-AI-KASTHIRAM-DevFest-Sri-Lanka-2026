@@ -169,10 +169,7 @@ Future<void> _openLifeNavigatorFromHome(WidgetTester tester) async {
 Future<void> _scrollLifeNavigatorTo(WidgetTester tester, Finder target) async {
   final scrollView = find.byType(CustomScrollView).first;
   for (var attempt = 0; attempt < 12; attempt++) {
-    await tester.drag(
-      scrollView,
-      const Offset(0, 500),
-    );
+    await tester.drag(scrollView, const Offset(0, 500));
     await tester.pumpAndSettle();
   }
 
@@ -180,7 +177,8 @@ Future<void> _scrollLifeNavigatorTo(WidgetTester tester, Finder target) async {
   for (var attempt = 0; attempt < 12; attempt++) {
     if (target.evaluate().isNotEmpty) {
       final targetRect = tester.getRect(target.first);
-      if (targetRect.top >= viewport.top && targetRect.bottom <= viewport.bottom) {
+      if (targetRect.top >= viewport.top &&
+          targetRect.bottom <= viewport.bottom) {
         return;
       }
     }
@@ -387,6 +385,10 @@ void main() {
     );
     await tester.tap(retryFinder);
     await tester.pumpAndSettle();
+    await _scrollLifeNavigatorTo(
+      tester,
+      find.text('Issuance of Certified Copy of Birth Certificate'),
+    );
     expect(
       find.text('Issuance of Certified Copy of Birth Certificate'),
       findsOneWidget,

@@ -187,10 +187,10 @@ void main() {
     test('listEvents and getGuidanceForEvent parse responses and map errors',
         () async {
       final requestedUris = <Uri>[];
+      var eventListRequests = 0;
       final mockClient = MockClient((request) async {
         requestedUris.add(request.url);
-        if (request.method == 'GET' &&
-            request.url.pathSegments.last == 'events') {
+        if (request.method == 'GET' && eventListRequests++ == 0) {
           return http.Response(
             jsonEncode({
               'items': [
