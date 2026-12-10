@@ -16,6 +16,8 @@ GovSavi reverses this responsibility: instead of asking citizens to adapt to com
 
 This project retains a voice-first application assistant, reusable form engine, and practical government service modules, while expanding the product vision around accessibility, inclusion, and real-world service completion.
 
+> **Implementation status:** The current backend provides a minimal FastAPI application and health endpoint, with locally verified container targets. Flutter initialization, Firebase/Firestore integration, authentication, Gemini integration, and citizen service workflows are not implemented. Feature and architecture descriptions below express product direction, not shipped capabilities.
+
 ## The Problem
 
 Digital government platforms commonly expect citizens to:
@@ -78,7 +80,7 @@ The exact service catalog can be expanded by the project team, but the recommend
 | Version control | Git and GitHub |
 | Mobile application | Flutter |
 | Frontend language | Dart |
-| Backend | Python and FastAPI |
+| Backend | Python 3.12 and FastAPI |
 | API communication | REST API |
 | AI reasoning | Google Gemini API |
 | AI orchestration | Gemini function calling |
@@ -153,13 +155,12 @@ GovSavi should use a controlled retrieval approach rather than relying on genera
 
 ## Repository Structure
 
-The repository structure may evolve during development. A recommended layout is:
+The repository is organized by application and supporting services:
 
 ```text
 .
-├── frontend/                 # Flutter mobile application
+├── apps/mobile/              # Flutter mobile application
 ├── backend/                  # FastAPI services
-├── knowledge/                # Reviewed public knowledge content
 ├── docs/                     # Architecture and product documentation
 ├── .github/workflows/        # CI/CD automation
 └── README.md
@@ -167,35 +168,47 @@ The repository structure may evolve during development. A recommended layout is:
 
 ## Getting Started
 
-Project setup instructions will depend on the finalized application folders and environment configuration. The general prerequisites are:
+The backend's Docker Compose workflow is documented below. Flutter development remains a separate native workflow. The general prerequisites are:
 
+- Docker Desktop with Linux containers (recommended for backend work)
 - Flutter SDK
 - Dart SDK
-- Python 3.11 or newer
+- Python 3.12 for the optional native backend workflow
 - A Firebase project
 - Google Cloud credentials
 - A Gemini API key
 - Git and GitHub
 
-> Keep secrets such as API keys and service-account credentials outside source control. Use local environment files and CI/CD secrets.
+Firebase, Google Cloud, and Gemini credentials are needed only for workflows that integrate those services, not for the local backend health and test checks. Keep secrets such as API keys and service-account credentials outside source control.
 
 ### Backend
 
-A conventional FastAPI setup will follow this pattern:
+The backend is a Python 3.12 FastAPI service. Docker Compose is the recommended local workflow; from the repository root:
 
 ```bash
-cd backend
-python -m venv .venv
+docker compose config --quiet
+docker compose up --build
 ```
 
-Activate the virtual environment, install dependencies, configure environment variables, and run the FastAPI development server.
+In another terminal, run the checks in the development container:
 
-### Frontend
+```bash
+docker compose run --rm backend python -m pip check
+docker compose run --rm backend python -m pytest -q
+docker compose run --rm backend python -m ruff check .
+docker compose run --rm backend python -m ruff format --check .
+docker compose run --rm backend python -m mypy app
+docker compose run --rm backend python -m pip_audit --strict --desc on
+```
+
+The Compose service publishes only to localhost. See [Docker setup](docs/development/docker-setup.md) and [container security status](docs/security/container-security.md) for the pinned Linux base image, architecture notes, and verification limits. Local health and test checks do not require Firebase, Firestore, Gemini, or credentials.
+
+### Mobile application
 
 A conventional Flutter setup will follow this pattern:
 
 ```bash
-cd frontend
+cd apps/mobile
 flutter pub get
 flutter run
 ```
@@ -217,14 +230,13 @@ Example frontend configuration should be stored using the platform's secure and 
 ### Backend
 
 ```bash
-cd backend
-pytest
+docker compose run --rm backend python -m pytest -q
 ```
 
-### Frontend
+### Mobile application
 
 ```bash
-cd frontend
+cd apps/mobile
 flutter test
 ```
 

@@ -1,0 +1,81 @@
+# ==============================================================================
+# GovSavi Backend — Development Tooling Configuration
+# ==============================================================================
+# Dependency declarations live exclusively in `requirements.txt` and
+# `requirements-dev.txt` and are intentionally NOT duplicated here.
+# Target Python version: 3.12
+# ==============================================================================
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = [
+    ".venv",
+    ".venv-backup",
+    "venv",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    "build",
+    "dist",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # isort (import sorting)
+    "B",   # flake8-bugbear (basic bug detection)
+    "UP",  # pyupgrade (Python 3.12 idioms)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+# Explicit fixture event-loop policy to prevent PytestDeprecationWarning.
+asyncio_default_fixture_loop_scope = "function"
+norecursedirs = [
+    ".venv",
+    ".venv-backup",
+    "venv",
+    "__pycache__",
+    ".git",
+]
+markers = [
+    "unit: Pure unit tests with no external dependencies",
+    "integration: Emulator-backed integration tests",
+    "security: Authorization, identity boundary, fraud, and AI safety tests",
+    "privacy: Consent, data minimization, retention, and deletion tests",
+]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "."
+warn_return_any = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+check_untyped_defs = true
+no_implicit_optional = true
+exclude = [
+    "^\\.venv/",
+    "^\\.venv-backup/",
+    "^venv/",
+    "^__pycache__/",
+    "^\\.pytest_cache/",
+    "^\\.mypy_cache/",
+    "^\\.ruff_cache/",
+    "^build/",
+    "^dist/",
+]

@@ -22,9 +22,225 @@ jobs:
   scaffold-validation:
     name: Validate repository scaffold
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Validate required directories and placeholders
         run: bash scripts/validate_scaffold.sh
+
+  flutter-mobile:
+    name: Flutter mobile validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17 for Android Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.2'
+
+      - name: Configure Flutter Android JDK
+        run: flutter config --jdk-dir "$JAVA_HOME"
+
+      - name: Report Flutter and Dart versions
+        run: flutter --version
+
+      - name: Resolve mobile dependencies
+        working-directory: apps/mobile
+        run: flutter pub get
+
+      - name: Check Dart formatting
+        working-directory: apps/mobile
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze mobile source
+        working-directory: apps/mobile
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run mobile tests
+        working-directory: apps/mobile
+        run: flutter test
+
+      - name: Build Android debug APK
+        working-directory: apps/mobile
+        run: flutter build apk --debug
+
+  backend-container:
+    name: Backend container build, test, and security verification (AMD64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TRIVY_IMAGE: aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Test Trivy security gate policy with synthetic JSON fixtures
+        run: python3 .github/scripts/test_trivy_security_gate.py
+
+      # This runner validates AMD64 only; ARM64 is validated separately on Apple Silicon.
+      - name: Build hash-locked runtime and development images
+        run: |
+          docker build --platform linux/amd64 --progress=plain --target runtime -t govsavi-backend:ci-runtime backend
+          docker build --platform linux/amd64 --progress=plain --target development -t govsavi-backend:ci-development backend
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Verify dependency consistency in development image
+        run: docker run --rm --pull=never --platform linux/amd64 govsavi-backend:ci-development python -m pip check
+
+      - name: Run automated tests in development image
+        run: docker run --rm --pull=never --platform linux/amd64 govsavi-backend:ci-development python -m pytest -q
+
+      - name: Run Ruff linter in development image
+        run: docker run --rm --pull=never --platform linux/amd64 govsavi-backend:ci-development python -m ruff check .
+
+      - name: Verify Ruff formatting in development image
+        run: docker run --rm --pull=never --platform linux/amd64 govsavi-backend:ci-development python -m ruff format --check .
+
+      - name: Run Mypy in development image
+        run: docker run --rm --pull=never --platform linux/amd64 govsavi-backend:ci-development python -m mypy app
+
+      - name: Audit Python dependencies in development image
+        run: docker run --rm --pull=never --platform linux/amd64 govsavi-backend:ci-development python -m pip_audit --strict --desc on
+
+      - name: Start runtime container and verify non-root health endpoint
+        run: |
+          docker run -d --pull=never --platform linux/amd64 --name govsavi-ci-backend -p 127.0.0.1:8000:8000 govsavi-backend:ci-runtime
+
+          container_uid="$(docker exec govsavi-ci-backend id -u)"
+          container_gid="$(docker exec govsavi-ci-backend id -g)"
+          if [ "$container_uid" -ne 10001 ] || [ "$container_gid" -ne 10001 ]; then
+            echo "ERROR: Expected UID/GID 10001, got $container_uid:$container_gid" >&2
+            docker logs govsavi-ci-backend || true
+            exit 1
+          fi
+          echo "Verified non-root container UID/GID: $container_uid:$container_gid"
+
+          health_status=starting
+          for _ in $(seq 1 60); do
+            health_status="$(docker inspect --format '{{.State.Health.Status}}' govsavi-ci-backend)"
+            if [ "$health_status" = "healthy" ]; then
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$health_status" != "healthy" ]; then
+            echo "ERROR: Docker health did not become healthy (last status: $health_status)" >&2
+            docker logs govsavi-ci-backend || true
+            exit 1
+          fi
+
+          if ! curl --fail --silent --show-error --retry 5 --retry-connrefused --retry-delay 1 --retry-max-time 20 --connect-timeout 3 --max-time 5 -o /tmp/health.json http://127.0.0.1:8000/api/v1/health; then
+            docker logs govsavi-ci-backend || true
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          import json
+          with open("/tmp/health.json", encoding="utf-8") as fh:
+              payload = json.load(fh)
+          expected = {"status": "ok", "service": "GovSavi", "version": "0.1.0"}
+          if payload != expected:
+              raise SystemExit(f"Unexpected health payload: {payload!r} != {expected!r}")
+          print("Verified health payload:", payload)
+          PY
+
+          docker stop --time 10 govsavi-ci-backend
+          exit_code="$(docker inspect --format '{{.State.ExitCode}}' govsavi-ci-backend)"
+          if [ "$exit_code" -ne 0 ]; then
+            echo "ERROR: Runtime did not stop gracefully (exit code $exit_code)" >&2
+            docker logs govsavi-ci-backend || true
+            exit 1
+          fi
+          docker logs govsavi-ci-backend
+
+      - name: Prepare temporary security report directories
+        run: |
+          mkdir -p "$RUNNER_TEMP/govsavi-security" "$RUNNER_TEMP/trivy-cache"
+
+      - name: Pull digest-pinned Trivy scanner
+        run: docker pull --platform linux/amd64 "$TRIVY_IMAGE"
+
+      - name: Scan runtime image and save complete vulnerability report
+        run: |
+          docker run --rm --platform linux/amd64 \
+            --volume /var/run/docker.sock:/var/run/docker.sock \
+            --volume "$RUNNER_TEMP/govsavi-security:/reports" \
+            --volume "$RUNNER_TEMP/trivy-cache:/cache" \
+            --entrypoint trivy "$TRIVY_IMAGE" image \
+            --image-src docker \
+            --cache-dir /cache \
+            --scanners vuln \
+            --pkg-types os,library \
+            --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL \
+            --timeout 10m \
+            --exit-code 0 \
+            --format json \
+            --output /reports/trivy-runtime-amd64.json \
+            govsavi-backend:ci-runtime
+
+      - name: Generate CycloneDX SBOM without updating the scan database
+        run: |
+          docker run --rm --platform linux/amd64 \
+            --volume /var/run/docker.sock:/var/run/docker.sock \
+            --volume "$RUNNER_TEMP/govsavi-security:/reports" \
+            --volume "$RUNNER_TEMP/trivy-cache:/cache" \
+            --entrypoint trivy "$TRIVY_IMAGE" image \
+            --image-src docker \
+            --cache-dir /cache \
+            --skip-db-update \
+            --scanners vuln \
+            --format cyclonedx \
+            --output /reports/govsavi-runtime-amd64.cdx.json \
+            govsavi-backend:ci-runtime
+
+      - name: Validate CycloneDX SBOM
+        run: |
+          python3 - "$RUNNER_TEMP/govsavi-security/govsavi-runtime-amd64.cdx.json" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as sbom_file:
+              sbom = json.load(sbom_file)
+          if sbom.get("bomFormat") != "CycloneDX":
+              raise SystemExit("SBOM is not CycloneDX")
+          if not sbom.get("specVersion", "").startswith("1."):
+              raise SystemExit("SBOM has an unsupported CycloneDX specification version")
+          if not sbom.get("components"):
+              raise SystemExit("SBOM contains no components")
+          print(f"Validated CycloneDX {sbom['specVersion']} SBOM with {len(sbom['components'])} components.")
+          PY
+
+      - name: Enforce Trivy CRITICAL and fixable HIGH vulnerability gate
+        run: |
+          python3 .github/scripts/trivy_security_gate.py \
+            "$RUNNER_TEMP/govsavi-security/trivy-runtime-amd64.json"
+
+      - name: Retain scan report and SBOM
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: govsavi-container-security-amd64
+          path: ${{ runner.temp }}/govsavi-security/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Clean up verification container and images
+        if: always()
+        run: |
+          docker rm -f govsavi-ci-backend >/dev/null 2>&1 || true
+          docker rmi govsavi-backend:ci-runtime govsavi-backend:ci-development >/dev/null 2>&1 || true
