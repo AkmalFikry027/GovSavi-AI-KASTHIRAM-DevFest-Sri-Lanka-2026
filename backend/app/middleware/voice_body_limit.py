@@ -1,6 +1,7 @@
 """Bound AI request bodies before multipart or JSON parsing."""
 
 from typing import Any, cast
+
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.config import Settings
