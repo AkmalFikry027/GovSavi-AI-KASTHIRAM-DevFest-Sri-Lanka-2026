@@ -507,6 +507,7 @@ def test_production_settings_reject_unsafe_runtime_configuration() -> None:
             app_env="production",
             catalog_storage_backend="firestore",
             demo_mode=True,
+            ai_rate_limit_backend="firestore",
             firebase_project_id=SYNTHETIC_PROJECT,
             google_cloud_project=SYNTHETIC_PROJECT,
             google_cloud_location="asia-southeast1",

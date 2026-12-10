@@ -1,24 +1,28 @@
-import io
+"""Strict validation for bounded, synthetic-development WAV uploads."""
+
 import wave
-
-from fastapi import HTTPException
-
-
-SIGNATURES = {
-    "audio/wav": lambda b: b.startswith(b"RIFF") and b[8:12] == b"WAVE",
-    "audio/x-wav": lambda b: b.startswith(b"RIFF") and b[8:12] == b"WAVE",
-}
+from io import BytesIO
 
 
-def validate_audio(data: bytes, mime_type: str, max_seconds: int) -> None:
-    signature = SIGNATURES.get(mime_type)
-    if signature is None or not signature(data):
-        raise HTTPException(status_code=415, detail="Unsupported or invalid audio format")
+class InvalidAudioError(ValueError):
+    """Raised when uploaded audio is not a supported bounded WAV recording."""
+
+
+def validate_wav(data: bytes, *, max_duration_seconds: int) -> None:
+    """Validate the container and duration before any provider receives audio bytes."""
+    if not data or not data.startswith(b"RIFF") or data[8:12] != b"WAVE":
+        raise InvalidAudioError
     try:
-        with wave.open(io.BytesIO(data)) as audio:
-            if audio.getcomptype() != "NONE" or audio.getnframes() == 0:
-                raise HTTPException(status_code=415, detail="Invalid WAV recording")
-            if audio.getnframes() / audio.getframerate() > max_seconds:
-                raise HTTPException(status_code=413, detail="Recording is too long")
-    except (wave.Error, ZeroDivisionError, EOFError) as exc:
-        raise HTTPException(status_code=415, detail="Invalid WAV recording") from exc
+        with wave.open(BytesIO(data), "rb") as audio:
+            if (
+                audio.getcomptype() != "NONE"
+                or audio.getnchannels() not in {1, 2}
+                or audio.getsampwidth() != 2
+                or audio.getframerate() < 8000
+                or audio.getframerate() > 48000
+                or audio.getnframes() <= 0
+                or audio.getnframes() / audio.getframerate() > max_duration_seconds
+            ):
+                raise InvalidAudioError
+    except (wave.Error, EOFError, OSError):
+        raise InvalidAudioError from None

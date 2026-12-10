@@ -76,6 +76,33 @@ class GeminiProvider:
             except Exception:
                 raise ServiceUnavailableError() from None
 
+    async def transcribe_audio(self, audio: bytes) -> str:
+        """Transcribe consented audio through the app-scoped, lazy Gemini client."""
+        if self._settings.app_env == "testing":
+            raise ServiceUnavailableError()
+        try:
+            import asyncio
+
+            from google.genai import types
+
+            client = await asyncio.to_thread(self.get_client)
+            response = await client.aio.models.generate_content(
+                model=self.model,
+                contents=[
+                    "Transcribe the supplied audio verbatim. Return only the transcript.",
+                    types.Part.from_bytes(data=audio, mime_type="audio/wav"),
+                ],
+                config={"max_output_tokens": 1000},
+            )
+            transcript = getattr(response, "text", None)
+            if not isinstance(transcript, str) or not transcript.strip():
+                raise ServiceUnavailableError()
+            return transcript.strip()
+        except ServiceUnavailableError:
+            raise
+        except Exception:
+            raise ServiceUnavailableError() from None
+
     def close(self) -> None:
         """Close the provider-owned SDK client once, if it was initialized."""
         with self._client_lock:

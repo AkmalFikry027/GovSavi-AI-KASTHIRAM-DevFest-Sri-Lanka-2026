@@ -17,6 +17,7 @@ import 'package:govsavi_mobile/features/services/departments_screen.dart';
 import 'package:govsavi_mobile/features/services/service_detail_screen.dart';
 import 'package:govsavi_mobile/features/services/services_screen.dart';
 import 'package:govsavi_mobile/features/verification/simulated_identity_screen.dart';
+import 'package:govsavi_mobile/features/voice/voice_assistant_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -83,6 +84,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/account-security',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const AccountSecurityScreen(),
+      ),
+      GoRoute(
+        path: '/voice',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const VoiceAssistantScreen(),
       ),
       GoRoute(
         path: '/services/:serviceId',

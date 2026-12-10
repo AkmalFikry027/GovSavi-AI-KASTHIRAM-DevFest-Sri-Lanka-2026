@@ -1,9 +1,11 @@
+"""Keep WAV validation tests aligned with the strict upload validator."""
+
 import io
 import wave
 
-from fastapi import HTTPException
+import pytest
 
-from app.modules.voice.audio_validator import validate_audio
+from app.modules.voice.audio_validator import InvalidAudioError, validate_wav
 
 
 def make_wav(seconds: int = 1) -> bytes:
@@ -16,20 +18,12 @@ def make_wav(seconds: int = 1) -> bytes:
     return out.getvalue()
 
 
-def test_valid_wav_and_duration():
-    validate_audio(make_wav(), "audio/wav", max_seconds=30)
-    try:
-        validate_audio(make_wav(2), "audio/wav", max_seconds=1)
-    except HTTPException as exc:
-        assert exc.status_code == 413
-    else:
-        raise AssertionError("Expected duration rejection")
+def test_valid_wav_and_duration() -> None:
+    validate_wav(make_wav(), max_duration_seconds=30)
+    with pytest.raises(InvalidAudioError):
+        validate_wav(make_wav(2), max_duration_seconds=1)
 
 
-def test_rejects_claimed_wav_without_header():
-    try:
-        validate_audio(b"not audio", "audio/wav", max_seconds=30)
-    except HTTPException as exc:
-        assert exc.status_code == 415
-    else:
-        raise AssertionError("Expected invalid-format rejection")
+def test_rejects_claimed_wav_without_header() -> None:
+    with pytest.raises(InvalidAudioError):
+        validate_wav(b"not audio", max_duration_seconds=30)

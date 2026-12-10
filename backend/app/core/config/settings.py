@@ -54,6 +54,16 @@ class Settings(BaseSettings):
     ai_max_answer_length: int = Field(default=4000, ge=1, le=4000)
     ai_provider_timeout_seconds: int = Field(default=30, ge=1, le=30)
     ai_transient_retry_count: int = Field(default=1, ge=0, le=1)
+    ai_rate_limit_backend: Literal["memory", "firestore"] = "memory"
+    ai_requests_per_minute: int = Field(default=5, ge=1, le=60)
+    ai_global_requests_per_minute: int = Field(default=30, ge=1, le=600)
+    ai_daily_request_budget: int = Field(default=500, ge=1, le=10000)
+
+    voice_input_enabled: bool = False
+    voice_tts_enabled: bool = False
+    voice_rate_limit_backend: Literal["memory", "firestore"] = "memory"
+    voice_max_upload_size_mb: int = Field(default=5, ge=1, le=10)
+    voice_max_duration_seconds: int = Field(default=30, ge=1, le=60)
 
     allowed_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
     trusted_hosts: Annotated[list[str], NoDecode] = Field(default_factory=list)
@@ -195,6 +205,19 @@ class Settings(BaseSettings):
     def validate_environment_safety(self) -> Self:
         if self.app_env in {"staging", "production"} and self.app_debug:
             raise ValueError("APP_DEBUG must be false in staging and production")
+
+        if self.voice_tts_enabled:
+            raise ValueError("VOICE_TTS_ENABLED requires a consent and playback contract")
+
+        if self.app_env in {"staging", "production"} and self.ai_rate_limit_backend != "firestore":
+            raise ValueError("Assistant API requires shared rate limiting")
+
+        if (
+            self.app_env in {"staging", "production"}
+            and self.voice_input_enabled
+            and self.voice_rate_limit_backend != "firestore"
+        ):
+            raise ValueError("VOICE_INPUT_ENABLED requires shared rate limiting")
 
         if (
             self.firebase_project_id

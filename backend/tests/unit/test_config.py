@@ -29,6 +29,9 @@ SETTING_ENV_NAMES = (
     "GEMINI_API_KEY",
     "GEMINI_MODEL",
     "GEMINI_AUTH_MODE",
+    "AI_RATE_LIMIT_BACKEND",
+    "VOICE_INPUT_ENABLED",
+    "VOICE_RATE_LIMIT_BACKEND",
     "ALLOWED_ORIGINS",
     "TRUSTED_HOSTS",
     "MAX_UPLOAD_SIZE_MB",
@@ -52,6 +55,7 @@ def _set_valid_production_environment(
         "ALLOWED_ORIGINS": "https://govsavi.example",
         "TRUSTED_HOSTS": "govsavi.example",
         "GEMINI_AUTH_MODE": "vertex_ai",
+        "AI_RATE_LIMIT_BACKEND": "firestore",
         "DEMO_MODE": "false",
     }
     environment.update(overrides)
@@ -264,7 +268,7 @@ def test_synthetic_production_configuration_supports_adc_without_service_key(
 ) -> None:
     _set_valid_production_environment(monkeypatch)
 
-    settings = get_settings()
+    settings = Settings(_env_file=None)
 
     assert settings.app_env == "production"
     assert settings.google_application_credentials is None
