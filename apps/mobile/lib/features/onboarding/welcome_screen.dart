@@ -39,8 +39,11 @@ class WelcomeScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppConstants.spaceSm,
+                    runSpacing: AppConstants.spaceXs,
                     children: [
                       Text(
                         l10n.appTitle,
@@ -91,56 +94,68 @@ class WelcomeScreen extends ConsumerWidget {
             ),
           ),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(AppConstants.pagePadding),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: AppConstants.spaceMd),
-                  if (sessionExpired) ...[
-                    GovSaviStatusBadge.warning(
-                      label: l10n.authSessionExpired,
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppConstants.pagePadding),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: AppConstants.spaceMd),
+                          if (sessionExpired) ...[
+                            GovSaviStatusBadge.warning(
+                              label: l10n.authSessionExpired,
+                            ),
+                            const SizedBox(height: AppConstants.spaceMd),
+                          ],
+                          Wrap(
+                            spacing: AppConstants.spaceSm,
+                            runSpacing: AppConstants.spaceSm,
+                            children: [
+                              for (final lang in GovSaviLanguage.values)
+                                ChoiceChip(
+                                  label: Text(lang.nativeLabel),
+                                  selected: settings.language == lang,
+                                  onSelected: (_) {
+                                    ref
+                                        .read(accessibilitySettingsProvider
+                                            .notifier)
+                                        .setLanguage(lang);
+                                  },
+                                ),
+                            ],
+                          ),
+                          const Spacer(),
+                          GovSaviPrimaryButton(
+                            label: l10n.continueAsGuest,
+                            icon: Icons.explore_outlined,
+                            onPressed: () {
+                              ref
+                                  .read(authSessionProvider.notifier)
+                                  .continueAsGuest();
+                              context.go('/home');
+                            },
+                          ),
+                          const SizedBox(height: AppConstants.spaceMd),
+                          OutlinedButton.icon(
+                            onPressed: () => context.push('/sign-in'),
+                            icon: const Icon(Icons.login_rounded),
+                            label: Text(l10n.signIn),
+                          ),
+                          const SizedBox(height: AppConstants.spaceSm),
+                          TextButton.icon(
+                            onPressed: () => context.push('/accessibility'),
+                            icon: const Icon(Icons.accessibility_new_rounded),
+                            label: Text(l10n.accessibilityTitle),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: AppConstants.spaceMd),
-                  ],
-                  Wrap(
-                    spacing: AppConstants.spaceSm,
-                    runSpacing: AppConstants.spaceSm,
-                    children: [
-                      for (final lang in GovSaviLanguage.values)
-                        ChoiceChip(
-                          label: Text(lang.nativeLabel),
-                          selected: settings.language == lang,
-                          onSelected: (_) {
-                            ref
-                                .read(accessibilitySettingsProvider.notifier)
-                                .setLanguage(lang);
-                          },
-                        ),
-                    ],
                   ),
-                  const Spacer(),
-                  GovSaviPrimaryButton(
-                    label: l10n.continueAsGuest,
-                    icon: Icons.explore_outlined,
-                    onPressed: () {
-                      ref.read(authSessionProvider.notifier).continueAsGuest();
-                      context.go('/home');
-                    },
-                  ),
-                  const SizedBox(height: AppConstants.spaceMd),
-                  OutlinedButton.icon(
-                    onPressed: () => context.push('/sign-in'),
-                    icon: const Icon(Icons.login_rounded),
-                    label: Text(l10n.signIn),
-                  ),
-                  const SizedBox(height: AppConstants.spaceSm),
-                  TextButton.icon(
-                    onPressed: () => context.push('/accessibility'),
-                    icon: const Icon(Icons.accessibility_new_rounded),
-                    label: Text(l10n.accessibilityTitle),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

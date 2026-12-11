@@ -60,8 +60,11 @@ class HomeScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppConstants.spaceSm,
+                      runSpacing: AppConstants.spaceXs,
                       children: [
                         Text(
                           l10n.appTitle,
@@ -191,8 +194,11 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: AppConstants.spaceLg),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppConstants.spaceSm,
+                  runSpacing: AppConstants.spaceXs,
                   children: [
                     Text(
                       l10n.homeQuickCockpit,
@@ -246,8 +252,11 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: AppConstants.spaceLg),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppConstants.spaceSm,
+                  runSpacing: AppConstants.spaceXs,
                   children: [
                     Text(
                       l10n.homePopularServices,
@@ -519,8 +528,11 @@ class _RecentActivitySection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppConstants.spaceSm,
+          runSpacing: AppConstants.spaceXs,
           children: [
             Text(l10n.homeRecentActivity,
                 style: Theme.of(context).textTheme.titleLarge),
