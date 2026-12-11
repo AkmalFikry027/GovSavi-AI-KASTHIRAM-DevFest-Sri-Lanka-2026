@@ -7,7 +7,7 @@ class FirebaseRuntime {
 
   static const projectId = String.fromEnvironment(
     'FIREBASE_PROJECT_ID',
-    defaultValue: 'govsavi-d364e',
+    defaultValue: 'demo-govsavi',
   );
   static const _apiKey = String.fromEnvironment('FIREBASE_API_KEY');
   static const _appId = String.fromEnvironment('FIREBASE_APP_ID');
