@@ -261,5 +261,44 @@
   "cancel": "අවලංගු කරන්න",
   "continueAction": "ඉදිරියට",
   "applicationExpired": "කල් ඉකුත් වී ඇත",
-  "applicationUseLatest": "නවතම අනුවාදය භාවිතා කරන්න"
+  "applicationUseLatest": "නවතම අනුවාදය භාවිතා කරන්න",
+  "homeGreetingForName": "නැවත සාදරයෙන් පිළිගනිමු, {name}",
+  "@homeGreetingForName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSearchServices": "රාජ්‍ය සේවා සොයන්න",
+  "homeSavedJourneys": "ඔබේ සුරැකි ගමන්",
+  "homeRecentActivity": "මෑත ක්‍රියාකාරකම්",
+  "homeNoSavedJourneys": "තවම ගමන් කිසිවක් සුරැකී නැත.",
+  "homeNoRecentActivity": "ඔබේ මෑත කෙටුම්පත් සහ අයදුම්පත් යාවත්කාලීන මෙහි පෙන්වනු ඇත.",
+  "homeSignInForPersonalized": "ඔබේ සුරැකි ගමන් සහ ක්‍රියාකාරකම් බැලීමට පිවිසෙන්න.",
+  "servicesFilterDepartment": "දෙපාර්තමේන්තුව අනුව පෙරන්න",
+  "servicesAllDepartments": "සියලු දෙපාර්තමේන්තු",
+  "servicesBrowseDepartment": "දෙපාර්තමේන්තු සේවා බලන්න",
+  "servicesOfflineCache": "අන්තර්ජාලය නොමැති පිටපත · අවසන් වරට ලබාගත් පොදු සේවා දත්ත",
+  "serviceDetailOfficialReferences": "නිල රාජ්‍ය මූලාශ්‍ර",
+  "serviceDetailOpenReference": "නිල මූලාශ්‍රය විවෘත කරන්න",
+  "serviceDetailLinkUnavailable": "මෙම නිල සබැඳිය විවෘත කළ නොහැකි විය.",
+  "profileEdit": "පැතිකඩ සංස්කරණය කරන්න",
+  "profileDisplayName": "පෙන්වන නම",
+  "profileSave": "පැතිකඩ සුරකින්න",
+  "profileNameRequired": "පෙන්වන නමක් ඇතුළත් කරන්න.",
+  "profileSaved": "පැතිකඩ සුරකින ලදී.",
+  "voiceReadAnswer": "පිළිතුර හඬින් කියවන්න",
+  "voiceStopPlayback": "වාදනය නවත්වන්න",
+  "voicePlaybackUnavailable": "මෙම භාෂාව සඳහා නොබැඳි හඬක් මෙම උපාංගයේ ස්ථාපනය කර නැත.",
+  "remindersTitle": "උපාංග මතක් කිරීම්",
+  "remindersDeviceOnly": "මෙම මතක් කිරීම් මෙම උපාංගයේ පමණක් සුරැකී සහ සැලසුම් කර ඇත.",
+  "remindersSchedule": "මතක් කිරීමක් සැලසුම් කරන්න",
+  "remindersScheduleDescription": "ඔබේ GovSavi සේවා ප්‍රගතිය සමාලෝචනය කිරීමට මතක් කිරීමක් ලබාගන්න.",
+  "remindersDate": "මතක් කිරීමේ දිනය",
+  "remindersTime": "මතක් කිරීමේ වේලාව",
+  "remindersScheduled": "මෙම උපාංගයේ මතක් කිරීම සැලසුම් කරන ලදී.",
+  "remindersPermissionDenied": "මතක් කිරීමක් සැලසුම් කිරීමට දැනුම්දීම් අවසරය අවශ්‍යයි.",
+  "remindersPastDate": "අනාගත දිනයක් සහ වේලාවක් තෝරන්න.",
+  "remindersNoItems": "උපාංග මතක් කිරීම් කිසිවක් සැලසුම් කර නැත."
 }

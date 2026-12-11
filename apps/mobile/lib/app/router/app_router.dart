@@ -196,7 +196,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/services',
-                builder: (context, state) => const ServicesScreen(),
+                builder: (context, state) => ServicesScreen(
+                  initialQuery: state.uri.queryParameters['q'],
+                  initialDepartmentId:
+                      state.uri.queryParameters['departmentId'],
+                ),
               ),
             ],
           ),

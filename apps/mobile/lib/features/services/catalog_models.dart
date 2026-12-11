@@ -80,6 +80,8 @@ class Department {
     this.reviewDueDate,
     required this.selectedLanguage,
     required this.fallbackApplied,
+    this.isOfflineCopy = false,
+    this.cachedAt,
   });
 
   factory Department.fromJson(Map<String, dynamic> json) {
@@ -118,6 +120,32 @@ class Department {
   final String? reviewDueDate;
   final String selectedLanguage;
   final bool fallbackApplied;
+  final bool isOfflineCopy;
+  final DateTime? cachedAt;
+
+  Department copyWith({
+    bool? isOfflineCopy,
+    DateTime? cachedAt,
+  }) =>
+      Department(
+        departmentId: departmentId,
+        code: code,
+        name: name,
+        description: description,
+        contactEmail: contactEmail,
+        contactPhone: contactPhone,
+        officialWebsite: officialWebsite,
+        officeAddress: officeAddress,
+        sourceName: sourceName,
+        sourceUrl: sourceUrl,
+        verificationStatus: verificationStatus,
+        lastReviewedDate: lastReviewedDate,
+        reviewDueDate: reviewDueDate,
+        selectedLanguage: selectedLanguage,
+        fallbackApplied: fallbackApplied,
+        isOfflineCopy: isOfflineCopy ?? this.isOfflineCopy,
+        cachedAt: cachedAt ?? this.cachedAt,
+      );
 }
 
 @immutable
@@ -193,6 +221,8 @@ class ServiceListPage {
     required this.offset,
     required this.selectedLanguage,
     required this.fallbackApplied,
+    this.isOfflineCopy = false,
+    this.cachedAt,
   });
 
   factory ServiceListPage.fromJson(Map<String, dynamic> json) {
@@ -217,6 +247,25 @@ class ServiceListPage {
   final int offset;
   final String selectedLanguage;
   final bool fallbackApplied;
+  final bool isOfflineCopy;
+  final DateTime? cachedAt;
+
+  ServiceListPage copyWith({
+    List<ServiceSummary>? items,
+    int? total,
+    bool? isOfflineCopy,
+    DateTime? cachedAt,
+  }) =>
+      ServiceListPage(
+        items: items ?? this.items,
+        total: total ?? this.total,
+        limit: limit,
+        offset: offset,
+        selectedLanguage: selectedLanguage,
+        fallbackApplied: fallbackApplied,
+        isOfflineCopy: isOfflineCopy ?? this.isOfflineCopy,
+        cachedAt: cachedAt ?? this.cachedAt,
+      );
 }
 
 @immutable
@@ -365,6 +414,8 @@ class ServiceDetail {
     required this.sourceMetadata,
     required this.selectedLanguage,
     required this.fallbackApplied,
+    this.isOfflineCopy = false,
+    this.cachedAt,
   });
 
   factory ServiceDetail.fromJson(Map<String, dynamic> json) {
@@ -426,4 +477,32 @@ class ServiceDetail {
   final SourceMetadata sourceMetadata;
   final String selectedLanguage;
   final bool fallbackApplied;
+  final bool isOfflineCopy;
+  final DateTime? cachedAt;
+
+  ServiceDetail copyWith({
+    bool? isOfflineCopy,
+    DateTime? cachedAt,
+  }) =>
+      ServiceDetail(
+        serviceId: serviceId,
+        departmentId: departmentId,
+        department: department,
+        category: category,
+        title: title,
+        description: description,
+        eligibility: eligibility,
+        requiredDocuments: requiredDocuments,
+        applicationSteps: applicationSteps,
+        feeStructure: feeStructure,
+        processingTime: processingTime,
+        applicationMethods: applicationMethods,
+        officialUrl: officialUrl,
+        isDemo: isDemo,
+        sourceMetadata: sourceMetadata,
+        selectedLanguage: selectedLanguage,
+        fallbackApplied: fallbackApplied,
+        isOfflineCopy: isOfflineCopy ?? this.isOfflineCopy,
+        cachedAt: cachedAt ?? this.cachedAt,
+      );
 }

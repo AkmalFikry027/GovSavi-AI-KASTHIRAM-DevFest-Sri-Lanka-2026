@@ -4,12 +4,46 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
+def releaseProperties = new Properties()
+def releasePropertiesFile = rootProject.file("key.properties")
+if (releasePropertiesFile.isFile()) {
+    releasePropertiesFile.withInputStream { releaseProperties.load(it) }
+}
+
+def releaseSigningValue = { String propertyName, String environmentName ->
+    def environmentValue = providers.environmentVariable(environmentName).orNull
+    environmentValue?.trim() ? environmentValue.trim() : releaseProperties.getProperty(propertyName)
+}
+
+def releaseStoreFile = releaseSigningValue("storeFile", "GOVSAVI_RELEASE_KEYSTORE_PATH")
+def releaseStorePassword = releaseSigningValue("storePassword", "GOVSAVI_RELEASE_STORE_PASSWORD")
+def releaseKeyAlias = releaseSigningValue("keyAlias", "GOVSAVI_RELEASE_KEY_ALIAS")
+def releaseKeyPassword = releaseSigningValue("keyPassword", "GOVSAVI_RELEASE_KEY_PASSWORD")
+def releaseSigningConfigured =
+    releaseStoreFile?.trim() &&
+    releaseStorePassword?.trim() &&
+    releaseKeyAlias?.trim() &&
+    releaseKeyPassword?.trim() &&
+    rootProject.file(releaseStoreFile).isFile()
+
 android {
     namespace = "lk.govsavi.mobile"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
+    signingConfigs {
+        if (releaseSigningConfigured) {
+            release {
+                storeFile rootProject.file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
     compileOptions {
+        coreLibraryDesugaringEnabled true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -24,13 +58,34 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        multiDexEnabled true
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.debug
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.release
+            }
         }
     }
+}
+
+gradle.taskGraph.whenReady { taskGraph ->
+    def buildsReleaseArtifact = taskGraph.allTasks.any {
+        it.name in ["packageRelease", "bundleRelease"]
+    }
+    if (buildsReleaseArtifact && !releaseSigningConfigured) {
+        throw new GradleException(
+            "Release signing is not configured. Provide android/key.properties or the " +
+                "GOVSAVI_RELEASE_KEYSTORE_PATH, GOVSAVI_RELEASE_STORE_PASSWORD, " +
+                "GOVSAVI_RELEASE_KEY_ALIAS, and GOVSAVI_RELEASE_KEY_PASSWORD environment " +
+                "variables. Debug signing is not used for release artifacts."
+        )
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
 }
 
 flutter {

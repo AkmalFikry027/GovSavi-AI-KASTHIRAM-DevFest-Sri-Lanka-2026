@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:govsavi_mobile/features/accessibility/accessibility_settings.dart';
 import 'package:govsavi_mobile/features/authentication/auth_state.dart';
 import 'package:govsavi_mobile/features/authentication/firebase_auth_gateway.dart';
+import 'package:govsavi_mobile/features/voice/voice_playback_service.dart';
+import 'package:govsavi_mobile/l10n/app_localizations.dart';
 import 'package:govsavi_mobile/shared/providers/app_providers.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -29,8 +31,10 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
   bool _consent = false;
   bool _recording = false;
   bool _busy = false;
+  bool _speaking = false;
   String? _filePath;
   String? _error;
+  String? _playbackError;
   String? _answer;
   List<String> _sources = const [];
 
@@ -198,6 +202,43 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
     return (jsonDecode(body) as Map<String, dynamic>);
   }
 
+  Future<void> _playAnswer() async {
+    final answer = _answer;
+    if (answer == null || answer.trim().isEmpty || _speaking) return;
+    setState(() {
+      _speaking = true;
+      _playbackError = null;
+    });
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref.read(voicePlaybackServiceProvider).speak(
+            text: answer,
+            language: ref.read(accessibilitySettingsProvider).language.code,
+          );
+    } on VoicePlaybackUnavailableException {
+      if (mounted) {
+        setState(() => _playbackError = l10n.voicePlaybackUnavailable);
+      }
+    } on Exception {
+      if (mounted) setState(() => _playbackError = l10n.applicationError);
+    } finally {
+      if (mounted) setState(() => _speaking = false);
+    }
+  }
+
+  Future<void> _stopAnswer() async {
+    try {
+      await ref.read(voicePlaybackServiceProvider).stop();
+    } on Exception {
+      if (mounted) {
+        setState(() =>
+            _playbackError = AppLocalizations.of(context).applicationError);
+      }
+    } finally {
+      if (mounted) setState(() => _speaking = false);
+    }
+  }
+
   Future<void> _confirm() async {
     final question = _transcript.text.trim();
     if (question.isEmpty || _busy) return;
@@ -216,6 +257,7 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
       final citations = result['citations'];
       setState(() {
         _answer = result['answer'] as String? ?? '';
+        _playbackError = null;
         _sources = citations is List
             ? citations
                 .whereType<Map<String, dynamic>>()
@@ -240,6 +282,7 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final authenticated = ref.watch(authSessionProvider).isAuthenticated;
     final enabled = ref.watch(appConfigProvider).voiceInputEnabled;
     return Scaffold(
@@ -341,8 +384,23 @@ class _VoiceAssistantScreenState extends ConsumerState<VoiceAssistantScreen> {
               _error!,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
-          if (_answer != null)
+          if (_answer != null) ...[
             Semantics(label: 'GovAI answer', child: Text(_answer!)),
+            FilledButton.tonalIcon(
+              onPressed: _speaking ? _stopAnswer : _playAnswer,
+              icon: Icon(
+                _speaking ? Icons.stop_rounded : Icons.volume_up_rounded,
+              ),
+              label: Text(
+                _speaking ? l10n.voiceStopPlayback : l10n.voiceReadAnswer,
+              ),
+            ),
+            if (_playbackError != null)
+              Text(
+                _playbackError!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+          ],
           for (final source in _sources) SelectableText('Source: $source'),
         ],
       ),
