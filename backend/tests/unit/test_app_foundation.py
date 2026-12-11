@@ -1,5 +1,8 @@
 """Unit tests for the minimal GovSavi FastAPI application foundation."""
 
+import json
+from pathlib import Path
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -99,6 +102,20 @@ def test_openapi_includes_versioned_health_endpoint(client: TestClient) -> None:
     openapi_spec = response.json()
     assert "/api/v1/health" in openapi_spec["paths"]
     assert "get" in openapi_spec["paths"]["/api/v1/health"]
+
+
+@pytest.mark.unit
+def test_live_openapi_matches_checked_in_versioned_contract(client: TestClient) -> None:
+    """Keep the committed Flutter contract in sync with the FastAPI schema."""
+    response = client.get("/openapi.json")
+    repository_root = Path(__file__).resolve().parents[3]
+    snapshot_path = repository_root / "docs" / "api" / "openapi-v1.json"
+    if not snapshot_path.is_file():
+        pytest.skip("OpenAPI snapshot is outside the isolated backend image build context")
+    snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+
+    assert response.status_code == 200
+    assert response.json() == snapshot
 
 
 @pytest.mark.unit

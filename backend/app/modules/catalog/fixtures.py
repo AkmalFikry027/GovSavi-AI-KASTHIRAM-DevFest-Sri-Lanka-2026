@@ -312,12 +312,9 @@ def get_demo_services() -> list[GovernmentService]:
                         ta="மூல பிறப்புச் சான்றிதழ்",
                     ),
                     description=MultilingualText(
-                        en=(
-                            "Certified copy issued within 3 months by the relevant Divisional "
-                            "Secretariat."
-                        ),
-                        si="අදාළ ප්‍රාදේශීය ලේකම් කාර්යාලය විසින් මාස 3ක් ඇතුළත නිකුත් කරන ලද සහතික කළ පිටපත.",
-                        ta="சம்பந்தப்பட்ட பிரதேச செயலகத்தினால் 3 மாதங்களுக்குள் வழங்கப்பட்ட சான்றளிக்கப்பட்ட பிரதி.",
+                        en="Original birth certificate and a photocopy.",
+                        si="මුල් උප්පැන්න සහතිකය සහ එහි ඡායා පිටපතක්.",
+                        ta="பிறப்புச் சான்றிதழின் மூலமும் ஒரு ஒளிநகலும்.",
                     ),
                     is_mandatory=True,
                     sample_available=True,
@@ -351,7 +348,12 @@ def get_demo_services() -> list[GovernmentService]:
                         en=(
                             "Complete the current passport application form and obtain the photo "
                             "studio acknowledgement."
-                        )
+                        ),
+                        si="වත්මන් විදේශ ගමන් බලපත්‍ර අයදුම්පත සම්පූර්ණ කර ඡායාරූප ශාලාවේ පිළිගැනීමේ පත්‍රය ලබාගන්න.",
+                        ta=(
+                            "தற்போதைய கடவுச்சீட்டு விண்ணப்பத்தைப் பூர்த்தி செய்து புகைப்பட நிலைய "
+                            "ஒப்புதல் சீட்டைப் பெறவும்."
+                        ),
                     ),
                 ),
                 ApplicationStep(
@@ -372,8 +374,24 @@ def get_demo_services() -> list[GovernmentService]:
                         en=(
                             "Submit the completed application at the Department head office, a "
                             "listed regional office, or a Sri Lankan mission. Pay the applicable "
-                            "normal or urgent fee."
-                        )
+                            "normal or urgent fee. Online submission is available only to people "
+                            "who have previously obtained a passport; check the Department site "
+                            "for current eligibility and appointment instructions."
+                        ),
+                        si=(
+                            "සම්පූර්ණ කළ අයදුම්පත දෙපාර්තමේන්තු ප්‍රධාන කාර්යාලයට, ලැයිස්තුගත "
+                            "ප්‍රාදේශීය කාර්යාලයකට හෝ ශ්‍රී ලංකා දූත මණ්ඩලයකට භාර දෙන්න. පෙර "
+                            "විදේශ ගමන් බලපත්‍රයක් ලබාගත් අයට පමණක් මාර්ගගත අයදුම් කිරීමේ "
+                            "පහසුකම ඇත; නවතම සුදුසුකම් සහ හමුවීම් උපදෙස් දෙපාර්තමේන්තු වෙබ් "
+                            "අඩවියෙන් බලන්න."
+                        ),
+                        ta=(
+                            "பூர்த்தி செய்த விண்ணப்பத்தை திணைக்களத் தலைமை அலுவலகம், பட்டியலிடப்பட்ட "
+                            "பிராந்திய அலுவலகம் அல்லது இலங்கைத் தூதரகத்தில் சமர்ப்பிக்கவும். முன்பு "
+                            "கடவுச்சீட்டு பெற்றவர்களுக்கு மட்டுமே இணையவழி விண்ணப்பம் கிடைக்கும்; "
+                            "தற்போதைய தகுதி மற்றும் சந்திப்பு வழிமுறைகளை திணைக்கள இணையதளத்தில் "
+                            "சரிபார்க்கவும்."
+                        ),
                     ),
                 ),
                 ApplicationStep(
@@ -382,9 +400,21 @@ def get_demo_services() -> list[GovernmentService]:
                     description=MultilingualText(
                         en=(
                             "The Department lists 30 working days for normal service and same-day "
-                            "service for urgent applications. Confirm the current collection "
+                            "same-day service for urgent applications. Online applicants should "
+                            "follow the current Department appointment and delivery instructions. "
+                            "Confirm the current collection "
                             "instructions when applying."
-                        )
+                        ),
+                        si=(
+                            "දෙපාර්තමේන්තුව සාමාන්‍ය සේවාව සඳහා වැඩ කරන දින 30ක් සහ හදිසි සේවාව "
+                            "සඳහා එදිනම සේවාවක් සඳහන් කරයි. මාර්ගගත අයදුම්කරුවන් වත්මන් "
+                            "හමුවීම් සහ බෙදාහැරීමේ උපදෙස් අනුගමනය කළ යුතුය."
+                        ),
+                        ta=(
+                            "திணைக்களம் வழமையான சேவைக்கு 30 வேலை நாட்களையும் அவசர சேவைக்கு அதே "
+                            "நாளையும் குறிப்பிடுகிறது. இணையவழி விண்ணப்பதாரர்கள் தற்போதைய சந்திப்பு "
+                            "மற்றும் விநியோக வழிமுறைகளைப் பின்பற்ற வேண்டும்."
+                        ),
                     ),
                 ),
             ],
@@ -406,17 +436,46 @@ def get_demo_services() -> list[GovernmentService]:
                             ta="ஒரு நாள் அவசர சேவைக் கட்டணம்",
                         ),
                         amount_lkr=20000.0,
+                        notes=MultilingualText(
+                            en=(
+                                "The Issue of Passports page lists LKR 20,000 for urgent office "
+                                "service; the online application guide lists a different urgent "
+                                "fee. Confirm the current fee for the chosen route."
+                            ),
+                            si=(
+                                "විදේශ ගමන් බලපත්‍ර නිකුත් කිරීමේ පිටුව කාර්යාල හදිසි සේවාවට "
+                                "රු. 20,000ක් සඳහන් කරයි; මාර්ගගත මාර්ගෝපදේශයේ වෙනත් හදිසි "
+                                "ගාස්තුවක් ඇත. තෝරාගත් ක්‍රමයට අදාළ වත්මන් ගාස්තුව තහවුරු කරන්න."
+                            ),
+                            ta=(
+                                "கடவுச்சீட்டு வழங்கல் பக்கம் அலுவலக அவசர சேவைக்கு ரூ. 20,000 எனக் "
+                                "குறிப்பிடுகிறது; இணையவழி வழிகாட்டியில் வேறு அவசரக் கட்டணம் உள்ளது. "
+                                "தேர்ந்தெடுத்த முறைக்கான தற்போதைய கட்டணத்தை உறுதிப்படுத்தவும்."
+                            ),
+                        ),
                     ),
                 ],
-                verification_status=FeeVerificationStatus.VERIFIED,
-                payment_methods=["cash", "bank_deposit", "online"],
+                verification_status=FeeVerificationStatus.UNVERIFIED,
+                payment_methods=[],
             ),
             processing_time=MultilingualText(
-                en="30 working days for Normal Service; 1 working day for Urgent One-Day Service.",
-                si="සාමාන්‍ය සේවාව සඳහා වැඩ කරන දින 30ක්; හදිසි එක්දින සේවාව සඳහා වැඩ කරන දින 1ක්.",
-                ta="வழமையான சேவைக்கு 30 வேலை நாட்கள்; ஒரு நாள் அவசர சேவைக்கு 1 வேலை நாள்.",
+                en=(
+                    "For applications submitted at a Department office, the Department lists "
+                    "30 working days for Normal Service and same-day service for Urgent Basis. "
+                    "Online processing and delivery follow separate current instructions."
+                ),
+                si=(
+                    "දෙපාර්තමේන්තු කාර්යාලයකට භාරදෙන අයදුම්පත් සඳහා සාමාන්‍ය සේවාවට වැඩ කරන "
+                    "දින 30ක් සහ හදිසි සේවාවට එදිනම සේවාවක් දෙපාර්තමේන්තුව සඳහන් කරයි. "
+                    "මාර්ගගත අයදුම්පත් සඳහා වෙනම වත්මන් උපදෙස් අදාළ වේ."
+                ),
+                ta=(
+                    "திணைக்கள அலுவலகத்தில் சமர்ப்பிக்கும் விண்ணப்பங்களுக்கு வழமையான சேவைக்கு "
+                    "30 வேலை நாட்களையும் அவசர சேவைக்கு அதே நாளையும் திணைக்களம் குறிப்பிடுகிறது. "
+                    "இணையவழி விண்ணப்பங்களுக்கு தனியான தற்போதைய வழிமுறைகள் பொருந்தும்."
+                ),
             ),
-            application_methods=["in_person"],
+            application_methods=["online", "in_person"],
             official_url="https://www.immigration.gov.lk/pages_e.php?id=8",
             search_keywords=[
                 "passport",
@@ -438,14 +497,19 @@ def get_demo_services() -> list[GovernmentService]:
             source_metadata=SourceMetadata(
                 source_name="Department of Immigration and Emigration — Issue of Passports",
                 source_url="https://www.immigration.gov.lk/pages_e.php?id=8",
-                last_reviewed_date="2026-12-08",
-                review_due_date="2027-03-08",
+                last_reviewed_date="2026-12-11",
+                review_due_date="2027-03-11",
                 verification_status=VerificationStatus.VERIFIED_OFFICIAL,
                 source_references=[
                     SourceReference(
                         title="Issue of Passports",
                         url="https://www.immigration.gov.lk/pages_e.php?id=8",
-                        accessed_date="2026-12-08",
+                        accessed_date="2026-12-11",
+                    ),
+                    SourceReference(
+                        title="Online passport submission eligibility and appointments",
+                        url="https://www.immigration.gov.lk/pages_e.php?id=65",
+                        accessed_date="2026-12-11",
                     ),
                 ],
                 disclaimer=(
@@ -453,8 +517,8 @@ def get_demo_services() -> list[GovernmentService]:
                     "a government service; confirm current requirements with the Department."
                 ),
             ),
-            record_version=2,
-            record_updated_date="2026-12-08",
+            record_version=3,
+            record_updated_date="2026-12-11",
         ),
         GovernmentService(
             service_id="srv_tin_registration",
@@ -552,8 +616,8 @@ def get_demo_services() -> list[GovernmentService]:
             source_metadata=SourceMetadata(
                 source_name="Inland Revenue Department — Registration overview",
                 source_url="https://www.ird.gov.lk/en/eServices/sitepages/Registration.aspx?menuid=180101",
-                last_reviewed_date="2026-12-08",
-                review_due_date="2027-03-08",
+                last_reviewed_date="2026-12-11",
+                review_due_date="2027-03-11",
                 verification_status=VerificationStatus.UNVERIFIED,
                 source_references=[
                     SourceReference(
@@ -931,17 +995,31 @@ def get_demo_services() -> list[GovernmentService]:
                     SourceReference(
                         title="Department of Pensions",
                         url="https://pensions.gov.lk/index.php/en/",
-                        accessed_date="2026-12-08",
+                        accessed_date="2026-12-11",
+                    ),
+                    SourceReference(
+                        title="Directing Applications for Pension (2015 circular)",
+                        url="https://pensions.gov.lk/images/pdf/3-2015-en.pdf",
+                        accessed_date="2026-12-11",
+                    ),
+                    SourceReference(
+                        title="Pension Instructions, Letter No. 08/2022",
+                        url="https://pensions.gov.lk/images/fupload/en_1714130871_Sp_08_2022_Eng.pdf",
+                        accessed_date="2026-12-11",
                     ),
                 ],
                 disclaimer=(
-                    "The Department site was confirmed, but the service requirements and "
-                    "procedure shown in this prototype were not verified. Confirm with the "
-                    "Department and employing authority."
+                    "Official Department material reviewed includes a 2015 direction for "
+                    "institutions to forward pension applications three months before retirement "
+                    "and 2022 post-approval interview guidance. These documents do not establish "
+                    "that every rule is current or applicable to every pension scheme. The "
+                    "prototype does not claim a verified citizen document checklist, fee, "
+                    "eligibility rule, or processing time; confirm requirements with the "
+                    "employing authority and Department."
                 ),
             ),
-            record_version=2,
-            record_updated_date="2026-12-08",
+            record_version=3,
+            record_updated_date="2026-12-11",
         ),
         # An unpublished service fixture for testing publication filter
         GovernmentService(

@@ -111,10 +111,10 @@ async def test_api_get_service_detail_success():
         assert data["department"]["department_id"] == "dept_immigration"
         assert "source_metadata" in data
         assert data["source_metadata"]["verification_status"] == "verified_official"
-        assert data["source_metadata"]["last_reviewed_date"] == "2026-12-08"
+        assert data["source_metadata"]["last_reviewed_date"] == "2026-12-11"
         assert data["source_metadata"]["source_references"]
         assert [step["step_number"] for step in data["application_steps"]] == [1, 2, 3, 4]
-        assert data["record_version"] == 2
+        assert data["record_version"] == 3
         assert len(data["required_documents"]) > 0
         assert len(data["eligibility"]) > 0
         assert data["fee_structure"]["is_free"] is False

@@ -214,3 +214,25 @@ Local verification cannot establish a successful GitHub run of this pending chan
 No remote workflow was triggered, no deployment performed, and no production risk
 acceptance made. Native AMD64, Windows, Cloud Run configuration, authorization/privacy
 controls and disposition of all remaining HIGH findings still require review.
+
+## Current Local Verification (2026-12-11)
+
+- Built the pinned AMD64 runtime target locally and scanned it with the pinned
+  Trivy 0.77.0 image and a freshly downloaded vulnerability database. The report
+  contains 190 findings: 47 HIGH, 55 MEDIUM, 70 LOW, 18 UNKNOWN, and 0 CRITICAL.
+- All 47 HIGH findings have no `FixedVersion`; the unchanged repository gate
+  passes while retaining the owner-risk-review requirement. Two LOW findings
+  list a fixed `login`/`passwd` version (`1:4.17.4-2+deb13u1`), but the configured
+  Debian repository did not offer that version. A trial pin failed the image
+  build and was reverted; no gate or package policy was weakened.
+- Strict `pip-audit` reports no known vulnerabilities after the ignored local
+  backend environment was aligned to the existing hash-locked pip 26.3 bootstrap.
+  `pip check` passes. No dependency lock changed.
+- Trivy secret scanning reports 0 findings in backend and infrastructure.
+  CycloneDX 1.7 SBOM generation completed with 143 components.
+- The rebuilt runtime returned HTTP 200 from `/api/v1/health` as UID 10001 under
+  a read-only filesystem, dropped capabilities, and `no-new-privileges`.
+
+These local results do not accept the remaining HIGH findings or establish
+production readiness. The scan JSON and SBOM were temporary local artifacts and
+were not committed.

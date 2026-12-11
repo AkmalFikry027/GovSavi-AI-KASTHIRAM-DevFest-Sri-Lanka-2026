@@ -62,10 +62,11 @@ async def test_get_service_detail(catalog_service: CatalogService):
     assert len(detail.eligibility) > 0
     assert detail.fee_structure is not None
     assert detail.fee_structure.is_free is False
+    assert detail.fee_structure.verification_status == "unverified"
     assert len(detail.fee_structure.fees) > 0
     assert [step.step_number for step in detail.application_steps] == [1, 2, 3, 4]
     assert detail.source_metadata.verification_status == "verified_official"
-    assert detail.source_metadata.last_reviewed_date == "2026-12-08"
+    assert detail.source_metadata.last_reviewed_date == "2026-12-11"
     assert detail.source_metadata.source_references
 
 

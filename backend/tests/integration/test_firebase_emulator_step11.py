@@ -330,12 +330,14 @@ def test_auth_emulator_http_requests_reject_unauthorized_malformed_and_cross_acc
 ):
     first_user = signup_emulator_user()
     second_user = signup_emulator_user()
+    third_user = signup_emulator_user()
     app = create_app(emulator_settings)
 
     with TestClient(app) as client:
         assert client.get("/api/v1/accounts/me").status_code == 401
         first_headers = {"Authorization": f"Bearer {first_user['idToken']}"}
         second_headers = {"Authorization": f"Bearer {second_user['idToken']}"}
+        third_headers = {"Authorization": f"Bearer {third_user['idToken']}"}
         first_init = client.post(
             "/api/v1/accounts/me",
             headers=first_headers,
@@ -346,8 +348,14 @@ def test_auth_emulator_http_requests_reject_unauthorized_malformed_and_cross_acc
             headers=second_headers,
             json={"preferred_language": "si", "preferred_display_name": "Synthetic Two"},
         )
+        third_init = client.post(
+            "/api/v1/accounts/me",
+            headers=third_headers,
+            json={"preferred_language": "en", "preferred_display_name": "Synthetic Three"},
+        )
         assert first_init.status_code == 201
         assert second_init.status_code == 201
+        assert third_init.status_code == 201
         first_id = first_init.json()["citizen_id"]
         second_id = second_init.json()["citizen_id"]
         assert first_id != second_id
@@ -363,22 +371,24 @@ def test_auth_emulator_http_requests_reject_unauthorized_malformed_and_cross_acc
 
         malformed = client.patch(
             "/api/v1/accounts/me/profile",
-            headers=first_headers,
+            headers=third_headers,
             json={"expected_version": "not-a-version", "preferred_language": "en"},
         )
         assert malformed.status_code == 422
         cross_account = client.patch(
             "/api/v1/accounts/me/profile",
-            headers=first_headers,
+            headers=second_headers,
             json={
                 "expected_version": 1,
                 "preferred_language": "ta",
-                "citizen_id": second_id,
+                "citizen_id": first_id,
             },
         )
         assert cross_account.status_code == 422
         first_read = client.get("/api/v1/accounts/me", headers=first_headers)
         second_read = client.get("/api/v1/accounts/me", headers=second_headers)
+        assert first_read.status_code == 200
+        assert second_read.status_code == 200
         assert first_read.json()["citizen_id"] == first_id
         assert second_read.json()["citizen_id"] == second_id
 

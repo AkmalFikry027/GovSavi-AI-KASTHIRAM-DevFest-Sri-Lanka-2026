@@ -33,7 +33,7 @@ async def test_preview_uses_published_service_steps_documents_and_provenance(
     )
 
     assert preview.persistent is False
-    assert preview.preview_id == "journey-preview:srv_passport_ordinary:v2:en"
+    assert preview.preview_id == "journey-preview:srv_passport_ordinary:v3:en"
     assert preview.service.service_id == "srv_passport_ordinary"
     assert [step.step_number for step in preview.steps] == [1, 2, 3, 4]
     assert preview.required_documents
