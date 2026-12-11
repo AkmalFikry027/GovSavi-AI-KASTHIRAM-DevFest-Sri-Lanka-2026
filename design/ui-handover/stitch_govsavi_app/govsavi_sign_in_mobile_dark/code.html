@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GovSavi — Sign In (Mobile · Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#075043',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#053C32',
+        'tint-light': '#F0F7F4',
+        'tint': '#DCEEE6',
+        'tint-alt': '#DFEEE8',
+        'gold-accent': '#D4A853',
+        'on-gold-accent': '#042F28',
+        'gold-text': '#8A6417',
+        'gold-tint': '#F7EDD3',
+        'background': '#FBF6EA',
+        'surface': '#FFFFFF',
+        'on-surface': '#0D1F1A',
+        'on-surface-variant': '#465C55',
+        'border': '#EADFC5',
+        'border-strong': '#CDB98C',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'dark-background': '#021D19',
+        'dark-surface': '#062A23',
+        'dark-raised': '#0B362D',
+        'dark-on-surface': '#ECF4F0',
+        'dark-on-surface-variant': '#A3B8B0',
+        'dark-primary': '#6CCFB0',
+        'dark-on-primary': '#03291F',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'nav': '26px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'page': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'section': '24px',
+        'touch-min': '48px',
+        'btn-height': '56px',
+      },
+      fontFamily: {
+        'display': ['"Google Sans"', 'sans-serif'],
+        'headline': ['"Google Sans"', 'sans-serif'],
+        'title': ['"Google Sans"', 'sans-serif'],
+        'body': ['"Google Sans"', 'sans-serif'],
+        'label': ['"Google Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Sinhala:wght@400;600;700&amp;family=Noto+Sans+Tamil:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-background text-dark-on-surface font-body">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto bg-gradient-to-b from-primary-dark to-dark-background px-page py-xl flex flex-col justify-between gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Brand & Title -->
+    <div class="flex flex-col gap-lg pt-md">
+      <div class="flex items-center gap-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAdVZwtcxAeyLLSdk0aE_WilvrzqTcOMb5tDfq6U-JL6eNuwD6AtGMrFhegkDVsK93GilzBXn1-Z0xN0wiFXtCwfuw58GrLwp2pa5elQOt-_UoW7AgMeN3v4Ks1A4hYPx3EG-Lk2Q3nPdr2p4TG9tpOoitPIAPdzwh-KVN5lDFAIzfjKE84MOsU9eP9YtOOXF-BdS0yQt2e8FUjVGX4Ywvzde3kClEsqGKp_GKP0IBAF5A6t9MxeZx4q12A" alt="GovSavi logo" class="h-9 w-auto object-contain bg-transparent border-0 shadow-none shrink-0">
+        <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">GovSavi</span>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface text-balance">Sign in to GovSavi</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-tint-light text-pretty">We will send a 6-digit code by SMS.</p>
+      </div>
+
+      <!-- Mobile Number Card -->
+      <div class="bg-dark-surface border border-dark-primary/20 text-dark-on-surface rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-lg flex flex-col gap-md">
+        <label for="mobile-input-dark" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Mobile number</label>
+        <div class="bg-dark-raised border-[1.5px] border-dark-primary/35 rounded-md px-md min-h-btn-height flex items-center gap-sm">
+          <span class="material-symbols-rounded text-2xl text-dark-primary shrink-0" aria-hidden="true">call</span>
+          <input id="mobile-input-dark" type="tel" inputmode="numeric" value="077 123 4567" class="w-full bg-transparent border-0 p-0 text-dark-on-surface font-title text-title-lg tabular-nums focus:ring-0">
+        </div>
+      </div>
+
+      <!-- Primary Gold Button -->
+      <button type="button" class="w-full min-h-btn-height px-6 rounded-full bg-gold-accent text-on-gold-accent shadow-[0_8px_24px_rgba(0,0,0,0.4)] inline-flex items-center justify-center gap-sm">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Send code</span>
+        <span class="material-symbols-rounded text-2xl" aria-hidden="true">arrow_forward</span>
+      </button>
+
+      <div class="flex justify-center">
+        <a href="#" class="min-h-touch-min px-md inline-flex items-center gap-xs text-dark-primary">
+          <span class="material-symbols-rounded text-xl" aria-hidden="true">translate</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm underline underline-offset-4">Change language</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom Note -->
+    <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-center text-pretty pb-sm">
+      New to GovSavi? Your account is created when you verify your number.
+    </p>
+
+  </main>
+
+
+</body></html>

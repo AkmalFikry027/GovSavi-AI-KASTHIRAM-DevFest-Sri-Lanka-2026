@@ -1,0 +1,24 @@
+# ==============================================================================
+# GovSavi Backend — Direct Runtime Dependencies (Pinned Baseline)
+# ==============================================================================
+# STATUS: DIRECT BASELINE PINNED (Owner-verified on macOS ARM64 / Python 3.12.5
+# with pip 26.3 on 2026-12-06).
+#
+# NOTE: This file pins direct runtime dependencies only; it is NOT a complete
+# transitive dependency lockfile with package hashes. Docker builds install from
+# the architecture-specific hashed lockfiles. Trixie images were verified
+# locally, but the selected Cloud Run target and production deployment remain
+# unverified.
+#
+# Do not add development/test tools, `pip`, or credentials to this file.
+# ==============================================================================
+
+fastapi==0.165.2
+uvicorn==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+firebase-admin==7.8.0
+google-genai==3.7.0
+httpx==0.28.1
+python-dotenv==1.2.4
+python-multipart==0.0.34

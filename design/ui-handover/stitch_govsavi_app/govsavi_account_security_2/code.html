@@ -1,0 +1,195 @@
+<!DOCTYPE html><html lang="ta"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GovSavi — கணக்கு பாதுகாப்பு மற்றும் தனியுரிமை (தமிழ்)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#075043',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#053C32',
+        'tint-light': '#F0F7F4',
+        'tint': '#DCEEE6',
+        'tint-alt': '#DFEEE8',
+        'gold-accent': '#D4A853',
+        'on-gold-accent': '#042F28',
+        'gold-text': '#8A6417',
+        'gold-tint': '#F7EDD3',
+        'background': '#FBF6EA',
+        'surface': '#FFFFFF',
+        'on-surface': '#0D1F1A',
+        'on-surface-variant': '#465C55',
+        'border': '#EADFC5',
+        'border-strong': '#CDB98C',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'dark-background': '#021D19',
+        'dark-surface': '#062A23',
+        'dark-raised': '#0B362D',
+        'dark-on-surface': '#ECF4F0',
+        'dark-on-surface-variant': '#A3B8B0',
+        'dark-primary': '#6CCFB0',
+        'dark-on-primary': '#03291F',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'nav': '26px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'page': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'section': '24px',
+        'touch-min': '48px',
+        'btn-height': '56px',
+      },
+      fontFamily: {
+        'display': ['"Google Sans"', 'sans-serif'],
+        'headline': ['"Google Sans"', 'sans-serif'],
+        'title': ['"Google Sans"', 'sans-serif'],
+        'body': ['"Google Sans"', 'sans-serif'],
+        'label': ['"Google Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Sinhala:wght@400;600;700&amp;family=Noto+Sans+Tamil:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-rounded { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="bg-gradient-to-b from-primary to-primary-dark text-on-primary px-page pt-lg pb-xl rounded-b-xl flex flex-col gap-md">
+      <div class="flex items-center justify-between gap-sm min-h-touch-min">
+        <a href="../govsavi-settings/Settings.html" class="min-w-[44px] min-h-[44px] rounded-full bg-primary-dark/60 border border-surface/20 inline-flex items-center justify-center text-on-primary" aria-label="அமைப்புகள்">
+          <span class="material-symbols-rounded text-2xl" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="inline-flex items-center gap-xs min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAdVZwtcxAeyLLSdk0aE_WilvrzqTcOMb5tDfq6U-JL6eNuwD6AtGMrFhegkDVsK93GilzBXn1-Z0xN0wiFXtCwfuw58GrLwp2pa5elQOt-_UoW7AgMeN3v4Ks1A4hYPx3EG-Lk2Q3nPdr2p4TG9tpOoitPIAPdzwh-KVN5lDFAIzfjKE84MOsU9eP9YtOOXF-BdS0yQt2e8FUjVGX4Ywvzde3kClEsqGKp_GKP0IBAF5A6t9MxeZx4q12A" alt="GovSavi சின்னம்" class="h-7 w-auto object-contain bg-transparent border-0 shadow-none shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-background whitespace-nowrap">பாதுகாப்பு &amp; தனியுரிமை</span>
+        </div>
+        <span class="w-[44px] shrink-0" aria-hidden="true"></span>
+      </div>
+      <div class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary">கணக்கு பாதுகாப்பு</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-tint-light">செயலில் உள்ள அமர்வுகள், குடிமகன் ஒப்புதல் மற்றும் கணக்கு நீக்கக் கோரிக்கைகளை நிர்வகிக்கவும்.</p>
+      </div>
+    </header>
+
+    <main class="px-page -mt-md pb-xl flex flex-col gap-md flex-1">
+      <section class="bg-surface border border-border rounded-xl p-md flex items-center justify-between gap-sm shadow-sm">
+        <div class="flex items-center gap-sm min-w-0">
+          <span class="material-symbols-rounded text-2xl text-primary shrink-0" aria-hidden="true">verified_user</span>
+          <div class="min-w-0">
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">சமீபத்திய சரிபார்ப்பு</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">அமர்வுகளை நீக்க அல்லது கணக்கை நீக்க முன் தேவை.</p>
+          </div>
+        </div>
+        <a href="../govsavi-signin-email-ta/SignInEmailTa.html" class="px-3 py-1.5 rounded-full bg-tint-light text-primary font-label text-label-sm shrink-0 whitespace-nowrap">மீண்டும் சரிபார்</a>
+      </section>
+
+      <section class="bg-surface border border-border rounded-xl p-md flex flex-col gap-sm shadow-sm">
+        <div class="flex items-center justify-between gap-sm">
+          <p data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">செயலில் உள்ள அமர்வுகள்</p>
+          <span class="px-2.5 py-0.5 rounded-full bg-tint-light text-primary font-label text-label-sm shrink-0 whitespace-nowrap">2 சாதனங்கள்</span>
+        </div>
+
+        <div class="bg-background border border-border rounded-lg p-sm flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-rounded text-xl text-primary shrink-0" aria-hidden="true">smartphone</span>
+            <div class="min-w-0">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Android · கொழும்பு</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">இந்தச் சாதனம் · இப்போது செயலில்</p>
+            </div>
+          </div>
+          <span class="text-success font-label text-label-sm shrink-0 whitespace-nowrap">தற்போது</span>
+        </div>
+
+        <div class="bg-background border border-border rounded-lg p-sm flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-rounded text-xl text-on-surface-variant shrink-0" aria-hidden="true">laptop_chromebook</span>
+            <div class="min-w-0">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Chrome · கண்டி</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">நேற்று உள்நுழைந்தது</p>
+            </div>
+          </div>
+          <button type="button" class="px-3 py-1.5 rounded-full bg-error/10 text-error font-label text-label-sm shrink-0 whitespace-nowrap">நீக்கு</button>
+        </div>
+      </section>
+
+      <section class="bg-surface border border-border rounded-xl p-md flex flex-col gap-sm shadow-sm">
+        <p data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">தனியுரிமை &amp; ஒப்புதல்</p>
+        <label class="flex items-center justify-between gap-sm min-h-touch-min">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">வாழ்க்கை வழிகாட்டி முன்னேற்றத்தைச் சேமி</span>
+          <input type="checkbox" checked class="rounded text-primary focus:ring-primary shrink-0">
+        </label>
+        <label class="flex items-center justify-between gap-sm min-h-touch-min">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">மாதிரி ஆவணத் தானியங்கி நிரப்பலை அனுமதி</span>
+          <input type="checkbox" checked class="rounded text-primary focus:ring-primary shrink-0">
+        </label>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          GovSavi ஒரு போட்டி முன்மாதிரி. உண்மையான இலங்கை அரசு துறைகளுக்குத் தனிப்பட்ட தரவு அனுப்பப்படாது.
+        </p>
+      </section>
+
+      <section class="bg-surface border border-error/30 rounded-xl p-md flex flex-col gap-sm shadow-sm">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-rounded text-2xl text-error shrink-0" aria-hidden="true">delete_forever</span>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">கணக்கு நீக்கக் கோரிக்கை</p>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          உங்கள் முன்மாதிரி கணக்கு மற்றும் சேமித்த பயணங்களை அகற்றக் கோரிக்கையைச் சமர்ப்பிக்கவும்.
+        </p>
+        <button type="button" class="w-full min-h-btn-height px-6 rounded-full bg-error text-on-error font-label text-label-lg inline-flex items-center justify-center gap-sm">
+          <span>நீக்கக் கோரிக்கையைச் சமர்ப்பி</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

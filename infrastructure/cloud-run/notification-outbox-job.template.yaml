@@ -1,0 +1,50 @@
+apiVersion: run.googleapis.com/v1
+kind: Job
+metadata:
+  name: govsavi-notification-outbox
+  namespace: "${PROJECT_NUMBER}"
+  labels:
+    cloud.googleapis.com/location: "${REGION}"
+spec:
+  template:
+    spec:
+      taskCount: 1
+      parallelism: 1
+      template:
+        spec:
+          serviceAccountName: "${RUNTIME_SERVICE_ACCOUNT}"
+          maxRetries: 0
+          timeoutSeconds: 300
+          containers:
+            - image: "${IMAGE_URI}"
+              command: ["python", "-m", "app.workers.notification_outbox"]
+              args: ["--once", "--batch-size", "50"]
+              env:
+                - name: APP_ENV
+                  value: staging
+                - name: FIREBASE_PROJECT_ID
+                  value: "${PROJECT_ID}"
+                - name: GOOGLE_CLOUD_PROJECT
+                  value: "${PROJECT_ID}"
+                - name: CATALOG_STORAGE_BACKEND
+                  value: firestore
+                - name: JOURNEY_STORAGE_BACKEND
+                  value: firestore
+                - name: DRAFT_STORAGE_BACKEND
+                  value: firestore
+                - name: AI_RATE_LIMIT_BACKEND
+                  value: firestore
+                - name: API_RATE_LIMIT_BACKEND
+                  value: firestore
+                - name: DEMO_MODE
+                  value: "true"
+                - name: AI_PROVIDER_ENABLED
+                  value: "false"
+                - name: ALLOW_REAL_GOVERNMENT_SUBMISSIONS
+                  value: "false"
+                - name: ALLOW_REAL_IDENTITY_VERIFICATION
+                  value: "false"
+              resources:
+                limits:
+                  cpu: "1"
+                  memory: 512Mi

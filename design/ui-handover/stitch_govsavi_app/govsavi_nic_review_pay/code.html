@@ -1,0 +1,255 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GovSavi — NIC Review &amp; Pay</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#075043',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#053C32',
+        'tint-light': '#F0F7F4',
+        'tint': '#DCEEE6',
+        'tint-alt': '#DFEEE8',
+        'gold-accent': '#D4A853',
+        'on-gold-accent': '#042F28',
+        'gold-text': '#8A6417',
+        'gold-tint': '#F7EDD3',
+        'background': '#FBF6EA',
+        'surface': '#FFFFFF',
+        'on-surface': '#0D1F1A',
+        'on-surface-variant': '#465C55',
+        'border': '#EADFC5',
+        'border-strong': '#CDB98C',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'dark-background': '#021D19',
+        'dark-surface': '#062A23',
+        'dark-raised': '#0B362D',
+        'dark-on-surface': '#ECF4F0',
+        'dark-on-surface-variant': '#A3B8B0',
+        'dark-primary': '#6CCFB0',
+        'dark-on-primary': '#03291F',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'nav': '26px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'page': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'section': '24px',
+        'touch-min': '48px',
+        'btn-height': '56px',
+      },
+      fontFamily: {
+        'display': ['"Google Sans"', 'sans-serif'],
+        'headline': ['"Google Sans"', 'sans-serif'],
+        'title': ['"Google Sans"', 'sans-serif'],
+        'body': ['"Google Sans"', 'sans-serif'],
+        'label': ['"Google Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Sinhala:wght@400;600;700&amp;family=Noto+Sans+Tamil:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .gov-enter { animation: fadeSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @media (prefers-reduced-motion: reduce) { .gov-enter { animation: none; } }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col gov-enter" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Inner Screen Header -->
+    <header class="bg-primary text-on-primary flex flex-col">
+      <div class="px-page py-sm flex items-center justify-between gap-sm min-h-touch-min">
+        <a href="../govsavi-home/Home.html" class="inline-flex items-center gap-sm min-h-touch-min" aria-label="GovSavi Home">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAdVZwtcxAeyLLSdk0aE_WilvrzqTcOMb5tDfq6U-JL6eNuwD6AtGMrFhegkDVsK93GilzBXn1-Z0xN0wiFXtCwfuw58GrLwp2pa5elQOt-_UoW7AgMeN3v4Ks1A4hYPx3EG-Lk2Q3nPdr2p4TG9tpOoitPIAPdzwh-KVN5lDFAIzfjKE84MOsU9eP9YtOOXF-BdS0yQt2e8FUjVGX4Ywvzde3kClEsqGKp_GKP0IBAF5A6t9MxeZx4q12A" alt class="h-7 w-auto object-contain bg-transparent border-0 shadow-none shrink-0" aria-hidden="true">
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-background">GovSavi</span>
+        </a>
+        <div class="flex items-center gap-sm">
+          <button type="button" class="min-h-touch-min px-3 rounded-full bg-primary-dark text-on-primary inline-flex items-center gap-xs transition-transform duration-state-change active:scale-95" aria-label="Change language">
+            <span class="material-symbols-rounded text-xl" aria-hidden="true">translate</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">EN</span>
+          </button>
+          <button type="button" class="relative w-12 h-12 rounded-full bg-primary-dark text-on-primary inline-flex items-center justify-center transition-transform duration-state-change active:scale-95" aria-label="Notifications">
+            <span class="material-symbols-rounded text-2xl">notifications</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-gold-accent absolute top-2.5 right-2.5" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-primary-dark px-page py-sm flex items-center justify-between gap-sm min-h-touch-min">
+        <div class="flex items-center gap-sm">
+          <a href="../govsavi-nic-checklist/NicChecklist.html" class="w-11 h-11 rounded-full bg-primary text-on-primary inline-flex items-center justify-center shrink-0" aria-label="Go back">
+            <span class="material-symbols-rounded text-2xl">arrow_back</span>
+          </a>
+          <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-primary">Review &amp; pay</h1>
+        </div>
+        <button type="button" class="min-h-touch-min px-3 rounded-full bg-primary text-on-primary inline-flex items-center gap-xs shrink-0">
+          <span class="material-symbols-rounded text-xl" aria-hidden="true">volume_up</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Read aloud</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page py-md pb-xl flex flex-col justify-between gap-lg">
+      <div class="rounded-lg p-sm bg-gold-tint border border-gold-accent flex items-start gap-xs"><span class="material-symbols-rounded text-lg text-gold-text shrink-0" aria-hidden="true">info</span><p class="font-body text-body-sm text-on-surface"><strong>Simulated submission:</strong> Demonstration only — no real payment or government filing occurs.</p></div>
+      <div class="flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Dept. for Registration of Persons · Step 2 of 3</span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Confirm e-NIC details</h2>
+        </div>
+
+        <!-- Summary Bento -->
+        <div class="bg-surface border border-border rounded-xl p-md flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Full name</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Ayesha Nimali Fernando</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">NIC number</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">19••••••••78</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Division</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">Mahara DS · GN 142</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">ICAO photo</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Studio verified</span>
+          </div>
+        </div>
+
+        <!-- Delivery Option -->
+        <div class="flex flex-col gap-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Delivery option</span>
+
+          <label data-option-card class="bg-tint-light border-2 border-primary rounded-xl p-md flex items-center justify-between gap-md min-h-touch-min cursor-pointer transition-colors">
+            <div class="flex items-center gap-md">
+              <input type="radio" name="nic-delivery" checked class="w-5 h-5 text-primary border-border focus:ring-primary">
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">SL Post registered</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Kadawatha · 5 working days</p>
+              </div>
+            </div>
+            <span data-price-label data-design-text-token="label-lg" class="font-label text-label-lg text-primary tabular-nums shrink-0">LKR 500</span>
+          </label>
+
+          <label data-option-card class="bg-surface border border-border rounded-xl p-md flex items-center justify-between gap-md min-h-touch-min cursor-pointer transition-colors">
+            <div class="flex items-center gap-md">
+              <input type="radio" name="nic-delivery" class="w-5 h-5 text-primary border-border focus:ring-primary">
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Battaramulla HQ pickup</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Suhurupaya · Same-day counter</p>
+              </div>
+            </div>
+            <span data-price-label data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums shrink-0">LKR 500</span>
+          </label>
+        </div>
+
+        <!-- LankaQR Payment Method -->
+        <div class="bg-surface border border-border rounded-xl p-md flex items-center justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <span class="w-10 h-10 rounded-lg bg-gold-tint text-gold-text inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-xl" aria-hidden="true">qr_code_2</span>
+            </span>
+            <div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">LankaQR · BOC •• 4821</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Instant government settlement</p>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Change</span>
+        </div>
+      </div>
+
+      <!-- Primary CTA -->
+      <div class="flex flex-col gap-sm">
+        <a href="../govsavi-nic-receipt/NicReceipt.html" class="w-full min-h-btn-height px-6 rounded-full bg-primary text-on-primary inline-flex items-center justify-center gap-sm transition-transform duration-state-change active:scale-95">
+          <span id="pay-cta-label" data-design-text-token="label-lg" class="font-label text-label-lg">Pay LKR 500 via LankaQR</span>
+          <span class="material-symbols-rounded text-2xl" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </main>
+
+  </div>
+  <script>
+    (function () {
+      const fee = new URLSearchParams(window.location.search).get('fee') || 'LKR 500';
+      const ctaLabel = document.getElementById('pay-cta-label');
+      const cards = document.querySelectorAll('[data-option-card]');
+      document.querySelectorAll('[data-price-label]').forEach((el) => { el.textContent = fee; });
+      if (ctaLabel) ctaLabel.textContent = 'Pay ' + fee + ' via LankaQR';
+      cards.forEach((card) => {
+        const input = card.querySelector('input[type="radio"]');
+        input.addEventListener('change', () => {
+          cards.forEach((c) => {
+            const active = c.querySelector('input[type="radio"]').checked;
+            const priceEl = c.querySelector('[data-price-label]');
+            c.classList.toggle('bg-tint-light', active);
+            c.classList.toggle('border-2', active);
+            c.classList.toggle('border-primary', active);
+            c.classList.toggle('bg-surface', !active);
+            c.classList.toggle('border', !active);
+            c.classList.toggle('border-border', !active);
+            if (priceEl) {
+              priceEl.classList.toggle('text-primary', active);
+              priceEl.classList.toggle('text-on-surface', !active);
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
